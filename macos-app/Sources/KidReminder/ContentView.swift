@@ -11,6 +11,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     case wordWise = "Word Wisely"
     case english = "英语错题"
     case science = "科学"
+    case math = "奥数专区"
     case englishPaper = "英语试卷"
     case settings = "Settings"
 
@@ -27,6 +28,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .wordWise: return "leaf.fill"
         case .english: return "text.book.closed.fill"
         case .science: return "flask.fill"
+        case .math: return "sum"
         case .englishPaper: return "doc.text.magnifyingglass"
         case .settings: return "gearshape"
         }
@@ -57,6 +59,7 @@ struct ContentView: View {
             case .wordWise: WordWiselyView()
             case .english: EnglishPracticeView()
             case .science: SciencePracticeView()
+            case .math: MathPracticeView()
             case .englishPaper: EnglishPaperPracticeView()
             case .settings: SettingsView()
             }

@@ -437,6 +437,167 @@ struct EpaperPapersResponse: Codable {
     let mistakeCount: Int
 }
 
+// MARK: - 奥数专区（重做以前做错的奥数题，孩子自评）
+
+// 题目和答案都是扫描卷的截图（卷面没有文字层），所以一题里最值钱的东西是
+// image / answerImage 那两个文件，prompt/options/correctAnswer 只是转写出来
+// 方便读的文字。判分也不在服务器上：孩子对照老师板书自己按「对了 / 错了」。
+
+/// 一个知识点的错题分布，hub 的知识点 chip 用它。`attempts` 是这个知识点下所有
+/// 题被做过的总次数，练习过的知识点排在前面时 hub 就能看出「这块还没碰过」。
+struct MathTopicRow: Codable, Identifiable {
+    let topic: String
+    let total: Int
+    let neverRight: Int
+    let attempts: Int
+    var id: String { topic }
+}
+
+/// 最近一次**已交卷**的练习。注意它不包含做了一半的会话 —— 没做完的那次
+/// /api/math/topics 里根本看不见（线上验过：会话 in_progress 时 lastSession 是
+/// null），只有 POST /api/math/sessions 回来的 `resumed` 才会说出来。
+struct MathLastSession: Codable {
+    let id: Int
+    let label: String
+    /// Double，不用 Int —— 跟 EpaperLastResult 同一个教训：分数一旦哪天带小数，
+    /// 用 Int 接会让**整个响应**解码失败，hub 直接变成「加载失败」。
+    let scoreEarned: Double
+    let marksTotal: Double
+    let completedAt: String
+}
+
+/// 做了一半、还没交卷的那一组。练习历史那个接口只给家长（要 admin pin），孩子
+/// 手上没别的地方能问「上次那组还剩几题」，所以 /api/math/topics 顺手带出来，
+/// hub 才敢在首页摆一个「继续上次没做完的」。
+struct MathOpenSession: Codable {
+    let id: Int
+    /// "weakest" | "topic" | "all" —— 决定「继续」该按哪种抽法回去续上它。
+    let mode: String
+    let topic: String
+    let label: String
+    let total: Int
+    /// 已经判过对错的题数（判过 ≠ 做对，做对几个在 `correct`）。
+    let answered: Int
+    let correct: Int
+
+    var remaining: Int { max(0, total - answered) }
+}
+
+struct MathTopicsResponse: Codable {
+    let total: Int
+    /// 在轮换（错题本里）的题数。
+    let inBank: Int
+    /// 一次都没做对过的题数。
+    let neverRight: Int
+    /// 老师标了「待核对」的题数 —— 答案本身还不确定，hub 要说清楚。
+    let needsReview: Int
+    let mcq: Int
+    let fillBlank: Int
+    let topics: [MathTopicRow]
+    let lastSession: MathLastSession?
+    /// 没有半成品时服务器给 null。带默认值，万一连的是还没升级的服务器也不至于
+    /// 整屏「加载失败」。
+    var openSession: MathOpenSession? = nil
+}
+
+struct MathSessionItem: Codable, Identifiable {
+    let itemId: Int
+    let seq: Int
+    let questionId: Int
+    let type: String          // "mcq" | "fill_blank"
+    let topic: String
+    let difficulty: Int
+    let prompt: String
+    /// 只有 mcq 有；填空题服务器给的是 null（不是空数组），所以必须是可选。
+    /// 卷面上出现过 5 个选项（A–E），最后一项常是 "E. None of above is correct"。
+    let options: [String]?
+    let image: String
+    let marks: Int
+    let correctAnswer: String
+    let explanation: String
+    /// 老师板书那一段的截图。和 image 一样可能是 ""（这道题没裁出图）。
+    let answerImage: String
+    /// 已经判过的题 —— 只有 resume 回来的会话会带 true，新建的会话全是 false。
+    let answered: Bool
+    let finalCorrect: Bool?
+    var id: Int { itemId }
+
+    var isMCQ: Bool { type == "mcq" }
+
+    enum CodingKeys: String, CodingKey {
+        case itemId, seq, questionId, type, topic, difficulty, prompt, options
+        case image, marks, correctAnswer, explanation, answerImage, answered, finalCorrect
+    }
+
+    /// 手写 init 只为一件事：`finalCorrect`。同一个服务器给 `answered` 的是 JSON
+    /// 的 true/false，给 `finalCorrect` 的却是 SQLite 的 0/1，而 JSONDecoder 不
+    /// 接受用数字填 `Bool?`（实测抛 typeMismatch）—— 用合成的解码器，**整个
+    /// session 都解不出来**，「继续上次没做完的」一打开就是「加载失败」。
+    /// 这里两种写法都吃。其余字段一律 decodeIfPresent 给兜底值，宁可少显示一块，
+    /// 也不要一个字段没发就让整屏做题内容消失。
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        itemId = try c.decode(Int.self, forKey: .itemId)
+        seq = try c.decode(Int.self, forKey: .seq)
+        questionId = try c.decode(Int.self, forKey: .questionId)
+        type = try c.decodeIfPresent(String.self, forKey: .type) ?? "fill_blank"
+        topic = try c.decodeIfPresent(String.self, forKey: .topic) ?? ""
+        difficulty = try c.decodeIfPresent(Int.self, forKey: .difficulty) ?? 0
+        prompt = try c.decodeIfPresent(String.self, forKey: .prompt) ?? ""
+        options = try c.decodeIfPresent([String].self, forKey: .options)
+        image = try c.decodeIfPresent(String.self, forKey: .image) ?? ""
+        marks = try c.decodeIfPresent(Int.self, forKey: .marks) ?? 0
+        correctAnswer = try c.decodeIfPresent(String.self, forKey: .correctAnswer) ?? ""
+        explanation = try c.decodeIfPresent(String.self, forKey: .explanation) ?? ""
+        answerImage = try c.decodeIfPresent(String.self, forKey: .answerImage) ?? ""
+        answered = try c.decodeIfPresent(Bool.self, forKey: .answered) ?? false
+        if let b = try? c.decode(Bool.self, forKey: .finalCorrect) {
+            finalCorrect = b
+        } else {
+            finalCorrect = (try? c.decode(Int.self, forKey: .finalCorrect)).map { $0 != 0 }
+        }
+    }
+}
+
+struct MathSession: Codable {
+    let sessionId: Int
+    let resumed: Bool
+    let mode: String      // "weakest" | "topic" | "all"
+    let topic: String
+    let label: String
+    let items: [MathSessionItem]
+}
+
+/// selfmark 的回执。**不要拿这里的 `correct` 当库里最终的判定**：它回显的是
+/// 你这次送进去的值。线上验过 —— 先标 correct:true、再误点一次 false，回执
+/// 变成 `{"correct":false,"requeued":true}`，而 complete 统计里那题仍算对（服务器
+/// 只认第一次的判定）。UI 显示孩子按下的那一个，这里只用 answerImage/correctAnswer
+/// 当 session 里那两个字段缺失时的兜底。
+struct MathSelfMarkResult: Codable {
+    /// 库里**第一次记下**的那个结论。重复点评（手滑点了第二下、网络重发）服务器
+    /// 不动计数，回的还是第一次那个，不是这次送进去的值 —— 界面照这个显示，
+    /// 才不会屏幕上写「做错了」而账上记的是对。
+    let correct: Bool?
+    /// true = 这题之前就判过了，这次是重复点击。可选：老服务器没这个字段。
+    var alreadyMarked: Bool? = nil
+    let requeued: Bool?
+    let answerImage: String?
+    let correctAnswer: String?
+}
+
+/// 交卷后的汇总。契约里写的是 `wrong`，线上发的是 `scoreEarned`/`marksTotal`
+/// （奥数一题要么整题对要么错，报分数比报错题数自然），所以两边都按可选接：
+/// 少哪个就不显示哪个，不让汇总屏因为服务器改字段名而整块空白。
+struct MathCompleteResult: Codable {
+    let status: String?
+    let total: Int?
+    let correct: Int?
+    let wrong: Int?
+    let unanswered: Int?
+    let scoreEarned: Double?
+    let marksTotal: Double?
+}
+
 // MARK: - Word Wisely（孩子自己积累的不认识的单词 + 例句）
 
 /// One Word Wisely entry. created_at is the server's localtime string

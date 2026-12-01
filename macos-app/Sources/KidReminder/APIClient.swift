@@ -459,6 +459,66 @@ final class APIClient {
         return comps.url
     }
 
+    // MARK: - 奥数专区（重做错题，孩子自评）
+    //
+    // 和 科学 / 英语试卷 不一样，这里没有家长批改这一环：题目和答案都是扫描卷
+    // 的截图，孩子自己对照老师板书判对错，所以 app 只需要四件事 —— 题库统计、
+    // 开一轮、自评、交卷。没有 session 列表/详情（那是网页端 admin 的活儿，
+    // GET /api/math/sessions 拿孩子的 PIN 会直接 401）。
+
+    /// 题库统计 + 各知识点错题数，hub 的统计卡和知识点 chip 都用它。
+    func mathTopics() async throws -> MathTopicsResponse {
+        let data = try await request("/api/math/topics")
+        return try JSONDecoder().decode(MathTopicsResponse.self, from: data)
+    }
+
+    /// 开一轮练习。`mode` 默认 "weakest"（孩子的正常按钮：优先抽一次都没做对过的
+    /// 题）；按知识点练时传 "topic" + `topic`（服务器按字符串精确匹配，「数论」
+    /// 有题、「行程问题」就报「「行程问题」里还没有题」—— chip 直接用
+    /// mathTopics() 返回的原字符串，别自己加工）。
+    ///
+    /// 同一个 mode（mode=topic 时还要同一个 topic）底下还有没做完的会话，服务器
+    /// 会**接着上次那份**返回并带 `resumed:true`，这不是错误：runner 要显示
+    /// 「继续上次没做完的」。注意 resume 是按 mode 分开的 —— 有一份「数论」做到
+    /// 一半时按最弱优先请求，服务器会另起一个新会话，旧那份仍留着等做完。
+    func startMathSession(mode: String = "weakest", topic: String? = nil,
+                          limit: Int? = nil) async throws -> MathSession {
+        struct Req: Encodable { let mode: String; let topic: String?; let limit: Int? }
+        let body = try JSONEncoder().encode(Req(mode: mode, topic: topic, limit: limit))
+        let data = try await request("/api/math/sessions", method: "POST", body: body)
+        return try JSONDecoder().decode(MathSession.self, from: data)
+    }
+
+    /// 孩子自评一题。同一题重复提交不会重复计数（服务器只认第一次的判定），
+    /// 回执里的 correct 只是回显，见 `MathSelfMarkResult` 的注释。
+    func selfMarkMath(sessionId: Int, itemId: Int, correct: Bool) async throws -> MathSelfMarkResult {
+        struct Req: Encodable { let correct: Bool }
+        let body = try JSONEncoder().encode(Req(correct: correct))
+        let data = try await request("/api/math/sessions/\(sessionId)/items/\(itemId)/selfmark",
+                                     method: "POST", body: body)
+        return try JSONDecoder().decode(MathSelfMarkResult.self, from: data)
+    }
+
+    /// 交卷，拿汇总分数（服务器给的，可能比本地统计准 —— resume 之前判过的题
+    /// 本地没有记录时尤其有用）。
+    func completeMathSession(_ sessionId: Int) async throws -> MathCompleteResult {
+        let data = try await request("/api/math/sessions/\(sessionId)/complete",
+                                     method: "POST", body: Data("{}".utf8))
+        return try JSONDecoder().decode(MathCompleteResult.self, from: data)
+    }
+
+    /// 题目 / 老师答案的截图。"" 表示这道题没有截图（不是每道题都裁得出图），
+    /// 返回 nil 让调用方退回纯文字，而不是摆一张破图占位。
+    func mathImageURL(_ file: String) -> URL? {
+        guard !file.isEmpty else { return nil }
+        var comps = URLComponents()
+        comps.scheme = "http"
+        comps.host = settings.host
+        comps.port = settings.port
+        comps.path = "/math-images/\(file)"
+        return comps.url
+    }
+
     // MARK: - Word Wisely（每日生词积累，孩子自己录入）
     //
     // The kid's own journal: unlike the graded 听写/错题 banks this is entered

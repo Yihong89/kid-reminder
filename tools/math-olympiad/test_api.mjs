@@ -207,20 +207,52 @@ const imgGet = await fetch(`${BASE}/math-images/${imgRow.image}`);
 check("裁图取得到", imgGet.status === 200 && String(imgGet.headers.get("content-type")).startsWith("image/"), imgGet.status);
 const traversal = await fetch(`${BASE}/math-images/..%2Fserver.js`);
 check("路径穿越挡掉", traversal.status === 404, traversal.status);
+// 首页要先知道有没有做了一半的一组，才敢把「继续上次」摆出来 —— 练习历史那个
+// 接口只给家长，孩子手上没别的地方问。
+const topicsBefore = await req("GET", "/api/math/topics", { pin: KID });
+check("topics 带出没做完的那一组（还没有就是 null）",
+  topicsBefore.json.openSession === null || typeof topicsBefore.json.openSession.answered === "number",
+  topicsBefore.json.openSession);
 const sImg = await req("POST", "/api/math/sessions", { pin: KID, body: { mode: "topic", topic: "数论" } });
 const sItem = sImg.json.items.find((i) => i.questionId === imgRow.id);
 check("抽到的题带答案图", sItem && sItem.answerImage === "decamp2026d1-q05-ans.png", sItem);
+// mac app 的 Codable 遇到数字喂 Bool? 会整条解码失败，未作答必须是 null 而不是 0
+check("没做过的题 finalCorrect 是 null 不是 0/1",
+  sImg.json.items.every((i) => i.finalCorrect === null), sImg.json.items.map((i) => i.finalCorrect));
+const topicsHalf = (await req("GET", "/api/math/topics", { pin: KID })).json;
+check("开做之后 topics 报得出半成品进度",
+  topicsHalf.openSession && topicsHalf.openSession.id === sImg.json.sessionId
+    && topicsHalf.openSession.total === sImg.json.items.length && topicsHalf.openSession.answered === 0,
+  topicsHalf.openSession);
 const noPin = await req("POST", `/api/math/sessions/${sImg.json.sessionId}/items/${sItem.itemId}/selfmark`, { pin: "none", body: { correct: false } });
 check("selfmark 孩子不用 admin pin", noPin.status === 200 && noPin.json.correct === false, noPin.json);
 const mark2 = await req("POST", `/api/math/sessions/${sImg.json.sessionId}/items/${sItem.itemId}/selfmark`, { pin: KID, body: { correct: true } });
 check("重复自评不重复记账", mark2.status === 200, mark2.json);
+// 手滑点了第二次（结论还相反）时，界面该显示库里第一次记下那句，不能跟着最后
+// 一次请求跑，否则屏幕上写「做错了」、账上记的却是对
+check("重复点评回的是第一次记下的结论",
+  mark2.json.correct === false && mark2.json.alreadyMarked === true, mark2.json);
 const imgRow2 = (await req("GET", "/api/math/questions?search=decamp2026d1-q05")).json.questions[0];
 check("attempts=1 / wrong_streak=1 / correct_count 夹在 0",
   imgRow2.attempts === 1 && imgRow2.wrong_streak === 1 && imgRow2.correct_count === 0,
   { attempts: imgRow2.attempts, wrong_streak: imgRow2.wrong_streak, correct_count: imgRow2.correct_count });
 const badMark = await req("POST", `/api/math/sessions/${sImg.json.sessionId}/items/${sItem.itemId}/selfmark`, { body: {} });
 check("少 correct 报 400", badMark.status === 400, badMark.json);
-await req("POST", `/api/math/sessions/${sImg.json.sessionId}/complete`, { pin: KID, body: {} });
+const doneSess = await req("POST", `/api/math/sessions/${sImg.json.sessionId}/complete`, { pin: KID, body: {} });
+check("交卷回包把对错都算全（app 汇总页不必自己数）",
+  doneSess.json.wrong === doneSess.json.total - doneSess.json.correct - doneSess.json.unanswered,
+  doneSess.json);
+check("交卷之后不再有半成品",
+  (await req("GET", "/api/math/topics", { pin: KID })).json.openSession === null,
+  (await req("GET", "/api/math/topics", { pin: KID })).json.openSession);
+// 续上的那一半场，final_correct 已经是 1/0 了 —— 出成布尔才算得开
+const resumeBool = await req("POST", "/api/math/sessions", { pin: KID, body: { mode: "all" } });
+check("全部重做的标签写的是实际抽法，不写「最弱优先」",
+  String(resumeBool.json.label).includes("全部重做"), resumeBool.json.label);
+check("续场里的作答结果是布尔不是 0/1",
+  !resumeBool.json.items.some((i) => i.finalCorrect === 0 || i.finalCorrect === 1),
+  resumeBool.json.items.map((i) => i.finalCorrect));
+await req("POST", `/api/math/sessions/${resumeBool.json.sessionId}/complete`, { pin: KID, body: {} });
 
 console.log("\n17. 服务器没报错");
 check("日志里没有 error", !/-> 5\d\d/.test(serverLog), serverLog.split("\n").filter((l) => /-> 5\d\d/.test(l)));

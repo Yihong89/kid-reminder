@@ -48,5 +48,20 @@ struct KidReminderApp: App {
             }
         }
         .windowResizability(.contentMinSize)
+
+        // 奥数专区 practice — same window-group shape as 科学 / 英语试卷 (see the
+        // comment on the science-runner WindowGroup above for why .contentMinSize
+        // and never .defaultSize). MathSource carries the mode ("weakest" vs. one
+        // 知识点) rather than a paper key, because that is the only thing the
+        // runner needs to ask POST /api/math/sessions for.
+        WindowGroup(id: "math-runner", for: MathSource.self) { $source in
+            if let source {
+                NavigationStack {
+                    MathRunnerView(source: source)
+                }
+                .environmentObject(settings)
+            }
+        }
+        .windowResizability(.contentMinSize)
     }
 }

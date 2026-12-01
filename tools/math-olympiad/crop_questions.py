@@ -47,6 +47,47 @@ def badge_rows(page, dpi=150):
     return [round(float(g[0]) * scale, 1) for g in out]
 
 
+def hand_rows(doc, sol_doc, pno, dpi=110):
+    """逐行算「老师多写出来的彩色墨」有多少。
+
+    老师的笔是蓝/红/紫，印刷体是黑的 —— 同一行里两份 PDF 的彩色像素相减，
+    正的就是手写的，噪声（扫描件抖动、绿色题号圆点的抗锯齿）都落在 ±8 以内。
+    有了这条曲线，答案裁图的下界就能卡在「最后一行手写」上，而不是靠一个
+    固定的尾巴往下多带几十 pt（那样会把下一题的印刷题干也框进来，家长
+    2026-12-01 指出：别的题目答案混进来了）。
+    返回 (每行手写像素数, 每像素对应的 pt 数)。
+    """
+    def colour(d):
+        pm = d[pno].get_pixmap(dpi=dpi)
+        a = np.frombuffer(pm.samples, dtype=np.uint8).reshape(pm.height, pm.width, pm.n)[:, :, :3].astype(np.int16)
+        mx, mn = a.max(axis=2), a.min(axis=2)
+        return ((mx - mn) > 45).sum(axis=1), pm.height
+    sc, _ = colour(sol_doc)
+    bc, h1 = colour(doc)
+    n = min(len(sc), len(bc))
+    return np.clip(sc[:n] - bc[:n], 0, None), doc[pno].rect.height / h1
+
+
+def answer_bottom(hand, scale, y_top, hard_cap, pad_pt=8, margin=10):
+    """答案裁图的下界 = 搜索窗里最后一行手写墨。
+
+    窗口是 [本题题号, 下一题题号 + --ans_allow]，所以「最后一行」天然不会跑到
+    下一题的解答里去；绿色题号圆点两份 PDF 都有，相减就抵消了，不会被当成手写。
+    不要在这里加「遇到空白就收手」：老师常常把整段解答写在题干下面很远的空白处
+    （Q17 的 5×5 表格、Q23 的竖式都是），中间隔着大段印刷题干，一收手就把
+    最终答案切没了。
+    """
+    top = int(y_top / scale)
+    cap = min(int(hard_cap / scale), len(hand) - 1)
+    last = None
+    for r in range(top, cap + 1):
+        if hand[r] > margin:
+            last = r
+    if last is None:
+        return None
+    return min((last + 1) * scale + pad_pt, hard_cap)
+
+
 def split_blocks(page, dpi=110, gap_pt=40):
     """按整行空白切题块，返回 [(y0, y1)]（PDF 点）。"""
     pm, a = render(page, dpi)
@@ -80,12 +121,14 @@ def trim_save(page, rect, dpi, out):
     if not len(cols) or not len(rows):
         return None
     sx, sy = rect.width / pm.width, rect.height / pm.height
+    # pad 只在 rect 里面留，绝不长出 rect 外 —— 长出去就会把上一题写在页边空白里的
+    # 解答又拽回来（Q16 顶上那行 "x = 0.6 ∴ 40% off" 其实是 Q15 的答案）。
     pad = 10
     box = pymupdf.Rect(
-        max(rect.x0 + float(cols[0]) * sx - pad, 0),
-        max(rect.y0 + float(rows[0]) * sy - pad, 0),
-        min(rect.x0 + float(cols[-1]) * sx + pad, page.rect.width),
-        min(rect.y0 + float(rows[-1]) * sy + pad, page.rect.height),
+        max(rect.x0 + float(cols[0]) * sx - pad, rect.x0),
+        max(rect.y0 + float(rows[0]) * sy - pad, rect.y0),
+        min(rect.x0 + float(cols[-1]) * sx + pad, rect.x1),
+        min(rect.y0 + float(rows[-1]) * sy + pad, rect.y1),
     )
     pm = page.get_pixmap(dpi=dpi, clip=box)
     pm.save(out)
@@ -103,8 +146,18 @@ def main():
     ap.add_argument("--images-dir", help="裁好的图另外拷一份到服务器读图的目录")
     ap.add_argument("--dpi", type=int, default=200)
     ap.add_argument("--gap", type=float, default=40, help="多大的整行空白算题块分界（pt）")
-    ap.add_argument("--ans-tail", dest="ans_tail", type=float, default=44,
-                    help="答案裁图越过下一题题号再多取多少 pt（默认 44，约三行）")
+    ap.add_argument("--ans-allow", dest="ans_allow", type=float, default=30,
+                    help="答案裁图最多越过下一题题号多少 pt（默认 30，约两行）。"
+                         "为什么是两行：老师把最终答案挤在下一题题号那一行上是常态"
+                         "（Q23 的 =2602 就是），得留位置；但下一题自己的解答一律写在"
+                         "它题干下面 60pt 开外，越过题号 30pt 绝对够不着，所以这道"
+                         "闸能保证裁图里不会出现别的题的【答案】—— 家长 2026-12-01 "
+                         "要求的就是这个。真被切掉的解答用 --ans-force 单独放宽。")
+    ap.add_argument("--hand-margin", dest="hand_margin", type=int, default=10,
+                    help="一行里「彩色墨比空白卷多多少个像素」才算老师的手写（默认 10）")
+    ap.add_argument("--ans-force", dest="ans_force", default="",
+                    help="手工指定某题答案裁图的下界（PDF 点），如 q17=520,q23=415；"
+                         "自动切得不满意时用这个，重跑不会丢")
     ap.add_argument("--probe", action="store_true", help="只报告切块情况，不裁图")
     args = ap.parse_args()
 
@@ -130,15 +183,26 @@ def main():
             own = [b for b in badges if y0 - 4 <= b <= y1]
             badge = own[0] if own else y0
             after = [b for b in badges if b > badge + 30]
-            blocks.append({"page": pno + 1, "y_top": badge - 10,
+            # 上沿卡在绿色圆点顶边再往下 1pt：圆点往下长，往下 1pt 一点都看不出来，
+            # 但上一题那行的下伸部分（g/p/y 的尾巴、老师写在空白里的解答）就被
+            # 切干净了 —— 留 -1pt 时 Q16 开头还挂着上一题 "40% off" 的一点紫边。
+            blocks.append({"page": pno + 1, "y_top": badge + 1,
                            "y_end": after[0] - 6 if after else page.rect.height - 4,
-                           "y_end_ans": after[0] + args.ans_tail if after else page.rect.height - 4,
+                           "y_ans_cap": (after[0] + args.ans_allow) if after else page.rect.height - 4,
                            "badge": badge})
     print(f"共 {len(blocks)} 块，题号 {args.first_number}..{args.first_number + len(blocks) - 1}，{doc.page_count} 页")
     if args.probe:
         return
 
     only = {int(x) for x in args.only.split(",")} if args.only else None
+    # 手工指定的下界（"q17=520,q23=415"），自动切得不满意时用它，重跑不丢
+    forced = {}
+    for part in (args.ans_force or "").split(","):
+        part = part.strip()
+        if part:
+            k, v = part.split("=")
+            forced[int(k.strip().lstrip("qQ"))] = float(v)
+    hand_cache = {}
     os.makedirs(args.outdir, exist_ok=True)
     if args.images_dir:
         os.makedirs(args.images_dir, exist_ok=True)
@@ -147,6 +211,20 @@ def main():
         if only and num not in only:
             continue
         page = doc[blk["page"] - 1]
+        # 答案裁图的下界：卡在「最后一行手写」上。搜到下一题题号 + --ans-allow
+        # 为止（只给压在题号那一行上的最终答案留位置），连续小空白就收手；
+        # 整块里没有手写（只写了个选项字母）时退回题目块本身的墨底。
+        if sol and blk["page"] - 1 not in hand_cache:
+            hand_cache[blk["page"] - 1] = hand_rows(doc, sol, blk["page"] - 1, dpi=110)
+        if sol:
+            hand, scale = hand_cache[blk["page"] - 1]
+            bottom = answer_bottom(hand, scale, blk["y_top"], blk["y_ans_cap"], margin=args.hand_margin)
+        else:
+            bottom = None
+        if num in forced:
+            bottom = min(forced[num], blk["y_ans_cap"])
+            print(f"  q{num} 答案下界用手工指定的 {forced[num]}pt")
+        blk["y_end_ans"] = bottom if bottom is not None else blk["y_end"]
         # x 从 52 起：把左侧的题号圆点带进图里，孩子知道自己在做第几题。
         rect = pymupdf.Rect(52, blk["y_top"], page.rect.width - 4, blk["y_end"])
         q = trim_save(page, rect, args.dpi, os.path.join(args.outdir, f"{args.prefix}-q{num:02d}.png"))

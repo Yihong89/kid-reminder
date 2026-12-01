@@ -5803,7 +5803,23 @@ const server = http.createServer(async (req, res) => {
       const lastSession = db.prepare(
         "SELECT id, label, score_earned AS scoreEarned, marks_total AS marksTotal, completed_at AS completedAt FROM math_sessions WHERE status = 'reviewed' ORDER BY id DESC LIMIT 1"
       ).get() || null;
-      return sendJSON(200, { total: t.total || 0, inBank: t.inBank || 0, neverRight: t.neverRight || 0, needsReview: t.needsReview || 0, mcq: t.mcq || 0, fillBlank: t.fillBlank || 0, topics, lastSession });
+      // 有没有做了一半的场次：练习历史那个接口只给家长（要 admin pin），孩子在
+      // app 里想知道「上次那组还剩几题」就只能开一场，一开就把这一档续上了。
+      // 所以这里顺手带上，首页可以先把「继续上次」显示出来。
+      const open = db.prepare(
+        "SELECT id, mode, topic, label, created_at AS createdAt FROM math_sessions WHERE status = 'in_progress' ORDER BY id DESC LIMIT 1"
+      ).get();
+      let openSession = null;
+      if (open) {
+        const st = db.prepare(
+          `SELECT COUNT(*) AS total,
+                  COALESCE(SUM(final_correct IS NOT NULL), 0) AS answered,
+                  COALESCE(SUM(final_correct), 0) AS correct
+             FROM math_session_items WHERE session_id = ?`
+        ).get(open.id);
+        openSession = { ...open, total: st.total, answered: st.answered, correct: st.correct };
+      }
+      return sendJSON(200, { total: t.total || 0, inBank: t.inBank || 0, neverRight: t.neverRight || 0, needsReview: t.needsReview || 0, mcq: t.mcq || 0, fillBlank: t.fillBlank || 0, topics, lastSession, openSession });
     }
 
     // --- 练习会话 ------------------------------------------------------------
@@ -5833,6 +5849,10 @@ const server = http.createServer(async (req, res) => {
             WHERE msi.session_id = ? ORDER BY msi.seq`
         ).all(resume.id).map((it) => ({
           ...it,
+          // final_correct 在库里是 SQLite 的 0/1，直接吐出去是数字不是布尔：Swift 的
+          // Codable 把数字喂给 Bool? 会整条解码失败（mac app 那边实测），所以在这里
+          // 归成真 JSON 布尔，未作答仍是 null。
+          finalCorrect: it.finalCorrect === null ? null : it.finalCorrect === 1,
           options: it.options ? JSON.parse(it.options) : null,
           answered: it.finalCorrect !== null,
         }));
@@ -5858,7 +5878,10 @@ const server = http.createServer(async (req, res) => {
         return sendJSON(400, { error: mode === "topic" ? `「${topic}」里还没有题` : "奥数题库是空的，先在后台录几道错题" });
       }
       const ids = pool.slice(0, want);   // oversample-then-shuffle，同 science 的做法
-      const label = mode === "topic" ? `奥数 · ${topic} · ${ids.length} 题` : `奥数 · 最弱优先 · ${ids.length} 题`;
+      // 标签原样显示在孩子界面上，抽法不同就得写不同的话（以前 mode=all 也写
+      // 「最弱优先」，孩子看到的名目和实际抽法不符）。
+      const how = mode === "topic" ? topic : mode === "all" ? "全部重做（含已移出）" : "最弱优先";
+      const label = `奥数 · ${how} · ${ids.length} 题`;
       const info = db.prepare("INSERT INTO math_sessions (mode, topic, label) VALUES (?, ?, ?)").run(mode, topic, label);
       const sessionId = Number(info.lastInsertRowid);
       const ins = db.prepare("INSERT INTO math_session_items (session_id, question_id, seq) VALUES (?, ?, ?)");
@@ -5870,7 +5893,9 @@ const server = http.createServer(async (req, res) => {
                   mq.answer_image AS answerImage
            FROM math_session_items msi JOIN math_questions mq ON mq.id = msi.question_id
           WHERE msi.session_id = ? ORDER BY msi.seq`
-      ).all(sessionId).map((it) => ({ ...it, options: it.options ? JSON.parse(it.options) : null, answered: false }));
+      ).all(sessionId).map((it) => ({
+        ...it, finalCorrect: null, options: it.options ? JSON.parse(it.options) : null, answered: false,
+      }));
       return sendJSON(201, { sessionId, resumed: false, mode, topic, label, items });
     }
 
@@ -5949,9 +5974,14 @@ const server = http.createServer(async (req, res) => {
         ).run(correct ? 1 : -1, correct ? 0 : 1, correct ? 0 : item.wrong_streak + 1,
               correct ? "correct" : "incorrect", correct ? 0 : 1, item.question_id);
       }
+      // 重复点评（手滑点两次、网络重发）不动计数，回的是【库里第一次记下】的
+      // 结论。把这次请求原样吐回去的话，先 true 再 false 会让界面显示「做错了」
+      // 而账上仍记着对，孩子对着答案图就糊涂了。
+      const stored = item.final_correct === null ? correct : item.final_correct === 1;
       return sendJSON(200, {
-        correct,
-        requeued: correct ? false : item.in_mistake_bank === 1,
+        correct: stored,
+        alreadyMarked: item.final_correct !== null,
+        requeued: stored ? false : item.in_mistake_bank === 1,
         answerImage: item.answer_image,
         correctAnswer: item.correct_answer,
       });
@@ -5974,7 +6004,13 @@ const server = http.createServer(async (req, res) => {
       db.prepare(
         "UPDATE math_sessions SET status = 'reviewed', score_earned = ?, marks_total = ?, completed_at = datetime('now'), reviewed_at = datetime('now') WHERE id = ?"
       ).run(agg.earned, agg.marksTotal, sessionId);
-      return sendJSON(200, { ok: true, status: "reviewed", correct: agg.correct, total: agg.total, scoreEarned: agg.earned, marksTotal: agg.marksTotal, unanswered: agg.unanswered });
+      // wrong 服务端算好给出去：汇总页本地数出来的数和服务端记的账可能差一时序，
+      // 有两个来源就得说清以谁为准，不如直接给全。
+      return sendJSON(200, {
+        ok: true, status: "reviewed", total: agg.total, correct: agg.correct,
+        wrong: agg.total - agg.correct - agg.unanswered, unanswered: agg.unanswered,
+        scoreEarned: agg.earned, marksTotal: agg.marksTotal,
+      });
     }
 
     if (method === "GET" && pathname === "/api/math/sessions") {
