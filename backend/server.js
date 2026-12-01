@@ -52,6 +52,20 @@
 //   POST /api/wordwise                    -> add a word + example sentence (dupes rejected)  [X-Admin-Pin or X-Kid-Pin]
 //   PATCH /api/wordwise/:id               -> fix a word/sentence typo              [X-Admin-Pin or X-Kid-Pin]
 //   DELETE /api/wordwise/:id              -> remove an entry                       [X-Admin-Pin or X-Kid-Pin]
+//   GET  /api/math/questions              -> 奥数题库 search/list (?type=&topic=&difficulty=&mistakeBank=) [X-Admin-Pin]
+//   POST /api/math/questions              -> add one 奥数题 (app or web)          [X-Admin-Pin or X-Kid-Pin]
+//   POST /api/math/questions/batch        -> 批量导入 / upsert by sourceRef        [X-Admin-Pin or X-Kid-Pin]
+//   PATCH /api/math/questions/:id         -> edit a question / 移出错题本           [X-Admin-Pin]
+//   DELETE /api/math/questions/:id        -> delete a question                     [X-Admin-Pin]
+//   GET  /api/math/topics                 -> 知识点计数 (app 筛选条 + 后台 chip 行)  [X-Admin-Pin or X-Kid-Pin]
+//   POST /api/math/sessions               -> 抽一批题 (mode=weakest|topic|all)，有未做完的自动续上
+//   POST /api/math/sessions/:id/items/:itemId/selfmark -> 孩子对完答案自己点「对了/错了」
+//   POST /api/math/sessions/:id/items/:itemId/submit   -> 机器判分（后台测试用，正常流程走 selfmark）
+//   POST /api/math/sessions/:id/complete  -> mark a practice set finished
+//   GET  /api/math/sessions               -> 练习历史 (?status=)                    [X-Admin-Pin]
+//   GET  /api/math/sessions/:id           -> 一次练习的详情                        [X-Admin-Pin]
+//   DELETE /api/math/sessions/:id         -> 删掉一次练习记录                      [X-Admin-Pin]
+//   GET  /math-images/<file>              -> 题目/答案裁图（题面从卷子 PDF 裁，见 tools/math-olympiad）
 //
 // Env vars: PORT (default 2021), ADMIN_PIN (default 1234), DB_PATH,
 //           TTS_SERVICE_URL (default http://127.0.0.1:3091), TTS_INSTRUCT (voice style),
@@ -96,6 +110,11 @@ const SCIENCE_IMAGES_DIR = path.join(__dirname, "science-images");
 // section only — most of the paper is plain text). Produced offline by
 // tools/english-papers/crop_questions.py. Read-only, same as science-images/.
 const EPAPER_IMAGES_DIR = path.join(__dirname, "epaper-images");
+// 奥数题的图和答案：题面（孩子做题时看）和老师的手写解答（做完对照用）都是从家长
+// 发来的卷子 PDF 上裁出来的，由 tools/math-olympiad/crop_questions.py 生成，文件名
+// <卷名>-q05.png / <卷名>-q05-ans.png，放在这里。跟 science-images/ 一样只读：
+// 上传走离线工具，服务器只提供 GET，所以没有要加固的写路径。
+const MATH_IMAGES_DIR = path.join(__dirname, "math-images");
 const DICTATION_AUDIO_DIR = path.join(__dirname, "dictation-audio");
 const ENGLISH_AUDIO_DIR = path.join(__dirname, "english-audio");
 const CUSTOM_DICTATION_AUDIO_DIR = path.join(__dirname, "custom-dictation-audio");
@@ -107,6 +126,7 @@ fs.mkdirSync(ENGLISH_AUDIO_DIR, { recursive: true });
 fs.mkdirSync(CUSTOM_DICTATION_AUDIO_DIR, { recursive: true });
 fs.mkdirSync(SCIENCE_IMAGES_DIR, { recursive: true });
 fs.mkdirSync(EPAPER_IMAGES_DIR, { recursive: true });
+fs.mkdirSync(MATH_IMAGES_DIR, { recursive: true });
 
 // ---------------------------------------------------------------- TTS (dsh-sister's Qwen3-TTS, loopback-only)
 // Reuses the existing dsh-sister-tts service (Qwen3-TTS-VoiceDesign on MLX) rather than
@@ -746,6 +766,78 @@ db.exec(`
     created_at   TEXT NOT NULL DEFAULT (datetime('now','localtime'))
   );
   CREATE UNIQUE INDEX IF NOT EXISTS word_wise_unique ON word_wise (lower(word));
+
+  -- 奥数专区 (2026-12): 孩子做错的奥数题，孩子在 mac app 里重做。
+  -- 只有两种题型 —— 选择题 (mcq，A–E 个选项) 和填空题 (fill_blank，数或简答)。
+  -- 判分方式跟英语/科学不一样，是**孩子自评**（家长 2026-12-01 指定）：题面和答案
+  -- 都是从卷子 PDF 上裁下来的图（tools/math-olympiad/crop_questions.py），孩子先在
+  -- 草稿纸上做，做完点开老师的解答对照，然后自己点「对了 / 错了」。所以服务器不
+  -- 判分，只记自评结果；correct_answer 存着是为了后台列表可读、也留着以后想用。
+  -- correct_count 与 english_questions/epaper_questions 同口径：答对 +1 / 答错 -1，
+  -- 下限 0。抽题一律按它升序（"每次按正确数最低的抽"，家长 2026-12-01 指定），
+  -- 所以连错多轮的题永远排在最前面。wrong_streak 单独存一列，因为 correct_count
+  -- 被下限夹住之后"错 1 次"和"错 8 次"看不出区别（science.score_total 那段注释
+  -- 讲过同一个坑），后台要靠它标"连错 N 次"。
+  -- in_mistake_bank 默认 1（进来的就是错题），而且只有家长点「移出错题本」才置 0 ——
+  -- 奥数错题的重做周期比英语长得多，答对一次就自动掉出去会让孩子再也碰不到它。
+  CREATE TABLE IF NOT EXISTS math_questions (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    type            TEXT NOT NULL,                 -- 'mcq' | 'fill_blank'
+    topic           TEXT NOT NULL DEFAULT '',      -- 知识点：行程问题/数论/计数/几何…
+    difficulty      INTEGER NOT NULL DEFAULT 3,    -- 1..5，家长给
+    prompt          TEXT NOT NULL,                 -- 题干；裁图题可以只写"第 5 题（见图）"
+    options         TEXT,                          -- JSON 数组，A–E 选项（含 "A." 前缀），mcq only
+    correct_answer  TEXT NOT NULL DEFAULT '',      -- mcq: 选项原文；fill_blank: "1 / 2" 多个都算对
+    explanation     TEXT NOT NULL DEFAULT '',      -- 文字解析（可空，答案常常只在答案图里）
+    image           TEXT NOT NULL DEFAULT '',      -- math-images/ 里的题目裁图（孩子看这张做题）
+    answer_image    TEXT NOT NULL DEFAULT '',      -- math-images/ 里的答案裁图（老师手写，做完才给看）
+    marks           INTEGER NOT NULL DEFAULT 1,
+    source          TEXT NOT NULL DEFAULT 'manual',-- 卷名（'2026 DEC Camp Day 1'）| 'manual' | 'kid'
+    source_ref      TEXT NOT NULL DEFAULT '',      -- 'decamp2026d1-q05'，重复导入时幂等用
+    attempts        INTEGER NOT NULL DEFAULT 0,    -- 重做过几次
+    correct_count   INTEGER NOT NULL DEFAULT 0,    -- 自评对 +1 / 自评错 -1，下限 0
+    wrong_count     INTEGER NOT NULL DEFAULT 0,    -- 累计答错次数
+    wrong_streak    INTEGER NOT NULL DEFAULT 0,    -- 连错几轮，答对即归零
+    last_result     TEXT,                          -- NULL | 'correct' | 'incorrect'
+    last_attempted_at TEXT,
+    last_wrong_at   TEXT,
+    in_mistake_bank INTEGER NOT NULL DEFAULT 1,    -- 0 = 家长已移出轮换
+    needs_review    INTEGER NOT NULL DEFAULT 0,    -- 1 = 答案看不准/有出入，待家长核对
+    created_at      TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE INDEX IF NOT EXISTS math_questions_bank ON math_questions(in_mistake_bank, correct_count);
+  CREATE INDEX IF NOT EXISTS math_questions_topic ON math_questions(topic);
+  -- Partial, exactly like english_questions_source_number: hand-typed rows leave
+  -- source_ref empty, and a plain UNIQUE would let only one of them exist.
+  CREATE UNIQUE INDEX IF NOT EXISTS math_questions_ref
+    ON math_questions(source_ref) WHERE source_ref <> '';
+
+  -- One practice set. No parent-review tier and no machine grading: the kid works
+  -- it out on paper, opens the teacher's answer crop, and self-marks right/wrong,
+  -- so a finished session goes straight to 'reviewed'.
+  CREATE TABLE IF NOT EXISTS math_sessions (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    mode         TEXT NOT NULL DEFAULT 'weakest',   -- 'weakest' | 'topic' | 'all'
+    topic        TEXT NOT NULL DEFAULT '',
+    label        TEXT NOT NULL DEFAULT '',          -- "奥数 · 行程问题 · 12 题"
+    status       TEXT NOT NULL DEFAULT 'in_progress',
+    score_earned INTEGER,
+    marks_total  INTEGER,
+    created_at   TEXT NOT NULL DEFAULT (datetime('now')),
+    completed_at TEXT,
+    reviewed_at  TEXT
+  );
+
+  CREATE TABLE IF NOT EXISTS math_session_items (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    session_id    INTEGER NOT NULL REFERENCES math_sessions(id),
+    question_id   INTEGER NOT NULL REFERENCES math_questions(id),
+    seq           INTEGER NOT NULL,
+    answer        TEXT,
+    auto_correct  INTEGER,    -- set at submit by the math grader
+    final_correct INTEGER     -- defaults to auto_correct; parent can flip it
+  );
+  CREATE INDEX IF NOT EXISTS math_session_items_s ON math_session_items(session_id);
 `);
 // migrate older databases that predate newer columns
 try { db.exec("ALTER TABLE completions ADD COLUMN minutes INTEGER NOT NULL DEFAULT 0"); } catch { /* exists */ }
@@ -872,6 +964,13 @@ const SETTING_DEFS = {
     // 网页端「在线做题」每次最多抽几题。0 = 不限制（把当前筛选的整批做完）。
     type: "int", def: 0, min: 0, max: 500, label: "英语错题在线做题每次最多几题",
     hint: "0 = 不限制（当前筛选的题全部做完）。抽题仍是「最弱优先」，所以限制成 N 时，抽到的是最该练的前 N 题。",
+  },
+  "math.drill.limit": {
+    // 奥数专区一次练习抽几题。一题思考量是英语填空的好几倍（营地卷一道题孩子要
+    // 磨十几二十分钟），8 题就是小半天，默认给到 4：一场坐得住，也够把最弱的几题
+    // 过一遍。想多做几题在 App 里传 limit，或在这里改默认值。
+    type: "int", def: 4, min: 1, max: 100, label: "奥数专区每次抽几题",
+    hint: "按「正确数最低」优先抽，所以抽到的永远是最该练的那几题。孩子对完答案图自己点「对了/错了」，对了正确数 +1，错了 -1（下限 0），下次就往后排。",
   },
 };
 // Levels actually present in the Chinese bank, so the picker can never offer a
@@ -1059,7 +1158,7 @@ function readBody(req) {
 // in the request *body*, so recording its body would write the admin PIN into
 // the database in plaintext. scrubBody() strips pin-like keys as a second layer
 // in case a future endpoint does the same thing.
-const AUDIT_PATHS = /^\/api\/(stamps|unlock|tasks|vocab|wordwise|dictation|dictation-lists|english|science|epaper)(\/|$)/;
+const AUDIT_PATHS = /^\/api\/(stamps|unlock|tasks|vocab|wordwise|dictation|dictation-lists|english|science|epaper|math)(\/|$)/;
 const AUDIT_METHODS = new Set(["POST", "PATCH", "PUT", "DELETE"]);
 
 function auditRole(req) {
@@ -1208,6 +1307,210 @@ function epaperGradeObjective(answer, correctAnswer, { tolerant = false } = {}) 
     alt.includes(got)
   );
 }
+
+// ------------------------------------------------- 奥数专区 (Math Olympiad) grading
+// 奥数答案跟英语填空不是一回事，所以不复用 epaperGradeObjective：
+//   · 数值要等价，不是字符串相等。3/4 = 0.75 = 75%；1,200 = 1200；
+//     选项 "C" 和孩子点的第三个选项要能对上。
+//   · " / " 在这套系统里是"多个答案都算对"的分隔符（全项目一致），但奥数里
+//     3/4 是个分数。所以分割只在斜杠**两边都有空格**时发生：
+//       "24 / 48"   -> 两个可接受答案
+//       "3/4"       -> 一个分数
+//       "1 / 3 / 4" -> 三个可接受答案（不会被读成 0.0833）
+//   · 单位要忽略。"24 个" == "24"，"45°" == "45"，"1.5 小时" == "1.5"。
+//   · 约等要接受。老师收 3.14 当 π，也收 22/7；按孩子写的精度四舍五入相同即算对
+//     （3.141592 与 3.14 对；12 与 12.5 不对）。
+const MATH_ALT_SPLIT = /\s+\/\s+/;
+
+/** full-width → half-width, 去掉"答案："这类前缀，统一斜杠与乘除号。 */
+function mathNormalizeText(s) {
+  let out = String(s == null ? "" : s).trim();
+  out = out.normalize("NFKC");                       // ３／４ -> 3/4, ℃ -> °C
+  out = out.replace(/^\s*(?:答案|答|answer)\s*[:：=]?\s*/i, "");
+  out = out.replace(/[×∙*]/g, "*").replace(/[÷]/g, "/");
+  out = out.replace(/[–—−]/g, "-").replace(/[“”‘’]/g, "");
+  out = out.replace(/°/g, "");                       // 45° == 45
+  out = out.replace(/π|pi/gi, "pi");
+  return out.trim();
+}
+
+/** 千分位逗号 -> 无；"1,200" -> "1200"，但 "3,4"（坐标）不动。 */
+function mathStripThousands(s) {
+  return s.replace(/(\d),(?=\d{3}(?!\d))/g, "$1");
+}
+
+/**
+ * 把一个答案串解析成数值。支持：整数/小数/负数/百分数/真假分数/带分数
+ * ("1 3/4")/简单加减乘除式（"3*4+2"）。解析不出来返回 null（走字符串比较）。
+ */
+function mathParseNumber(s) {
+  let t = mathStripThousands(mathNormalizeText(s)).replace(/\s+/g, " ").trim();
+  if (!t) return null;
+  const percent = /%$/.test(t);
+  t = t.replace(/%$/, "");
+  // 带分数 "1 3/4" -> 1.75
+  let m = t.match(/^(-?\d+)\s+(\d+)\/(\d+)$/);
+  if (m) {
+    const whole = Number(m[1]);
+    const frac = Number(m[2]) / Number(m[3]);
+    const v = whole < 0 ? whole - frac : whole + frac;
+    return percent ? v / 100 : v;
+  }
+  if (/^-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/.test(t)) {          // 纯分数
+    const [a, b] = t.split("/").map(Number);
+    if (Number.isFinite(b) && b !== 0) return percent ? (a / b) / 100 : a / b;
+    return null;
+  }
+  if (/^-?\d+(\.\d+)?$/.test(t)) {                          // 纯数
+    const v = Number(t);
+    return percent ? v / 100 : v;
+  }
+  // π：老师收 "π"，也收 "3.14"，还收 "22/7"，所以 π 要能被解析成数值来比。
+  m = t.match(/^(-?\d+(?:\.\d+)?)?\*?pi$/i);
+  if (m) {
+    const coef = m[1] === undefined ? 1 : Number(m[1]);
+    return percent ? (coef * Math.PI) / 100 : coef * Math.PI;
+  }
+  // 极简算术式（只有 + - * / 和括号），自己写的递归下降，避免 eval。
+  try {
+    const v = mathEvalExpression(t.replace(/\s+/g, "").replace(/pi/gi, String(Math.PI)));
+    if (v === null || !Number.isFinite(v)) return null;
+    return percent ? v / 100 : v;
+  } catch { return null; }
+}
+
+/** 只支持 + - * / ( ) 和数字的小解析器。 */
+function mathEvalExpression(src) {
+  let i = 0;
+  const fail = () => { throw new Error("bad expr"); };
+  function parseExpr() {
+    let v = parseTerm();
+    while (i < src.length && (src[i] === "+" || src[i] === "-")) {
+      const op = src[i++];
+      const r = parseTerm();
+      v = op === "+" ? v + r : v - r;
+    }
+    return v;
+  }
+  function parseTerm() {
+    let v = parseFactor();
+    while (i < src.length && (src[i] === "*" || src[i] === "/")) {
+      const op = src[i++];
+      const r = parseFactor();
+      if (op === "/" && r === 0) fail();
+      v = op === "*" ? v * r : v / r;
+    }
+    return v;
+  }
+  function parseFactor() {
+    if (src[i] === "+") { i++; return parseFactor(); }
+    if (src[i] === "-") { i++; return -parseFactor(); }
+    if (src[i] === "(") {
+      i++;
+      const v = parseExpr();
+      if (src[i] !== ")") fail();
+      i++;
+      return v;
+    }
+    const m = /^\d+(\.\d+)?/.exec(src.slice(i));
+    if (!m) fail();
+    i += m[0].length;
+    return Number(m[0]);
+  }
+  const v = parseExpr();
+  return i === src.length ? v : null;
+}
+
+function mathDecimals(s) {
+  const m = /(?:^|\D)(\d*)\.(\d+)/.exec(String(s));
+  return m ? m[2].length : 0;
+}
+
+/**
+ * 去掉尾巴上的量词/英文单位，只用于数值比较前的清洗。
+ * 只有整串是「数字（或简单算式）+ 一点点单位」时才剥，免得把
+ * "3个苹果和4个梨" 这种带解释的答案剪成 "3"。
+ */
+const MATH_NUM_HEAD = /^-?\d+(?:[.,]\d+)?(?:\s*[*/+\-]\s*-?\d+(?:[.,]\d+)?)*\s*/;
+function mathStripUnits(s) {
+  const t = mathNormalizeText(s);
+  const head = MATH_NUM_HEAD.exec(t);
+  if (!head) return t;
+  const tail = t.slice(head[0].length);
+  // "2pi" 里的 pi 是 π 不是单位，剥掉就变成 2 了（判分必错，2026-12-01 自测抓到）
+  if (/^pi$/i.test(tail.trim())) return t;
+  // 尾巴上只剩 ≤4 个汉字或 ≤6 个字母（+ 可选标点）才认作单位
+  if (/^(?:[\u4e00-\u9fa5]{1,4}|[a-zA-Z]{1,6})?\s*[。，,、;：;.]*\s*$/.test(tail)) return head[0].trim();
+  return t;
+}
+
+/** 串开头的数值（"5米/秒" -> 5）。解析不出整个串时用它兜一下。 */
+function mathLeadingNumber(s) {
+  const m = /^(-?\d+(?:\.\d+)?)/.exec(mathStripUnits(s));
+  return m ? Number(m[1]) : null;
+}
+
+/**
+ * 一个答案串对一组可接受答案。返回 true/false。
+ * `options` 传进来时（选择题）额外接受"A"/"(C)"/"C."这种字母作答。
+ */
+function mathAnswerMatches(given, correctAnswer, options) {
+  const gotRaw = mathNormalizeText(given);
+  if (!gotRaw) return false;
+  const alts = String(correctAnswer == null ? "" : correctAnswer)
+    .split(MATH_ALT_SPLIT).map((a) => a.trim()).filter(Boolean);
+  if (!alts.length) alts.push(String(correctAnswer == null ? "" : correctAnswer).trim());
+
+  // 选择题：字母作答先翻成选项原文（和 coerceMcqAnswer 同一套规则）。
+  const letter = gotRaw.replace(/[().、\s]/g, "").toUpperCase();
+  if (Array.isArray(options) && options.length && /^[A-Z]$/.test(letter)) {
+    const idx = letter.charCodeAt(0) - 65;
+    if (idx >= 0 && idx < options.length) {
+      const chosen = String(options[idx]).trim();
+      if (alts.some((a) => a.toLowerCase() === chosen.toLowerCase())) return true;
+    }
+  }
+  // 选项原文可能带 "A. " 前缀，孩子在 app 里点的就是这个串，也会带前缀进来。
+  const bare = (s) => String(s).trim().replace(/^[(（]?[A-Da-d][)）]?[.、:：]?\s*/, "");
+  const gotBare = bare(gotRaw);
+  for (const alt of alts) {
+    const altBare = bare(alt);
+    const g = mathStripUnits(gotBare);
+    const a = mathStripUnits(altBare);
+    if (!g) continue;
+    if (g.toLowerCase() === a.toLowerCase()) return true;
+    const gv = mathParseNumber(g);
+    const av = mathParseNumber(a);
+    if (gv !== null && av !== null) {
+      if (Math.abs(gv - av) <= 1e-9) return true;
+      // π 的近似值：新加坡卷子里 π 常按 22/7 或 3.14 算，两者相差 0.04%，
+      // 所以只要有一边带 π，就放宽到 0.1% 以内算对（3.1 就差 1.3%，不收）。
+      if ((/pi/i.test(g) || /pi/i.test(a)) && Math.abs(gv - av) <= Math.abs(av) * 0.001) return true;
+      // 约等：按**作答那一方写的精度**四舍五入后相同 —— 3.14 收（π、22/7），
+      // 0.33 收（1/3），但 24.1 对 24 不收。两边各试一次，所以孩子写 "π"
+      // 而答案是 "3.14" 也算对。
+      const sameAt = (d) => {
+        if (d <= 0 || d > 6) return false;
+        const p = 10 ** d;
+        return Math.round(gv * p) === Math.round(av * p);
+      };
+      if (sameAt(mathDecimals(g)) || sameAt(mathDecimals(a))) return true;
+      continue;
+    }
+    // 纯文本：括号和空格不算差异，"(3,5)" == "3,5"（坐标是奥数填空常见答法）。
+    const compact = (x) => x.replace(/[()\s]/g, "");
+    if (compact(g).toLowerCase() === compact(a).toLowerCase()) return true;
+    // 一边是数、一边是带单位的串：答案 "36 平方厘米" 对上孩子打的 "36"。
+    if (gv !== null || av !== null) {
+      const numSide = gv !== null ? gv : av;
+      const txtSide = gv !== null ? a : g;
+      const lead = mathLeadingNumber(txtSide);
+      if (lead !== null && Math.abs(lead - numSide) <= 1e-9) return true;
+    }
+  }
+  return false;
+}
+
 
 // OEQ 的"照抄检测"。老师说 "Lifting too much from text — out of point"，但新加坡的
 // 评分要点是**有条件**的：题目要求"用自己的话"、或照抄段落里夹带无关内容时才扣；
@@ -5246,6 +5549,505 @@ const server = http.createServer(async (req, res) => {
         return { ...q, options: q.options ? JSON.parse(q.options) : null, points };
       });
       return sendJSON(200, { total, questions, facets });
+    }
+
+    // ================================================== 奥数专区 (Math Olympiad) ==
+    // 孩子做错的奥数题：家长（或离线导入工具）录题，孩子在 mac app 里重做。
+    // 只有两种题型 —— 选择题 (mcq) 和填空题 (fill_blank)，都机器判分，答完立刻
+    // 回显对错 + 正确答案 + 解析（走 english 模块那套即时反馈，不是 epaper 的
+    // "提交不告诉结果"，因为奥数题没有"看答案抄下一题"的作弊面：一题一张草稿）。
+    // 抽题永远按 correct_count 升序 —— 家长 2026-12-01 明确要的就是这个。
+
+    // --- 配图（tools/math-olympiad 从 PDF 裁出来的图）------------------------
+    if (method === "GET" && pathname.startsWith("/math-images/")) {
+      const file = path.basename(pathname);
+      const full = path.join(MATH_IMAGES_DIR, file);
+      if (!full.startsWith(MATH_IMAGES_DIR) || !/^[\w.-]+\.(png|jpg|jpeg|webp|gif)$/i.test(file) || !fs.existsSync(full)) {
+        return sendJSON(404, { error: "image not found" });
+      }
+      const data = fs.readFileSync(full);
+      const ext = path.extname(file).toLowerCase();
+      res.writeHead(200, {
+        "Content-Type": ext === ".png" ? "image/png" : ext === ".webp" ? "image/webp" : ext === ".gif" ? "image/gif" : "image/jpeg",
+        "Content-Length": data.length,
+        "Cache-Control": "public, max-age=86400",
+      });
+      return res.end(data);
+    }
+
+    // 一道题进库前的统一校验 + 归一。PATCH 时把当前行的值补进来再验，
+    // 这样单独改选项或单独改答案都不会绕过 MCQ 的键校验。
+    function mathValidateQuestion(body, cur = {}) {
+      const type = body.type !== undefined
+        ? (["mcq", "fill_blank"].includes(body.type) ? body.type : null)
+        : (cur.type !== undefined ? cur.type : null);
+      if (!type) return { error: "type must be 'mcq' or 'fill_blank'" };
+      const prompt = body.prompt !== undefined ? String(body.prompt).trim() : (cur.prompt ?? "");
+      if (!prompt) return { error: "prompt (题干) is required" };
+      let correctAnswer = body.correctAnswer !== undefined
+        ? String(body.correctAnswer).trim()
+        : (cur.correct_answer ?? "");
+      const image = body.image !== undefined ? path.basename(String(body.image).trim()) : (cur.image ?? "");
+      const answerImage = body.answerImage !== undefined
+        ? path.basename(String(body.answerImage).trim())
+        : (cur.answer_image ?? "");
+      // 裁图导入的题，答案就是老师那张手写图，文字答案可以留空 —— 孩子是对着图
+      // 自评的，不填答案不影响做题；但后台列表里没答案可读，所以能填就填。
+      if (!correctAnswer && !answerImage) return { error: "correctAnswer (正确答案) 和 answerImage (答案图) 至少要有一个" };
+      let options = cur.options ? JSON.parse(cur.options) : null;
+      if (body.options !== undefined) {
+        options = Array.isArray(body.options) ? body.options.map((o) => String(o).trim()).filter(Boolean) : null;
+      }
+      if (type === "mcq") {
+        if (!Array.isArray(options) || options.length < 2) {
+          return { error: "选择题至少要有 2 个选项" };
+        }
+        if (correctAnswer) {
+          const coerced = coerceMcqAnswer(options, correctAnswer);
+          if (coerced === null) {
+            return { error: `正确答案 ${JSON.stringify(correctAnswer)} 不在选项里 —— 填选项原文或它的字母 A–E` };
+          }
+          correctAnswer = coerced;
+        }
+      } else {
+        // 填空题的选项一律丢掉，免得界面上删了一半的选项还留在库里。
+        options = null;
+      }
+      const difficulty = body.difficulty !== undefined
+        ? Math.max(1, Math.min(5, parseInt(body.difficulty, 10) || 3))
+        : (cur.difficulty ?? 3);
+      return {
+        ok: true,
+        fields: {
+          type,
+          prompt,
+          options,
+          correctAnswer,
+          topic: body.topic !== undefined ? String(body.topic).trim() : (cur.topic ?? ""),
+          explanation: body.explanation !== undefined ? String(body.explanation).trim() : (cur.explanation ?? ""),
+          image,
+          answerImage,
+          marks: body.marks !== undefined ? Math.max(1, Math.min(20, parseInt(body.marks, 10) || 1)) : (cur.marks ?? 1),
+          difficulty,
+          source: body.source !== undefined ? String(body.source).trim() || "manual" : (cur.source ?? "manual"),
+          sourceRef: body.sourceRef !== undefined ? String(body.sourceRef).trim() : (cur.source_ref ?? ""),
+          needsReview: body.needsReview !== undefined ? (body.needsReview ? 1 : 0) : (cur.needs_review ?? 0),
+        },
+      };
+    }
+
+    const mathRow = (r) => ({
+      ...r,
+      options: r.options ? JSON.parse(r.options) : null,
+      in_mistake_bank: !!r.in_mistake_bank,
+      needs_review: !!r.needs_review,
+      // 录题的输入口是 camelCase（correctAnswer / answerImage / sourceRef …），
+      // 返回也照样给一份 camelCase，省得前端一会儿 answer_image 一会儿 answerImage。
+      // snake_case 那份原样留着，已有的 curl 和后台脚本还在读它。
+      correctAnswer: r.correct_answer,
+      answerImage: r.answer_image,
+      sourceRef: r.source_ref,
+      correctCount: r.correct_count,
+      wrongCount: r.wrong_count,
+      wrongStreak: r.wrong_streak,
+      lastResult: r.last_result,
+      lastAttemptedAt: r.last_attempted_at,
+      lastWrongAt: r.last_wrong_at,
+      inMistakeBank: !!r.in_mistake_bank,
+      needsReview: !!r.needs_review,
+      createdAt: r.created_at,
+    });
+
+    // 题库浏览。筛选题型/知识点/难度/是否在轮换里，附 facet 计数给筛选条用。
+    if (method === "GET" && pathname === "/api/math/questions") {
+      if (req.headers["x-admin-pin"] !== ADMIN_PIN) return sendJSON(401, { error: "admin pin required" });
+      const search = (url.searchParams.get("search") || "").trim();
+      const type = url.searchParams.get("type") || "";
+      const topic = url.searchParams.get("topic") || "";
+      const difficulty = url.searchParams.get("difficulty") || "";
+      const bank = url.searchParams.get("mistakeBank");           // "1" 在轮换 / "0" 已移出 / "" 全部
+      const review = url.searchParams.get("review");               // "1" = 只看答案待核对的
+      const limit = Math.max(1, Math.min(200, parseInt(url.searchParams.get("limit") || "50", 10) || 50));
+      const offset = Math.max(0, parseInt(url.searchParams.get("offset") || "0", 10) || 0);
+      const clauses = [];
+      const args = [];
+      if (search) {
+        clauses.push("(prompt LIKE ? OR correct_answer LIKE ? OR explanation LIKE ? OR topic LIKE ? OR source LIKE ? OR source_ref LIKE ?)");
+        const like = `%${search}%`;
+        args.push(like, like, like, like, like, like);
+      }
+      if (type) { clauses.push("type = ?"); args.push(type); }
+      if (topic) { clauses.push("topic = ?"); args.push(topic); }
+      if (difficulty) { clauses.push("difficulty = ?"); args.push(parseInt(difficulty, 10) || 3); }
+      if (bank === "1" || bank === "0") { clauses.push("in_mistake_bank = ?"); args.push(bank === "1" ? 1 : 0); }
+      if (review === "1") clauses.push("needs_review = 1");
+      const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
+      const total = db.prepare(`SELECT COUNT(*) n FROM math_questions ${where}`).get(...args).n;
+      // 正确数为 0 = 一次都没答对过（和 /api/english/questions 的 zeroCount 同义），
+      // 跟着当前筛选走，所以选了「行程问题」后这个数只数行程问题。
+      const zeroCount = db.prepare(
+        `SELECT COUNT(*) n FROM math_questions ${clauses.length ? where + " AND" : "WHERE"} correct_count = 0`
+      ).get(...args).n;
+      const needsReview = db.prepare(
+        `SELECT COUNT(*) n FROM math_questions ${clauses.length ? where + " AND" : "WHERE"} needs_review = 1`
+      ).get(...args).n;
+      const topics = db.prepare(
+        `SELECT topic, COUNT(*) n FROM math_questions WHERE topic <> '' GROUP BY topic ORDER BY n DESC, topic ASC`
+      ).all();
+      const rows = db.prepare(
+        `SELECT * FROM math_questions ${where} ORDER BY correct_count ASC, wrong_count DESC, id DESC LIMIT ? OFFSET ?`
+      ).all(...args, limit, offset);
+      return sendJSON(200, {
+        total, zeroCount, needsReview, limit, offset, topics,
+        questions: rows.map(mathRow),
+      });
+    }
+
+    // 单题录入（后台表单 / mac app 的"记一道错题"）
+    if (method === "POST" && pathname === "/api/math/questions") {
+      const isAdmin = req.headers["x-admin-pin"] === ADMIN_PIN;
+      const isKid = req.headers["x-kid-pin"] === KID_PIN;
+      if (!isAdmin && !isKid) return sendJSON(401, { error: "admin or kid pin required" });
+      const body = await readBody(req);
+      const v = mathValidateQuestion(body, { source: isKid && !isAdmin ? "kid" : "manual" });
+      if (v.error) return sendJSON(400, { error: v.error });
+      const f = v.fields;
+      let info;
+      try {
+        info = db.prepare(
+          `INSERT INTO math_questions (type, topic, difficulty, prompt, options, correct_answer, explanation,
+                                       image, answer_image, marks, source, source_ref, needs_review)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        ).run(f.type, f.topic, f.difficulty, f.prompt, f.options ? JSON.stringify(f.options) : null,
+              f.correctAnswer, f.explanation, f.image, f.answerImage, f.marks, f.source, f.sourceRef, f.needsReview);
+      } catch (e) {
+        if (/UNIQUE/i.test(e.message)) return sendJSON(409, { error: `来源编号 ${f.sourceRef} 已经导入过了` });
+        throw e;
+      }
+      return sendJSON(201, { id: Number(info.lastInsertRowid) });
+    }
+
+    // 批量导入（PDF 解析工具用这个；后台的「批量粘贴」也走这里）。
+    // 带 sourceRef 的题按它 upsert：重跑一次导入不会出重复题，也不会把孩子
+    // 已经攒下的 correct_count 抹掉。
+    if (method === "POST" && pathname === "/api/math/questions/batch") {
+      const isAdmin = req.headers["x-admin-pin"] === ADMIN_PIN;
+      const isKid = req.headers["x-kid-pin"] === KID_PIN;
+      if (!isAdmin && !isKid) return sendJSON(401, { error: "admin or kid pin required" });
+      const body = await readBody(req);
+      const items = Array.isArray(body.questions) ? body.questions : null;
+      if (!items || !items.length) return sendJSON(400, { error: "questions[] (题目数组) is required" });
+      if (items.length > 500) return sendJSON(400, { error: "一次最多 500 题" });
+      const dryRun = !!body.dryRun;
+      const added = [];
+      const updated = [];
+      const errors = [];
+      items.forEach((item, i) => {
+        const v = mathValidateQuestion(item, { source: "pdf-import" });
+        if (v.error) {
+          errors.push({ index: i, label: item && (item.sourceRef || item.prompt) ? String(item.sourceRef || item.prompt).slice(0, 60) : `#${i + 1}`, error: v.error });
+          return;
+        }
+        const f = v.fields;
+        const sourceRef = f.sourceRef || `paste-${Date.now()}-${i}`;
+        if (dryRun) { added.push({ ...f, sourceRef }); return; }
+        const cur = f.sourceRef ? db.prepare("SELECT * FROM math_questions WHERE source_ref = ?").get(f.sourceRef) : null;
+        if (cur) {
+          db.prepare(
+            `UPDATE math_questions SET type = ?, topic = ?, difficulty = ?, prompt = ?, options = ?,
+                    correct_answer = COALESCE(NULLIF(?, ''), correct_answer),
+                    explanation = ?, image = ?,
+                    answer_image = COALESCE(NULLIF(?, ''), answer_image),
+                    marks = ?, source = ?, needs_review = ?
+             WHERE id = ?`
+          ).run(f.type, f.topic, f.difficulty, f.prompt, f.options ? JSON.stringify(f.options) : null,
+                f.correctAnswer, f.explanation, f.image, f.answerImage, f.marks, f.source || "pdf-import",
+                f.needsReview, cur.id);
+          updated.push({ id: cur.id, sourceRef: f.sourceRef });
+        } else {
+          const info = db.prepare(
+            `INSERT INTO math_questions (type, topic, difficulty, prompt, options, correct_answer, explanation,
+                                         image, answer_image, marks, source, source_ref, needs_review)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          ).run(f.type, f.topic, f.difficulty, f.prompt, f.options ? JSON.stringify(f.options) : null,
+                f.correctAnswer, f.explanation, f.image, f.answerImage, f.marks, f.source || "pdf-import",
+                sourceRef, f.needsReview);
+          added.push({ id: Number(info.lastInsertRowid), sourceRef });
+        }
+      });
+      console.log(`[kid-reminder] math import: +${added.length} 新题, ~${updated.length} 更新, ${errors.length} 条被拒${dryRun ? "（dryRun，未落库）" : ""}`);
+      return sendJSON(200, { added: added.length, updated: updated.length, rejected: errors.length, addedIds: added, updatedIds: updated, errors });
+    }
+
+    // 知识点计数（app 的筛选条 + 后台的 chip 行都读它）
+    if (method === "GET" && pathname === "/api/math/topics") {
+      const ok = req.headers["x-admin-pin"] === ADMIN_PIN || req.headers["x-kid-pin"] === KID_PIN;
+      if (!ok) return sendJSON(401, { error: "pin required" });
+      const bankOnly = url.searchParams.get("bankOnly") !== "0";
+      const where = bankOnly ? "WHERE in_mistake_bank = 1" : "";
+      const topics = db.prepare(
+        `SELECT topic, COUNT(*) AS total,
+                SUM(CASE WHEN correct_count = 0 THEN 1 ELSE 0 END) AS neverRight,
+                SUM(attempts) AS attempts
+           FROM math_questions ${where ? where + " AND" : "WHERE"} topic <> '' GROUP BY topic ORDER BY total DESC, topic ASC`
+      ).all();
+      const t = db.prepare(
+        `SELECT COUNT(*) AS total,
+                SUM(in_mistake_bank) AS inBank,
+                SUM(CASE WHEN correct_count = 0 THEN 1 ELSE 0 END) AS neverRight,
+                SUM(needs_review) AS needsReview,
+                SUM(CASE WHEN type = 'mcq' THEN 1 ELSE 0 END) AS mcq,
+                SUM(CASE WHEN type = 'fill_blank' THEN 1 ELSE 0 END) AS fillBlank
+           FROM math_questions`
+      ).get();
+      const lastSession = db.prepare(
+        "SELECT id, label, score_earned AS scoreEarned, marks_total AS marksTotal, completed_at AS completedAt FROM math_sessions WHERE status = 'reviewed' ORDER BY id DESC LIMIT 1"
+      ).get() || null;
+      return sendJSON(200, { total: t.total || 0, inBank: t.inBank || 0, neverRight: t.neverRight || 0, needsReview: t.needsReview || 0, mcq: t.mcq || 0, fillBlank: t.fillBlank || 0, topics, lastSession });
+    }
+
+    // --- 练习会话 ------------------------------------------------------------
+    // 抽题：correct_count 升序（"按正确数最低的抽"），同分再按连错次数倒序，
+    // 再同则随机，免得每次都是同一批顺序。
+    if (method === "POST" && pathname === "/api/math/sessions") {
+      const body0 = await readBody(req).catch(() => ({}));
+      // 断点续做：孩子中途退出（关窗口、切去写作业）再进来，不该重新抽一批把刚才
+      // 想到的题丢掉。但**明确点名**要哪个知识点/哪种抽法时不能乱续 —— 不然在
+      // 「行程问题」里做了一半，点「数量关系」却把行程问题那半场上来，很莫名。
+      // 所以：带 mode/topic 的请求只续那一档；裸请求（app 的「继续练习」）续最近一场。
+      const explicit = body0 && (body0.mode !== undefined || body0.topic !== undefined);
+      const wantMode = ["weakest", "topic", "all"].includes(body0 && body0.mode) ? body0.mode : "weakest";
+      const wantTopic = String((body0 && body0.topic) || "").trim();
+      const resume = db.prepare(
+        `SELECT * FROM math_sessions WHERE status = 'in_progress'
+           AND (? = 0 OR (mode = ? AND topic = ?))
+          ORDER BY id DESC LIMIT 1`
+      ).get(explicit ? 1 : 0, wantMode, wantTopic);
+      if (resume) {
+        const items = db.prepare(
+          `SELECT msi.id AS itemId, msi.seq, msi.final_correct AS finalCorrect, mq.id AS questionId,
+                  mq.type, mq.topic, mq.difficulty, mq.prompt, mq.options, mq.image, mq.marks,
+                  mq.correct_answer AS correctAnswer, mq.explanation,
+                  mq.answer_image AS answerImage
+             FROM math_session_items msi JOIN math_questions mq ON mq.id = msi.question_id
+            WHERE msi.session_id = ? ORDER BY msi.seq`
+        ).all(resume.id).map((it) => ({
+          ...it,
+          options: it.options ? JSON.parse(it.options) : null,
+          answered: it.finalCorrect !== null,
+        }));
+        if (items.length) return sendJSON(200, { sessionId: resume.id, resumed: true, mode: resume.mode, topic: resume.topic, label: resume.label, items });
+      }
+      const body = body0;
+      const mode = wantMode;
+      const topic = wantTopic;
+      if (mode === "topic" && !topic) return sendJSON(400, { error: "topic is required when mode = 'topic'" });
+      const cap = getSetting("math.drill.limit");
+      const want = Math.max(1, Math.min(100, parseInt(body.limit, 10) || cap));
+      const clauses = [];
+      const args = [];
+      // mode=all = 连家长移出的题也一起做（想通刷一遍时用）；weakest/topic 只在轮换里抽。
+      if (mode !== "all") clauses.push("in_mistake_bank = 1");
+      if (mode === "topic") { clauses.push("topic = ?"); args.push(topic); }
+      const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
+      const pool = db.prepare(
+        `SELECT id FROM math_questions ${where}
+          ORDER BY correct_count ASC, wrong_streak DESC, RANDOM() LIMIT ?`
+      ).all(...args, want * 3).map((r) => r.id);
+      if (!pool.length) {
+        return sendJSON(400, { error: mode === "topic" ? `「${topic}」里还没有题` : "奥数题库是空的，先在后台录几道错题" });
+      }
+      const ids = pool.slice(0, want);   // oversample-then-shuffle，同 science 的做法
+      const label = mode === "topic" ? `奥数 · ${topic} · ${ids.length} 题` : `奥数 · 最弱优先 · ${ids.length} 题`;
+      const info = db.prepare("INSERT INTO math_sessions (mode, topic, label) VALUES (?, ?, ?)").run(mode, topic, label);
+      const sessionId = Number(info.lastInsertRowid);
+      const ins = db.prepare("INSERT INTO math_session_items (session_id, question_id, seq) VALUES (?, ?, ?)");
+      ids.forEach((qid, i) => ins.run(sessionId, qid, i + 1));
+      const items = db.prepare(
+        `SELECT msi.id AS itemId, msi.seq, mq.id AS questionId, mq.type, mq.topic, mq.difficulty,
+                mq.prompt, mq.options, mq.image, mq.marks,
+                  mq.correct_answer AS correctAnswer, mq.explanation,
+                  mq.answer_image AS answerImage
+           FROM math_session_items msi JOIN math_questions mq ON mq.id = msi.question_id
+          WHERE msi.session_id = ? ORDER BY msi.seq`
+      ).all(sessionId).map((it) => ({ ...it, options: it.options ? JSON.parse(it.options) : null, answered: false }));
+      return sendJSON(201, { sessionId, resumed: false, mode, topic, label, items });
+    }
+
+    const mathSubmitMatch = pathname.match(/^\/api\/math\/sessions\/(\d+)\/items\/(\d+)\/submit$/);
+    if (mathSubmitMatch) {
+      const sessionId = Number(mathSubmitMatch[1]);
+      const itemId = Number(mathSubmitMatch[2]);
+      const item = db.prepare(
+        `SELECT msi.*, mq.type, mq.prompt, mq.options, mq.correct_answer, mq.explanation,
+                mq.marks, mq.topic, mq.difficulty, mq.correct_count, mq.wrong_streak
+           FROM math_session_items msi JOIN math_questions mq ON mq.id = msi.question_id
+          WHERE msi.id = ? AND msi.session_id = ?`
+      ).get(itemId, sessionId);
+      if (!item) return sendJSON(404, { error: "item not found" });
+      const body = await readBody(req);
+      const answer = String(body.answer == null ? "" : body.answer).trim();
+      if (!answer) return sendJSON(400, { error: "answer is required" });
+      const options = item.options ? JSON.parse(item.options) : null;
+      // 选择题：孩子在 app 里点的是整条选项文本，手打时也可能只打个 "C"。
+      const correct = mathAnswerMatches(answer, item.correct_answer, item.type === "mcq" ? options : null);
+      if (item.final_correct === null) {
+        db.prepare("UPDATE math_session_items SET answer = ?, auto_correct = ?, final_correct = ? WHERE id = ?")
+          .run(answer, correct ? 1 : 0, correct ? 1 : 0, itemId);
+        // correct_count 下限 0（同 english_questions），连错单独累加，答对即归零。
+        db.prepare(
+          `UPDATE math_questions SET attempts = attempts + 1,
+                   correct_count = MAX(0, correct_count + ?),
+                   wrong_count = wrong_count + ?,
+                   wrong_streak = ?,
+                   last_result = ?, last_attempted_at = datetime('now'),
+                   last_wrong_at = CASE WHEN ? THEN datetime('now') ELSE last_wrong_at END
+             WHERE id = ?`
+        ).run(correct ? 1 : -1, correct ? 0 : 1, correct ? 0 : item.wrong_streak + 1,
+              correct ? "correct" : "incorrect", correct ? 0 : 1, item.question_id);
+      }
+      return sendJSON(200, {
+        correct,
+        correctAnswer: item.correct_answer,
+        explanation: item.explanation,
+        topic: item.topic,
+        marks: item.marks,
+        // 答错的题重新回到轮换最前面（家长移出的也算）——"错了就再练"是这个板块的全部意义。
+        requeued: correct ? false : (db.prepare("SELECT in_mistake_bank FROM math_questions WHERE id = ?").get(item.question_id).in_mistake_bank === 1),
+      });
+    }
+
+    // 自评：孩子先在草稿纸上做，点开老师的解答图对照，然后自己点「对了 / 错了」。
+    // 这是奥数专区正常的记账入口 —— 家长 2026-12-01 明确不要机器批改，答案就是
+    // 老师那张手写图，对不对孩子自己看得出来。计数规则跟 submit 完全一致，
+    // 重复点同一题不会重复计数（只有第一次 final_correct 从 NULL 变成有值才记账）。
+    const mathSelfMarkMatch = pathname.match(/^\/api\/math\/sessions\/(\d+)\/items\/(\d+)\/selfmark$/);
+    if (mathSelfMarkMatch) {
+      const sessionId = Number(mathSelfMarkMatch[1]);
+      const itemId = Number(mathSelfMarkMatch[2]);
+      const item = db.prepare(
+        `SELECT msi.*, mq.marks, mq.topic, mq.in_mistake_bank, mq.wrong_streak,
+                mq.answer_image, mq.correct_answer
+           FROM math_session_items msi JOIN math_questions mq ON mq.id = msi.question_id
+          WHERE msi.id = ? AND msi.session_id = ?`
+      ).get(itemId, sessionId);
+      if (!item) return sendJSON(404, { error: "item not found" });
+      const body = await readBody(req);
+      if (typeof body.correct !== "boolean") return sendJSON(400, { error: "correct (true/false) is required" });
+      const correct = body.correct;
+      if (item.final_correct === null) {
+        // answer 留空：孩子的算草在纸上，机器没见过他的答案，自评结果本身就是记录。
+        db.prepare("UPDATE math_session_items SET final_correct = ? WHERE id = ?").run(correct ? 1 : 0, itemId);
+        db.prepare(
+          `UPDATE math_questions SET attempts = attempts + 1,
+                   correct_count = MAX(0, correct_count + ?),
+                   wrong_count = wrong_count + ?,
+                   wrong_streak = ?,
+                   last_result = ?, last_attempted_at = datetime('now'),
+                   last_wrong_at = CASE WHEN ? THEN datetime('now') ELSE last_wrong_at END
+             WHERE id = ?`
+        ).run(correct ? 1 : -1, correct ? 0 : 1, correct ? 0 : item.wrong_streak + 1,
+              correct ? "correct" : "incorrect", correct ? 0 : 1, item.question_id);
+      }
+      return sendJSON(200, {
+        correct,
+        requeued: correct ? false : item.in_mistake_bank === 1,
+        answerImage: item.answer_image,
+        correctAnswer: item.correct_answer,
+      });
+    }
+
+    const mathCompleteMatch = pathname.match(/^\/api\/math\/sessions\/(\d+)\/complete$/);
+    if (mathCompleteMatch) {
+      const sessionId = Number(mathCompleteMatch[1]);
+      const sess = db.prepare("SELECT * FROM math_sessions WHERE id = ?").get(sessionId);
+      if (!sess) return sendJSON(404, { error: "session not found" });
+      const agg = db.prepare(
+        `SELECT COUNT(*) AS total,
+                COALESCE(SUM(msi.final_correct), 0) AS correct,
+                COALESCE(SUM(CASE WHEN msi.final_correct = 1 THEN mq.marks ELSE 0 END), 0) AS earned,
+                COALESCE(SUM(mq.marks), 0) AS marksTotal,
+                COALESCE(SUM(CASE WHEN msi.final_correct IS NULL THEN 1 ELSE 0 END), 0) AS unanswered
+           FROM math_session_items msi JOIN math_questions mq ON mq.id = msi.question_id
+          WHERE msi.session_id = ?`
+      ).get(sessionId);
+      db.prepare(
+        "UPDATE math_sessions SET status = 'reviewed', score_earned = ?, marks_total = ?, completed_at = datetime('now'), reviewed_at = datetime('now') WHERE id = ?"
+      ).run(agg.earned, agg.marksTotal, sessionId);
+      return sendJSON(200, { ok: true, status: "reviewed", correct: agg.correct, total: agg.total, scoreEarned: agg.earned, marksTotal: agg.marksTotal, unanswered: agg.unanswered });
+    }
+
+    if (method === "GET" && pathname === "/api/math/sessions") {
+      if (req.headers["x-admin-pin"] !== ADMIN_PIN) return sendJSON(401, { error: "admin pin required" });
+      const limit = Math.max(1, Math.min(100, parseInt(url.searchParams.get("limit") || "20", 10) || 20));
+      const sessions = db.prepare(
+        `SELECT s.id, s.mode, s.topic, s.label, s.status, s.created_at AS createdAt, s.completed_at AS completedAt,
+                (SELECT COUNT(*) FROM math_session_items i WHERE i.session_id = s.id) AS total,
+                (SELECT COALESCE(SUM(i.final_correct), 0) FROM math_session_items i WHERE i.session_id = s.id) AS correct
+           FROM math_sessions s ORDER BY s.id DESC LIMIT ?`
+      ).all(limit);
+      return sendJSON(200, { sessions });
+    }
+
+    const mathSessionMatch = pathname.match(/^\/api\/math\/sessions\/(\d+)$/);
+    if (mathSessionMatch) {
+      const id = Number(mathSessionMatch[1]);
+      if (req.headers["x-admin-pin"] !== ADMIN_PIN) return sendJSON(401, { error: "admin pin required" });
+      if (method === "GET") {
+        const sess = db.prepare("SELECT * FROM math_sessions WHERE id = ?").get(id);
+        if (!sess) return sendJSON(404, { error: "session not found" });
+        const items = db.prepare(
+          `SELECT i.id AS itemId, i.seq, i.answer, i.final_correct AS finalCorrect, q.type, q.topic,
+                  q.prompt, q.options, q.correct_answer AS correctAnswer, q.explanation, q.image
+             FROM math_session_items i JOIN math_questions q ON q.id = i.question_id
+            WHERE i.session_id = ? ORDER BY i.seq`
+        ).all(id).map((it) => ({ ...it, options: it.options ? JSON.parse(it.options) : null }));
+        return sendJSON(200, { ...sess, items });
+      }
+      if (method === "DELETE") {
+        // node:sqlite 的 FK 级联不可靠，子表显式先删（同 english/science 的做法）。
+        db.prepare("DELETE FROM math_session_items WHERE session_id = ?").run(id);
+        const info = db.prepare("DELETE FROM math_sessions WHERE id = ?").run(id);
+        if (!info.changes) return sendJSON(404, { error: "session not found" });
+        return sendJSON(200, { ok: true });
+      }
+    }
+
+    const mathQuestionMatch = pathname.match(/^\/api\/math\/questions\/(\d+)$/);
+    if (mathQuestionMatch) {
+      const id = Number(mathQuestionMatch[1]);
+      if (req.headers["x-admin-pin"] !== ADMIN_PIN) return sendJSON(401, { error: "admin pin required" });
+      const cur = db.prepare("SELECT * FROM math_questions WHERE id = ?").get(id);
+      if (!cur) return sendJSON(404, { error: "question not found" });
+
+      if (method === "PATCH") {
+        const body = await readBody(req);
+        const v = mathValidateQuestion(body, cur);
+        if (v.error) return sendJSON(400, { error: v.error });
+        const f = v.fields;
+        const sets = ["type = ?", "topic = ?", "difficulty = ?", "prompt = ?", "options = ?",
+                      "correct_answer = ?", "explanation = ?", "image = ?", "answer_image = ?",
+                      "marks = ?", "source = ?", "source_ref = ?", "needs_review = ?"];
+        const vals = [f.type, f.topic, f.difficulty, f.prompt, f.options ? JSON.stringify(f.options) : null,
+                      f.correctAnswer, f.explanation, f.image, f.answerImage, f.marks, f.source, f.sourceRef,
+                      f.needsReview];
+        // 「移出错题本」/「放回轮换」是家长专属开关，也是这一页最常点的按钮。
+        if (typeof body.inMistakeBank === "boolean") {
+          sets.push("in_mistake_bank = ?");
+          vals.push(body.inMistakeBank ? 1 : 0);
+        }
+        if (typeof body.wrongStreak === "number" && Number.isFinite(body.wrongStreak)) {
+          sets.push("wrong_streak = ?");
+          vals.push(Math.max(0, Math.round(body.wrongStreak)));
+        }
+        db.prepare(`UPDATE math_questions SET ${sets.join(", ")} WHERE id = ?`).run(...vals, id);
+        return sendJSON(200, { ok: true, question: mathRow(db.prepare("SELECT * FROM math_questions WHERE id = ?").get(id)) });
+      }
+      if (method === "DELETE") {
+        db.prepare("DELETE FROM math_session_items WHERE question_id = ?").run(id);
+        db.prepare("DELETE FROM math_questions WHERE id = ?").run(id);
+        return sendJSON(200, { ok: true });
+      }
     }
 
     sendJSON(404, { error: "not found" });

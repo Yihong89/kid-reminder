@@ -42,6 +42,14 @@ tools/english-papers/survey/
 tools/english-papers/*-questions.json
 backend/epaper-images/
 
+# 奥数专区 (tools/math-olympiad/) — 跟 science-oeq / english-papers 一样的规矩：
+# 家长发来的营地卷子 PDF、从上面裁下来的题面图和老师手写解答图，都是别人的版权
+# 内容加上自家孩子的作业，只提交工具，不提交内容。图在机器上重跑 crop_questions.py
+# 就能再生，导入用的 JSON 里也是抄下来的题干原文。
+backend/math-images/
+tools/math-olympiad/crops/
+tools/math-olympiad/import-decamp*.json
+
 # Generated TTS audio cache (dictation/English), regenerated on demand
 backend/dictation-audio/
 backend/english-audio/

@@ -123,10 +123,10 @@
   .badge.mine { background:#eff6ff; border-color:#bfdbfe; color:#1d4ed8; }
   .badge.parent { background:var(--bg); color:var(--muted); }
   .badge.rep { background:#fefce8; border-color:#fde68a; color:#a16207; }
-  #fabAdd, #fabAddVocab, #fabAddEnVocab, #fabAddEnglish, #fabAddList { position:fixed; right:22px; bottom:22px; width:60px; height:60px; border-radius:50%;
+  #fabAdd, #fabAddVocab, #fabAddEnVocab, #fabAddEnglish, #fabAddList, #fabAddMath { position:fixed; right:22px; bottom:22px; width:60px; height:60px; border-radius:50%;
             background:var(--accent); color:#fff; border:none; font-size:28px; line-height:1; cursor:pointer;
             box-shadow:0 6px 18px rgba(37,99,235,.35); z-index:20; }
-  #fabAdd:hover, #fabAddVocab:hover, #fabAddEnVocab:hover, #fabAddEnglish:hover, #fabAddList:hover { filter:brightness(1.08); }
+  #fabAdd:hover, #fabAddVocab:hover, #fabAddEnVocab:hover, #fabAddEnglish:hover, #fabAddList, #fabAddMath:hover { filter:brightness(1.08); }
   #addDialog .add { gap:8px; }
   #addDialog .add input[type=text] { flex:1 1 100%; width:100%; }
   #addDialog .add select { flex:0 0 auto; }
@@ -242,6 +242,20 @@
   .result-mark.correct { background:#ecfdf5; border-color:#a7f3d0; }
   .result-mark.incorrect { background:var(--urgent-bg); border-color:var(--urgent-bd); }
   .badge.overridden { background:#f5f3ff; border-color:#ddd6fe; color:#6d28d9; margin-top:4px; }
+  /* 奥数专区：题面/答案都是卷子裁图，列表里要先看得导图不对不对 */
+  .math-row .math-thumbs { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+  .math-row .math-thumb { height:74px; border:1px solid var(--line); border-radius:8px; cursor:zoom-in; background:#fff; }
+  .math-row .math-thumb.ans { border-color:#c9a227; }
+  .math-row .math-noimg { font-size:12px; color:#8a8f98; align-self:center; }
+  .math-row .math-actions { display:flex; flex-direction:column; gap:6px; }
+  .math-review { font-size:12px; color:#8a5a00; background:#fff4d6; border-radius:999px; padding:1px 8px; }
+  .math-stars { letter-spacing:1px; }
+  #mathPreviewDialog img { max-width:100%; border-radius:10px; background:#fff; }
+  #mathPasteBox { width:100%; min-height:280px; font-family:ui-monospace,Menlo,monospace; font-size:12px; }
+  .math-optrow { display:flex; gap:6px; align-items:center; margin-bottom:6px; }
+  .math-optrow span { width:16px; color:#8a8f98; }
+  .math-optrow input { flex:1; }
+
   /* 科学 (PSLE Science open-ended) grading */
   .sci-session { display:flex; align-items:center; gap:12px; cursor:pointer; }
   .sci-session .icon { font-size:22px; }
@@ -319,6 +333,7 @@
         <button class="tab" id="tabScienceMistakes" hidden>📕 科学错题本</button>
         <button class="tab" id="tabEpaper" hidden>📘 英语试卷批改</button>
         <button class="tab" id="tabEpaperMistakes" hidden>📕 英语试卷错题本</button>
+        <button class="tab" id="tabMath" hidden>🧮 奥数专区</button>
         <button class="tab" id="tabVocabQuiz" hidden>🎯 词汇测验</button>
         <button class="tab" id="tabWordWisely" hidden>🌱 Word Wisely</button>
         <button class="tab" id="tabSettings" hidden>⚙️ 设置</button>
@@ -532,6 +547,41 @@
       </div>
     </div>
 
+    <!-- 奥数专区：题面和老师手写答案都是卷子裁图（tools/math-olympiad/crop_questions.py），
+         家长在这里核对图、改答案、移出错题本；做题本身在 mac app 里。 -->
+    <div id="mathView" hidden>
+      <div class="card">
+        <div class="vocab-summary">错题都在这儿：孩子在 App 里做题 → 看老师手写的答案图 → 自己点「对了 / 错了」。抽题永远先抽「正确数」最低的那几道。</div>
+        <div class="vocab-filters">
+          <input type="search" id="mathQ" placeholder="搜题干 / 答案 / 知识点 / 来源编号…" />
+          <select id="mathType">
+            <option value="">题型：全部</option>
+            <option value="mcq">选择题</option>
+            <option value="fill_blank">填空题</option>
+          </select>
+          <select id="mathDifficulty">
+            <option value="">难度：全部</option>
+            <option value="1">★ 入门</option>
+            <option value="2">★★</option>
+            <option value="3">★★★</option>
+            <option value="4">★★★★</option>
+            <option value="5">★★★★★ 最硬</option>
+          </select>
+          <select id="mathBank">
+            <option value="1">在轮换里</option>
+            <option value="0">已移出</option>
+            <option value="">全部（含已移出）</option>
+          </select>
+          <button id="mathReviewOnly">🔎 只看待核对</button>
+          <button id="mathImportPaste">📥 批量导入 JSON</button>
+        </div>
+        <div class="chips" id="mathTopicsChips"></div>
+        <div class="vocab-summary" id="mathSummary"></div>
+        <div id="mathList"></div>
+        <div style="text-align:center;margin-top:10px"><button id="mathMore" hidden>加载更多</button></div>
+      </div>
+    </div>
+
     <!-- 在线做题：按当前筛选把这一批题做完，交卷即出分，可下载错题报告 -->
     <div id="epaperDrillView" hidden>
       <div class="card" id="epaperDrillCard">
@@ -602,6 +652,7 @@
 <button id="fabAddVocab" title="添加生词" hidden>＋</button>
 <button id="fabAddEnVocab" title="添加英语单词" hidden>＋</button>
 <button id="fabAddEnglish" title="添加错题" hidden>＋</button>
+<button id="fabAddMath" title="录一道奥数错题" hidden>＋</button>
 <button id="fabAddList" title="新建听写表" hidden>＋</button>
 
 <dialog id="addDialog">
@@ -828,6 +879,66 @@
   </div>
 </dialog>
 
+<dialog id="mathDialog" class="grade-dialog">
+  <h3 id="mathDlgTitle">🧮 录一道奥数错题</h3>
+  <div class="vocab-filters" style="margin-bottom:8px">
+    <select id="mType">
+      <option value="fill_blank">填空题（数或简答）</option>
+      <option value="mcq">选择题（A–E）</option>
+    </select>
+    <input type="text" id="mTopic" placeholder="知识点：数论/计数/几何/行程/代数" list="mathTopicList" style="flex:1" />
+    <datalist id="mathTopicList"></datalist>
+    <label style="display:flex;align-items:center;gap:6px">难度
+      <input type="number" id="mDifficulty" min="1" max="5" value="3" style="width:60px" />
+    </label>
+    <label style="display:flex;align-items:center;gap:6px">分值
+      <input type="number" id="mMarks" min="1" max="20" value="5" style="width:60px" />
+    </label>
+  </div>
+  <textarea id="mPrompt" placeholder="题干（App 里图是主角，这段文字用来搜和读）" style="width:100%;min-height:90px"></textarea>
+  <div id="mOptions" hidden style="margin-top:8px">
+    <div class="vocab-summary" style="margin-bottom:4px">选项（留空的不算；答案要能在这些里面选到）</div>
+  </div>
+  <div class="vocab-filters" style="margin-top:8px">
+    <input type="text" id="mAnswer" placeholder="正确答案：填空写数（多个用 / 分隔），选择写字母或选项原文" style="flex:1" />
+    <input type="text" id="mSourceRef" placeholder="来源编号 decamp2026d1-q17（重复导入靠它对上号）" style="flex:1" />
+  </div>
+  <textarea id="mExplanation" placeholder="老师板书的做法（一句中文即可，做完才显示）" style="width:100%;min-height:70px;margin-top:8px"></textarea>
+  <div class="vocab-filters" style="margin-top:8px">
+    <input type="text" id="mImage" placeholder="题面裁图文件名 decamp2026d1-q17.png" style="flex:1" />
+    <input type="text" id="mAnswerImage" placeholder="答案裁图文件名 decamp2026d1-q17-ans.png" style="flex:1" />
+  </div>
+  <div id="mPreview" class="math-thumbs" style="margin-top:8px"></div>
+  <div class="vocab-filters" style="margin-top:8px">
+    <input type="text" id="mSource" placeholder="来源：2026 DEC Camp Day 1" style="flex:2" />
+    <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="mReview" /> 答案看不准，标待核对</label>
+  </div>
+  <div class="dialog-actions">
+    <button class="ghost" id="mathDlgCancel">取消</button>
+    <button class="primary" id="mathDlgSave">保存</button>
+  </div>
+</dialog>
+
+<dialog id="mathPreviewDialog" class="sci-grade-dialog">
+  <h3 id="mathPreviewTitle">题目大图</h3>
+  <img id="mathPreviewImg" alt="" />
+  <div class="dialog-actions"><button class="ghost" onclick="this.closest('dialog').close()">关闭</button></div>
+</dialog>
+
+<dialog id="mathPasteDialog" class="sci-grade-dialog">
+  <h3>📥 批量导入 JSON</h3>
+  <div class="vocab-summary">
+    裁图工具（tools/math-olympiad/crop_questions.py）出的清单配上题干和答案，POST 到 /api/math/questions/batch。
+    带 sourceRef 的按它更新，不会把孩子已经攒下的正确数冲掉。
+  </div>
+  <textarea id="mathPasteBox"></textarea>
+  <div class="vocab-summary" id="mathPasteResult"></div>
+  <div class="dialog-actions">
+    <button class="ghost" id="mathPasteCancel">取消</button>
+    <button class="primary" id="mathPasteGo">导入</button>
+  </div>
+</dialog>
+
 <dialog id="minutesDialog">
   <h3>How long did it take? ⏱</h3>
   <p>Enter minutes spent on this task (0 is fine)</p>
@@ -880,6 +991,305 @@
     if (!res.ok) throw Object.assign(new Error(body.error || "request failed"), { status: res.status });
     return body;
   }
+
+  // ---- 奥数专区 (Math Olympiad) --------------------------------------------
+  // 题面和老师手写的答案都是卷子上的裁图（tools/math-olympiad/crop_questions.py），
+  // 孩子在 mac App 里做题、对答案图、自己点评「对/错」，服务器不判分。所以这个页面
+  // 的活儿是核对与维护：图对不对、答案抄没抄错、这道题还抽不抽。
+  let mathOffset = 0;
+  let mathTopic = "";        // 当前选中的知识点 chip
+  let mathReviewOnly = false;
+  let mathEditing = null;    // 正在编辑的题；null = 新录一道
+  const MATH_LETTERS = ["A", "B", "C", "D", "E"];
+
+  function mathStars(n) { return "★".repeat(n) + "☆".repeat(Math.max(0, 5 - n)); }
+
+  function mathFilters() {
+    return {
+      q: $("#mathQ").value.trim(),
+      type: $("#mathType").value,
+      difficulty: $("#mathDifficulty").value,
+      bank: $("#mathBank").value,
+    };
+  }
+
+  function mathQuery(f) {
+    const p = new URLSearchParams();
+    if (f.q) p.set("search", f.q);
+    if (f.type) p.set("type", f.type);
+    if (mathTopic) p.set("topic", mathTopic);
+    if (f.difficulty) p.set("difficulty", f.difficulty);
+    if (f.bank !== "") p.set("mistakeBank", f.bank);
+    if (mathReviewOnly) p.set("review", "1");
+    return p.toString();
+  }
+
+  async function refreshMath(reset = true) {
+    try {
+      if (reset) mathOffset = 0;
+      const f = mathFilters();
+      const data = await api(`/api/math/questions?${mathQuery(f)}&limit=50&offset=${mathOffset}`);
+      mathRenderChips(data.topics);
+      const el = $("#mathList");
+      if (reset) el.innerHTML = "";
+      for (const q of data.questions) el.appendChild(mathRow(q));
+      if (!data.questions.length && !el.querySelector(".empty")) {
+        el.innerHTML = '<div class="empty">没有符合条件的题 —— 点右下角 ＋ 录一道，或先用裁图工具导入</div>';
+      }
+      const bits = [];
+      if (f.q) bits.push(`关键字「${f.q}」`);
+      if (mathTopic) bits.push(mathTopic);
+      if (f.type) bits.push(f.type === "mcq" ? "选择题" : "填空题");
+      if (f.difficulty) bits.push(`难度 ${f.difficulty}`);
+      if (f.bank === "0") bits.push("已移出的");
+      if (mathReviewOnly) bits.push("待核对");
+      $("#mathSummary").textContent =
+        `共 ${data.total} 题 · 一次都没做对 ${data.zeroCount} 题 · 待核对 ${data.needsReview} 题` +
+        (bits.length ? `（筛选：${bits.join(" · ")}）` : "") +
+        (data.total > mathOffset + data.questions.length ? `，已列 ${mathOffset + data.questions.length}` : "");
+      $("#mathMore").hidden = mathOffset + data.questions.length >= data.total;
+    } catch (e) { showErr(e.message); }
+  }
+
+  function mathRenderChips(topics) {
+    const box = $("#mathTopicsChips");
+    box.innerHTML = "";
+    const all = document.createElement("button");
+    all.type = "button";
+    all.className = "chip" + (mathTopic ? "" : " on");
+    all.textContent = "全部知识点";
+    all.onclick = () => { mathTopic = ""; refreshMath(); };
+    box.appendChild(all);
+    for (const t of topics) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (mathTopic === t.topic ? " on" : "");
+      b.innerHTML = `${escapeHtml(t.topic)}<span class="n">${t.total}${t.neverRight ? ` · ${t.neverRight} 没对过` : ""}</span>`;
+      b.onclick = () => { mathTopic = mathTopic === t.topic ? "" : t.topic; refreshMath(); };
+      box.appendChild(b);
+    }
+    // 录题对话框里的知识点下拉跟着同一批值，免得同一个知识点被打成两种写法
+    $("#mathTopicList").innerHTML = topics.map((t) => `<option value="${escapeHtml(t.topic)}"></option>`).join("");
+  }
+
+  function mathThumb(file, cls, title, box) {
+    if (!file) return;
+    const img = document.createElement("img");
+    img.className = "math-thumb " + cls;
+    img.src = "/math-images/" + encodeURIComponent(file);
+    img.alt = title;
+    img.title = `${title}（点开看大图）`;
+    img.onclick = () => openMathPreview(file, title);
+    img.onerror = () => { img.replaceWith(Object.assign(document.createElement("span"), { className: "math-noimg", textContent: `⚠ ${file} 打不开（没拷到 math-images/？）` })); };
+    box.appendChild(img);
+  }
+
+  function mathRow(q) {
+    const row = document.createElement("div");
+    row.className = "card sci-mistake-row math-row";
+    const opts = Array.isArray(q.options) ? q.options : [];
+    row.innerHTML = `
+      <div class="main">
+        <div class="prompt">${escapeHtml(q.prompt)}</div>
+        ${opts.length ? `<div class="meta">${opts.map((o) => escapeHtml(o)).join("　")}</div>` : ""}
+        <div class="meta">
+          ${q.type === "mcq" ? "选择题" : "填空题"} · ${escapeHtml(q.topic || "没写知识点")} ·
+          <span class="math-stars" title="难度 ${q.difficulty}/5">${mathStars(q.difficulty)}</span> · ${q.marks} 分
+          ${q.source ? ` · ${escapeHtml(q.source)}${q.source_ref ? " " + escapeHtml(q.source_ref) : ""}` : ""}
+          <span class="cnt${q.correct_count > 0 ? " pos" : ""}">正确数 ${q.correct_count}</span>
+          <span class="cnt${q.wrong_streak ? " neg" : ""}">连错 ${q.wrong_streak}</span>
+          <span class="cnt">做过 ${q.attempts} 次</span>
+          ${q.in_mistake_bank ? "" : '<span class="math-review">已移出错题本</span>'}
+          ${q.needs_review ? '<span class="math-review">答案待核对</span>' : ""}
+        </div>
+        <div class="meta">答案：${escapeHtml(q.correct_answer || "（只在答案图里）")}</div>
+        <div class="math-thumbs"></div>
+      </div>
+      <div class="math-actions"></div>`;
+    const thumbs = row.querySelector(".math-thumbs");
+    mathThumb(q.image, "q", "题面", thumbs);
+    mathThumb(q.answer_image, "ans", "老师的答案", thumbs);
+    if (!q.image && !q.answer_image) {
+      thumbs.innerHTML = '<span class="math-noimg">没有裁图（纯文字题）</span>';
+    }
+    const acts = row.querySelector(".math-actions");
+    const mk = (label, fn, title) => {
+      const b = document.createElement("button");
+      b.className = "ghost";
+      b.textContent = label;
+      b.title = title || "";
+      b.onclick = fn;
+      acts.appendChild(b);
+    };
+    mk("✏️ 编辑", () => openMathDialog(q));
+    mk(q.in_mistake_bank ? "🚫 移出错题本" : "↩️ 放回轮换", async () => {
+      const to = !q.in_mistake_bank;
+      if (!to && !confirm("移出错题本？以后抽题就不会再抽到它（题和做过的记录都留着，随时能放回来）。")) return;
+      try {
+        await api(`/api/math/questions/${q.id}`, { method: "PATCH", body: JSON.stringify({ inMistakeBank: to }) });
+        refreshMath();
+      } catch (e) { showErr(e.message); }
+    }, "只有家长能移进移出，孩子答对了也不会自动移出");
+    mk("🗑 删除", async () => {
+      if (!confirm("删除这道题？它做过的作答明细会一起删掉。")) return;
+      try {
+        await api(`/api/math/questions/${q.id}`, { method: "DELETE" });
+        refreshMath();
+      } catch (e) { showErr(e.message); }
+    });
+    return row;
+  }
+
+  // 选项存的是带字母前缀的整句（"B. 7"），因为判分和 App 高亮都按选项原文比对。
+  // 家长在表单里只打内容，字母由这里补上；已经自己写了 "C." 的就不重复加。
+  function mathNormalizeOptions(vals) {
+    return vals.map((v, i) => (/^[A-Ea-e][.)、]\s*/.test(v) ? v : `${MATH_LETTERS[i]}. ${v}`));
+  }
+
+  function mathOptionRows(vals) {
+    const box = $("#mOptions");
+    box.querySelectorAll(".math-optrow").forEach((n) => n.remove());
+    MATH_LETTERS.forEach((L, i) => {
+      const div = document.createElement("div");
+      div.className = "math-optrow";
+      const tag = document.createElement("span");
+      tag.textContent = L;
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.value = vals[i] || "";
+      inp.placeholder = i === 4 ? "选项 E（新加坡的卷子常是 None of above is correct）" : `选项 ${L}`;
+      div.append(tag, inp);
+      box.appendChild(div);
+    });
+  }
+
+  function mathReadOptions() {
+    return [...$("#mOptions").querySelectorAll("input")].map((i) => i.value.trim()).filter(Boolean);
+  }
+
+  function mathDialogPreview() {
+    const box = $("#mPreview");
+    box.innerHTML = "";
+    mathThumb($("#mImage").value.trim(), "q", "题面", box);
+    mathThumb($("#mAnswerImage").value.trim(), "ans", "老师的答案", box);
+  }
+
+  function openMathDialog(q) {
+    mathEditing = q || null;
+    $("#mathDlgTitle").textContent = q ? `🧮 编辑第 ${q.source_ref || q.id} 题` : "🧮 录一道奥数错题";
+    $("#mType").value = q ? q.type : "fill_blank";
+    $("#mTopic").value = q ? q.topic : "";
+    $("#mDifficulty").value = q ? q.difficulty : 3;
+    $("#mMarks").value = q ? q.marks : 5;
+    $("#mPrompt").value = q ? q.prompt : "";
+    mathOptionRows((q && q.options) || []);
+    $("#mAnswer").value = q ? q.correct_answer : "";
+    $("#mExplanation").value = q ? q.explanation : "";
+    $("#mImage").value = q ? q.image : "";
+    $("#mAnswerImage").value = q ? q.answer_image : "";
+    $("#mSource").value = q ? q.source : "";
+    $("#mSourceRef").value = q ? q.source_ref : "";
+    $("#mReview").checked = !!(q && q.needs_review);
+    $("#mOptions").hidden = $("#mType").value !== "mcq";
+    mathDialogPreview();
+    $("#mathDialog").showModal();
+  }
+
+  async function saveMathDialog() {
+    const type = $("#mType").value;
+    const body = {
+      type,
+      topic: $("#mTopic").value.trim(),
+      difficulty: Number($("#mDifficulty").value) || 3,
+      marks: Number($("#mMarks").value) || 1,
+      prompt: $("#mPrompt").value.trim(),
+      correctAnswer: $("#mAnswer").value.trim(),
+      explanation: $("#mExplanation").value.trim(),
+      image: $("#mImage").value.trim(),
+      answerImage: $("#mAnswerImage").value.trim(),
+      source: $("#mSource").value.trim() || "manual",
+      sourceRef: $("#mSourceRef").value.trim(),
+      needsReview: $("#mReview").checked,
+    };
+    if (type === "mcq") body.options = mathNormalizeOptions(mathReadOptions());
+    try {
+      if (mathEditing) {
+        await api(`/api/math/questions/${mathEditing.id}`, { method: "PATCH", body: JSON.stringify(body) });
+      } else {
+        await api("/api/math/questions", { method: "POST", body: JSON.stringify(body) });
+      }
+      $("#mathDialog").close();
+      refreshMath();
+    } catch (e) { showErr(e.message); }
+  }
+
+  function openMathPreview(file, title) {
+    $("#mathPreviewTitle").textContent = `${title} · ${file}`;
+    $("#mathPreviewImg").src = "/math-images/" + encodeURIComponent(file);
+    $("#mathPreviewDialog").showModal();
+  }
+
+  const MATH_PASTE_SAMPLE = `{
+  "questions": [
+    {
+      "type": "mcq",
+      "sourceRef": "decamp2026d1-q05",
+      "topic": "数论",
+      "difficulty": 3,
+      "prompt": "Find the last digit of A if A = 7² + 7⁵ + ⋯ + 7²⁰²⁴.",
+      "options": ["A. 0", "B. 7", "C. 9", "D. 1", "E. None of above is correct"],
+      "correctAnswer": "B",
+      "explanation": "老师板书：7 的个位按 7,9,3,1 循环",
+      "image": "decamp2026d1-q05.png",
+      "answerImage": "decamp2026d1-q05-ans.png",
+      "source": "2026 DEC Camp Day 1",
+      "marks": 3
+    }
+  ]
+}`;
+
+  async function mathPasteImport() {
+    let payload;
+    try {
+      const raw = JSON.parse($("#mathPasteBox").value);
+      payload = Array.isArray(raw) ? { questions: raw } : raw;
+    } catch (e) {
+      $("#mathPasteResult").textContent = "JSON 读不了：" + e.message;
+      return;
+    }
+    try {
+      const out = await api("/api/math/questions/batch", { method: "POST", body: JSON.stringify(payload) });
+      const err = (out.errors || []).map((e) => `${e.label}：${e.error}`).join("；");
+      $("#mathPasteResult").textContent =
+        `新增 ${out.added}，更新 ${out.updated}，被拒 ${out.rejected}` + (err ? ` —— ${err}` : "");
+      refreshMath();
+    } catch (e) { $("#mathPasteResult").textContent = "导入失败：" + e.message; }
+  }
+
+  (() => {
+    let t = null;
+    $("#mathQ").addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => refreshMath(), 250); });
+    $("#mathQ").addEventListener("keydown", (e) => { if (e.key === "Enter") { clearTimeout(t); refreshMath(); } });
+    for (const id of ["#mathType", "#mathDifficulty", "#mathBank"]) $(id).onchange = () => refreshMath();
+    $("#mathReviewOnly").onclick = () => {
+      mathReviewOnly = !mathReviewOnly;
+      $("#mathReviewOnly").classList.toggle("primary", mathReviewOnly);
+      refreshMath();
+    };
+    $("#mathMore").onclick = () => { mathOffset += 50; refreshMath(false); };
+    $("#fabAddMath").onclick = () => openMathDialog(null);
+    $("#mType").onchange = () => { $("#mOptions").hidden = $("#mType").value !== "mcq"; };
+    for (const id of ["#mImage", "#mAnswerImage"]) $(id).addEventListener("change", mathDialogPreview);
+    $("#mathDlgSave").onclick = saveMathDialog;
+    $("#mathDlgCancel").onclick = () => $("#mathDialog").close();
+    $("#mathImportPaste").onclick = () => {
+      if (!$("#mathPasteBox").value.trim()) $("#mathPasteBox").value = MATH_PASTE_SAMPLE;
+      $("#mathPasteResult").textContent = "";
+      $("#mathPasteDialog").showModal();
+    };
+    $("#mathPasteGo").onclick = mathPasteImport;
+    $("#mathPasteCancel").onclick = () => $("#mathPasteDialog").close();
+  })();
 
   // ---- calendar -----------------------------------------------------------
   function renderCalendar() {
@@ -1233,6 +1643,7 @@
     $("#tabScienceMistakes").classList.toggle("active", t === "scienceMistakes");
     $("#tabEpaper").classList.toggle("active", t === "epaper");
     $("#tabEpaperMistakes").classList.toggle("active", t === "epaperMistakes");
+    $("#tabMath").classList.toggle("active", t === "math");
     $("#tabWordWisely").classList.toggle("active", t === "wordWisely");
     $("#tabSettings").classList.toggle("active", t === "settings");
     $("#todayView").hidden = t !== "today";
@@ -1248,14 +1659,16 @@
     $("#scienceMistakesView").hidden = t !== "scienceMistakes";
     $("#epaperView").hidden = t !== "epaper";
     $("#epaperMistakesView").hidden = t !== "epaperMistakes";
+    $("#mathView").hidden = t !== "math";
     $("#wordWiselyView").hidden = t !== "wordWisely";
     $("#settingsView").hidden = t !== "settings";
-    const noTaskFab = ["vocab", "enVocab", "dictation", "english", "engRecords", "dictationLists", "science", "scienceMistakes", "epaper", "epaperMistakes", "wordWisely", "settings"].includes(t);
+    const noTaskFab = ["vocab", "enVocab", "dictation", "english", "engRecords", "dictationLists", "science", "scienceMistakes", "epaper", "epaperMistakes", "math", "wordWisely", "settings"].includes(t);
     $("#fabAdd").hidden = noTaskFab; // task FAB doesn't apply to these tabs
     $("#fabAddVocab").hidden = t !== "vocab" || role !== "admin";
     $("#fabAddEnVocab").hidden = t !== "enVocab" || role !== "admin";
     $("#fabAddEnglish").hidden = t !== "english";
     $("#fabAddList").hidden = t !== "dictationLists";
+    $("#fabAddMath").hidden = t !== "math" || role !== "admin";
     if (t === "today") { refresh(); refreshDayFlags(); }
     else if (t === "countdown") { refreshCountdown(); }
     else if (t === "pokedex") { loadPokedex(); }
@@ -1269,6 +1682,7 @@
     else if (t === "scienceMistakes") { refreshScienceMistakes(); }
     else if (t === "epaper") { refreshEpaper(); refreshEpaperPapers(); }
     else if (t === "epaperMistakes") { refreshEpaperMistakes(); }
+    else if (t === "math") { refreshMath(); }
     else if (t === "wordWisely") { refreshWordWisely(); }
     else if (t === "settings") { refreshSettings(); }
   }
@@ -3693,6 +4107,8 @@
     $("#tabEpaper").onclick = () => setTab("epaper");
     $("#tabEpaper").hidden = role !== "admin";
     $("#tabEpaperMistakes").onclick = () => setTab("epaperMistakes");
+    $("#tabMath").onclick = () => setTab("math");
+    $("#tabMath").hidden = role !== "admin"; // 奥数题库的核对与轮换管理只给家长；孩子在 App 里做题
     $("#tabVocabQuiz").onclick = () => { location.href = "/quiz"; };
     $("#tabVocabQuiz").hidden = role !== "admin";
     $("#tabWordWisely").onclick = () => setTab("wordWisely");
