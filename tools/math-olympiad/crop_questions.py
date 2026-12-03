@@ -23,6 +23,7 @@ import argparse, json, os, sys
 
 import numpy as np
 import pymupdf
+from PIL import Image          # 跨页拼接要贴图，pymupdf 自己不会拼
 
 
 def render(page, dpi, rect=None):
@@ -163,6 +164,61 @@ def answer_bottom(hand, scale, y_top, hard_cap, pad_pt=8, margin=10,
     return min((last + 1) * scale + pad_pt, hard_cap)
 
 
+def tail_top(page, next_badge, logo_bottom=56.0):
+    """跨页下来的正文从哪一行开始（页眉那个 logo 要跳过）。
+
+    Day 3 是一路流水排版的：每页开头都是上一页最后一题的尾巴（选项、图形、半行题干），
+    题号圆点之间根本没有整页级的空白可切。所以续页的起点只能取「logo 之下第一行有墨」。
+    """
+    pm, a = render(page, 110, pymupdf.Rect(0, 0, page.rect.width, next_badge))
+    sc = page.rect.height / pm.height
+    ink = (a.mean(axis=2) < 200).sum(axis=1)
+    for r in range(pm.height):
+        if r * sc > logo_bottom and ink[r] > 2:
+            return round(max(0.0, r * sc - 4), 1)
+    return logo_bottom
+
+
+def badge_spans(doc, first_number=1, ans_allow=30.0):
+    """按绿色题号圆点切题；一道题跨页时把两段接在一起。
+
+    为什么不能只靠空白切：Day 3 题与题之间只空 38.6pt，比默认闸（40pt）小，而题内部的
+    插图、公式上下反倒能空到 34pt 以上 —— 拿一个阈值去卡，25 题的卷子 7 页没有一页能
+    对齐（gap=34 切出 33 块，gap=40 只切出 8 块）。题号圆点是印在每题开头的，25 个圆点
+    就是 25 道题，比空白可靠得多，所以这里直接拿圆点当块边界。
+    返回 [{number, page, y_top, segs:[(页码, y0, y1)], next_badge, ans_windows, badge}]，
+    segs 按顺序拼成一道题的完整图（跨页的两段之间会画一条分隔线，让小孩看得出是接起来的）。
+    """
+    per = {i: badge_rows(doc[i]) for i in range(doc.page_count)}
+    flat = [(i, y) for i in sorted(per) for y in per[i]]
+    if not flat:
+        return []
+    out = []
+    for k, (p, y) in enumerate(flat):
+        nxt = flat[k + 1] if k + 1 < len(flat) else None
+        bottom = doc[p].rect.height - 4
+        segs, wins = [], []
+        if nxt and nxt[0] == p:                     # 同页有下一题：本题到此为止
+            segs.append((p, y + 1, nxt[1] - 6))
+            wins.append((p, y + 1, min(nxt[1] + ans_allow, bottom), nxt[1]))
+            nb = nxt[1]
+        else:                                        # 本题一直到页底
+            segs.append((p, y + 1, bottom))
+            if nxt:                                  # 跨页：续页页顶到下一题号是本题的尾巴
+                t = tail_top(doc[nxt[0]], nxt[1])
+                segs.append((nxt[0], t, nxt[1] - 6))
+                nb = nxt[1]
+                cap2 = min(nxt[1] + ans_allow, doc[nxt[0]].rect.height - 4)
+                wins = [(p, y + 1, bottom, None), (nxt[0], t, cap2, nb)]
+            else:                                    # 全卷最后一题
+                nb = None
+                wins = [(p, y + 1, bottom, None)]
+        out.append({"number": first_number + k, "page": p + 1, "y_top": y + 1,
+                    "segs": segs, "next_badge": nb, "ans_windows": wins, "badge": y,
+                    "spans_pages": len(segs) > 1})
+    return out
+
+
 def split_blocks(page, dpi=110, gap_pt=40):
     """按整行空白切题块，返回 [(y0, y1)]（PDF 点）。"""
     pm, a = render(page, dpi)
@@ -188,10 +244,57 @@ def split_blocks(page, dpi=110, gap_pt=40):
     return [(round(float(y0), 1), round(float(y1), 1)) for y0, y1 in blocks]
 
 
-def trim_save(page, rect, dpi, out):
-    """按 rect 渲染后把四周空白剪掉，只留内容（留 pad 的点边距）。"""
+def banner_info(pdf, pno, dpi=110):
+    """找出印在题与题之间的淡蓝分区条（「Short-Answer Questions」那种）。
+
+    Q10 是选择题的最后一题，它和 Q11 之间印着这条分区条，正好落在按下一题题号算出来的
+    下界之内，于是题面和答案两张图底下都挂着一条「Short-Answer Questions」，小孩看着
+    以为少了一题。它的颜色是淡蓝底 RGB≈(212,235,254) 加蓝字，跟绿色题号圆点、跟老师的
+    红/紫/深蓝笔都不撞，可以安全认出来。返回 (淡蓝条 y 区间列表, 每行多少 pt, 渲染图)。
+    """
+    page = pdf[pno]
+    pm, a = render(page, dpi)
+    r = a[:, :, 0].astype(int); b = a[:, :, 2].astype(int)
+    blue = (b > r + 12) & (b > 200) & (r > 150)
+    cnt = blue.sum(axis=1)
+    sc = page.rect.height / pm.height          # 每像素多少 pt
+    bands, s = [], None
+    for i in range(pm.height):
+        if cnt[i] > 60 and s is None:
+            s = i
+        if cnt[i] <= 60 and s is not None:
+            if (i - s) * sc > 4:
+                bands.append((round(s * sc, 1), round((i + 1) * sc, 1)))
+            s = None
+    return bands, sc, a
+
+
+def band_has_pen(a, sc, y0, y1):
+    """淡蓝条上老师压着笔没有 —— 压着就不能当版面噪声裁掉。
+
+    老师的笔是红/紫（红分量明显高于蓝）或者很暗；分区条自己是淡蓝底加蓝字，红比蓝低。
+    """
+    sub = a[int(y0 / sc):int(y1 / sc)].astype(int)
+    if not sub.size:
+        return True                            # 取不到就当作有笔，宁可留着
+    return bool(((sub[:, :, 0] - sub[:, :, 2] > 25) | (sub.max(axis=2) < 90)).any())
+
+
+def trim_save(page, rect, dpi, out, drop_bands=()):
+    """按 rect 渲染后把四周空白剪掉，只留内容（留 pad 的点边距）。
+
+    drop_bands 是【整页坐标】下的淡蓝分区条 y 区间，算上下边界时把它们当成空白：
+    印刷的版面装饰不该进孩子的题卡，但条上真有老师的笔时调用处不会传进来。
+    """
     pm, a = render(page, dpi, rect)
     ink = a.sum(axis=2) < 660
+    if drop_bands:
+        sy = rect.height / pm.height
+        for (y0, y1) in drop_bands:
+            if y1 <= rect.y0 or y0 >= rect.y1:
+                continue
+            i0 = max(0, int((y0 - rect.y0) / sy)); i1 = min(pm.height, int((y1 - rect.y0) / sy) + 1)
+            ink[i0:i1] = False
     cols = np.flatnonzero(ink.any(axis=0)); rows = np.flatnonzero(ink.any(axis=1))
     if not len(cols) or not len(rows):
         return None
@@ -208,6 +311,81 @@ def trim_save(page, rect, dpi, out):
     pm = page.get_pixmap(dpi=dpi, clip=box)
     pm.save(out)
     return {"file": os.path.basename(out), "w": pm.width, "h": pm.height}
+
+
+def bands_for_page(pdf, pno, cache, check_pen):
+    """这一页该从裁图上下边界里排除的淡蓝分区条。
+
+    check_pen=True 留给答案图：条上压着老师笔的那几条要留着，宁可让题卡里多一条蓝带，
+    也不能把写在上面的算式裁掉。
+    """
+    if pno not in cache:
+        cache[pno] = banner_info(pdf, pno)
+    bands, sc, a = cache[pno]
+    if not check_pen:
+        return list(bands)
+    return [bd for bd in bands if not band_has_pen(a, sc, bd[0], bd[1])]
+
+
+def stitch_save(pdf, segs, x0, dpi, out, pad=10, band_map=None):
+    """一道题跨了几页时，把每页那几段分别渲染、裁掉四周空白，再竖着拼成一张。
+
+    列方向取各段的【公共】范围：两段各自裁完左右会错开，拼起来文字对不齐，看着像
+    两道不相干的题。行方向各段自己裁，该留多少留多少。段与段之间画一条浅灰分隔线，
+    让孩子看得出这题是从下一页接过来的，不是排版出了毛病。
+    """
+    band_map = band_map or {}
+    if len(segs) == 1:
+        p, y0, y1 = segs[0]
+        return trim_save(pdf[p], pymupdf.Rect(x0, y0, pdf[p].rect.width - 4, y1), dpi, out,
+                         drop_bands=band_map.get(p, ()))
+    parts = []
+    for (p, y0, y1) in segs:
+        page = pdf[p]
+        rect = pymupdf.Rect(x0, y0, page.rect.width - 4, y1)
+        pm, a = render(page, dpi, rect)
+        ink = a.sum(axis=2) < 660
+        drop_bands = band_map.get(p, ())
+        if drop_bands:
+            sy = rect.height / pm.height
+            for (by0, by1) in drop_bands:
+                if by1 <= rect.y0 or by0 >= rect.y1:
+                    continue
+                i0 = max(0, int((by0 - rect.y0) / sy)); i1 = min(pm.height, int((by1 - rect.y0) / sy) + 1)
+                ink[i0:i1] = False
+        rows = np.flatnonzero(ink.any(axis=1)); cols = np.flatnonzero(ink.any(axis=0))
+        if not len(rows) or not len(cols):
+            continue                                # 这一段除了页眉 logo 没别的东西
+        parts.append({"p": p, "rect": rect, "w": pm.width, "h": pm.height,
+                      "rows": (int(rows[0]), int(rows[-1])), "cols": (int(cols[0]), int(cols[-1]))})
+    if not parts:
+        return None
+    if any(q["w"] != parts[0]["w"] for q in parts):
+        sys.exit("跨页拼接：各段渲染宽度不一样，对不齐；先确认 x0 和 dpi 是同一个")
+    c0 = min(q["cols"][0] for q in parts); c1 = max(q["cols"][-1] for q in parts)
+    imgs = []
+    for q in parts:
+        rect, w, h = q["rect"], q["w"], q["h"]
+        sx, sy = rect.width / w, rect.height / h
+        padpx = max(1, int(pad / sx))
+        px0 = max(0, c0 - padpx); px1 = min(w - 1, c1 + padpx)
+        py0 = max(0, q["rows"][0] - padpx); py1 = min(h - 1, q["rows"][-1] + padpx)
+        box = pymupdf.Rect(rect.x0 + px0 * sx, rect.y0 + py0 * sy,
+                           rect.x0 + (px1 + 1) * sx, rect.y0 + (py1 + 1) * sy)
+        pm = pdf[q["p"]].get_pixmap(dpi=dpi, clip=box)
+        imgs.append(Image.frombytes("RGB", [pm.width, pm.height], pm.samples))
+    gap = 6
+    W = max(im.width for im in imgs)
+    H = sum(im.height for im in imgs) + gap * (len(imgs) - 1)
+    canvas = Image.new("RGB", (W, H), (255, 255, 255))
+    y = 0
+    for i, im in enumerate(imgs):
+        if i:
+            canvas.paste((190, 190, 190), (0, y, W, y + 3))
+            y += gap
+        canvas.paste(im, (0, y)); y += im.height
+    canvas.save(out, optimize=True)
+    return {"file": os.path.basename(out), "w": W, "h": H}
 
 
 def main():
@@ -228,6 +406,12 @@ def main():
                          "它题干下面 60pt 开外，越过题号 30pt 绝对够不着，所以这道"
                          "闸能保证裁图里不会出现别的题的【答案】—— 家长 2026-12-01 "
                          "要求的就是这个。真被切掉的解答用 --ans-force 单独放宽。")
+    ap.add_argument("--by-badge", dest="by_badge", action="store_true",
+                    help="按绿色题号圆点切题（题与题之间的空白比题内部还小的卷子必须用这个），"
+                         "一道题跨页时自动把两段拼成一张")
+    ap.add_argument("--sol-extra", dest="sol_extra",
+                    help='解答比学生版多出来的页归给哪一题，如 "q24=8"（可逗号并列）。'
+                         '老师在解版上多写一页时（页顶会写「Q 24:」）必须用这个，否则那一页的解答直接丢掉')
     ap.add_argument("--badge-dy", dest="badge_dy", type=float, default=16,
                     help="下一题题号上下多少 pt 内要挖掉题号栏（默认 16，约一行字高）")
     ap.add_argument("--hand-margin", dest="hand_margin", type=int, default=10,
@@ -240,11 +424,56 @@ def main():
 
     doc = pymupdf.open(args.blank)
     sol = pymupdf.open(args.sol) if args.sol else None
-    if sol and sol.page_count != doc.page_count:
-        sys.exit(f"两份 PDF 页数不一样（{doc.page_count} vs {sol.page_count}），没法按同一坐标裁答案图")
+    # 解答比学生版多一页是有的：老师写不下就在后面加一张（Day 3 的 Q24 余数表整张在 p8，
+    # 页顶写着「Q 24: Reminder:」）。这种页必须用 --sol-extra 指名归给谁，不许默默丢，
+    # 也不许靠猜 —— 猜错就是把上一题的表接到下一题的答案后面。
+    sol_extra = {}
+    for part in (args.sol_extra or "").split(","):
+        part = part.strip()
+        if part:
+            k, v = part.split("=")
+            sol_extra[int(k.strip().lstrip("qQ"))] = int(v) - 1
+    if sol:
+        if sol.page_count < doc.page_count:
+            sys.exit(f"解答比学生版还少页（学生 {doc.page_count} 页 / 解答 {sol.page_count} 页），没法裁答案图")
+        extra = list(range(doc.page_count, sol.page_count))
+        named = set(sol_extra.values())
+        if set(extra) != named:
+            sys.exit(f"解答多出第 {[i + 1 for i in extra]} 页，--sol-extra 说的是 {sorted(v + 1 for v in named)}，"
+                     f"两边对不上：多出来的页每一页都得指名归给哪一题（页顶老师写了「Q 几:」），"
+                     f"没商量的余地，别让它悄悄掉")
+        # 共用的那些页要逐页核对题号对得上，防止多出来的页插在【中间】——插中间的话
+        # 后面每一页都错位一格，裁出来的答案全是别的题的。
+        worst = 0.0
+        for i in range(doc.page_count):
+            bb, sb = badge_rows(doc[i]), badge_rows(sol[i])
+            for y in bb:
+                near = [abs(y - z) for z in sb]
+                if not near or min(near) > 4.0:
+                    sys.exit(f"第 {i + 1} 页学生版题号 y={y:.1f} 在解答上找不到对应的（差 4pt 以内没有），"
+                             f"两份 PDF 版面对不上，八成是中间插了页 —— 人工看一眼再裁")
+                worst = max(worst, min(near))
+        print(f"题号对齐核对：共用 {doc.page_count} 页，题号最大偏移 {worst:.1f}pt ✅"
+              + (f"；解答多出第 {[i + 1 for i in extra]} 页 → " +
+                 "、".join(f"q{q} 的答案接 p{v + 1}" for q, v in sorted(sol_extra.items())) if extra else ""))
+        for q, v in sorted(sol_extra.items()):
+            print(f"  ⚠ 请人工核对解答第 {v + 1} 页页顶写的题号是不是 Q{q}（那张表整张归 q{q} 的答案）")
 
     blocks = []
-    for pno in range(doc.page_count):
+    if args.by_badge:
+        blocks = badge_spans(doc, args.first_number, args.ans_allow)
+        per = {}
+        for b in blocks:
+            per.setdefault(b["page"], []).append(b["number"])
+        for pno in sorted(per):                 # b["page"] 本来就是 1 起的页码，别再 +1
+            print(f"  p{pno}: 题号 {per[pno]}")
+        nspan = [b["number"] for b in blocks if b["spans_pages"]]
+        print(f"按题号切出 {len(blocks)} 题，题号 {args.first_number}..{args.first_number + len(blocks) - 1}"
+              + (f"；跨页拼接的题：{nspan}" if nspan else ""))
+        if args.probe:
+            return
+    else:
+      for pno in range(doc.page_count):
         page = doc[pno]
         bl = split_blocks(page, gap_pt=args.gap)
         badges = badge_rows(page)
@@ -267,10 +496,11 @@ def main():
                            "y_end": after[0] - 6 if after else page.rect.height - 4,
                            "y_ans_cap": (after[0] + args.ans_allow) if after else page.rect.height - 4,
                            "next_badge": after[0] if after else None,
-                           "badge": badge})
-    print(f"共 {len(blocks)} 块，题号 {args.first_number}..{args.first_number + len(blocks) - 1}，{doc.page_count} 页")
-    if args.probe:
-        return
+                           "badge": badge, "spans_pages": False,
+                           "segs": [(pno, badge + 1, after[0] - 6 if after else page.rect.height - 4)]})
+      print(f"共 {len(blocks)} 块，题号 {args.first_number}..{args.first_number + len(blocks) - 1}，{doc.page_count} 页")
+      if args.probe:
+          return
 
     only = {int(x) for x in args.only.split(",")} if args.only else None
     # 手工指定的下界（"q17=520,q23=415"），自动切得不满意时用它，重跑不丢
@@ -281,6 +511,7 @@ def main():
             k, v = part.split("=")
             forced[int(k.strip().lstrip("qQ"))] = float(v)
     hand_cache = {}
+    qbann, sbann = {}, {}      # 淡蓝分区条按页缓存（题面 / 答案各一套）
     gutter = badge_box(doc[0])
     gutter = round(gutter[1] + 6, 1) if gutter else None      # 圆点右边界再让 6pt
     print(f"题号栏 x < {gutter}pt：越过下一题题号时，这一栏里的手写字母不算本题答案")
@@ -295,41 +526,63 @@ def main():
         # 答案裁图的下界：卡在「最后一行手写」上。搜到下一题题号 + --ans-allow
         # 为止（只给压在题号那一行上的最终答案留位置），连续小空白就收手；
         # 整块里没有手写（只写了个选项字母）时退回题目块本身的墨底。
-        if sol and blk["page"] - 1 not in hand_cache:
-            hand_cache[blk["page"] - 1] = hand_rows(doc, sol, blk["page"] - 1, dpi=110)
+        # 答案裁图的下界：卡在「最后一行手写」上。搜到下一题题号 + --ans-allow 为止
+        # （只给压在题号那一行上的最终答案留位置）。跨页的题要【倒着】按窗口找：先看
+        # 续页那一段（最终答案多半在那儿），一段都没有手写再退回上一页。
+        wins = blk.get("ans_windows") or [(blk["page"] - 1, blk["y_top"], blk["y_ans_cap"], blk["next_badge"])]
+        bottom, wused = None, wins[-1]
         if sol:
-            bottom = answer_bottom(hand_cache[blk["page"] - 1][0:2], hand_cache[blk["page"] - 1][2],
-                                   blk["y_top"], blk["y_ans_cap"], margin=args.hand_margin,
-                                   gutter=gutter, next_badge=blk["next_badge"], dy=args.badge_dy)
-        else:
-            bottom = None
+            for win in reversed(wins):
+                wp, wy0, wcap, wnb = win
+                if wp not in hand_cache:
+                    hand_cache[wp] = hand_rows(doc, sol, wp, dpi=110)
+                bottom = answer_bottom(hand_cache[wp][0:2], hand_cache[wp][2], wy0, wcap,
+                                       margin=args.hand_margin, gutter=gutter,
+                                       next_badge=wnb, dy=args.badge_dy)
+                if bottom is not None:
+                    wused = win
+                    break
         if num in forced:
             # 手工指定的值【突破】自动窗口硬顶，这才是它存在的意义：那个上界本来就是
             # 猜的（下一题题号 + 两行），老师的解答写到更下面时只能人工放行。
             # 早先这里写的是 min(…, y_ans_cap)，结果 --ans-force q17=430 被默默夹回
             # 硬顶，改了参数裁图却没变 —— 参数被吃掉这件事本身没有任何提示。
-            page_bottom = doc[blk["page"] - 1].rect.height - 4
-            bottom = min(forced[num], page_bottom)
-            extra = f"（自动硬顶 {blk['y_ans_cap']:.0f}pt，已放行）" if forced[num] > blk["y_ans_cap"] else ""
+            bottom = min(forced[num], doc[wused[0]].rect.height - 4)
+            extra = f"（自动硬顶 {wused[2]:.0f}pt，已放行）" if forced[num] > wused[2] else ""
             print(f"  q{num} 答案下界用手工指定的 {bottom:.0f}pt{extra}")
-        elif bottom is not None and bottom >= blk["y_ans_cap"] - 0.5:
+        elif bottom is not None and bottom >= wused[2] - 0.5:
             # 手写一直写到窗口硬顶 = 下面很可能还有，只是被闸住了。不吭声的话最终
             # 答案被切掉也看不出来，所以这里一定喊一句。
-            print(f"  ⚠ q{num} 手写一直写到窗口硬顶 {blk['y_ans_cap']:.0f}pt，"
-                  f"答案可能被切 —— 看过图后用 --ans-force q{num}=<pt> 放宽")
-        blk["y_end_ans"] = bottom if bottom is not None else blk["y_end"]
+            print(f"  ⚠ q{num} p{wused[0]+1} 手写一直写到窗口硬顶 {wused[2]:.0f}pt，"
+                  f"答案可能被切 —— 看过图后用 --ans-force q{num}=<p页的pt> 放宽")
+        blk["y_end_ans"] = bottom if bottom is not None else blk["segs"][-1][2]
         # x 从 52 起：把左侧的题号圆点带进图里，孩子知道自己在做第几题。
-        rect = pymupdf.Rect(52, blk["y_top"], page.rect.width - 4, blk["y_end"])
-        q = trim_save(page, rect, args.dpi, os.path.join(args.outdir, f"{args.prefix}-q{num:02d}.png"))
+        segr = [(p_, a_, b_) for (p_, a_, b_) in blk["segs"]]
+        # 淡蓝分区条：题面图上整条都不要（那是排版装饰，不是题目）；答案图上只排除
+        # 老师没压笔的那些条。
+        qbmap = {p_: bands_for_page(doc, p_, qbann, False) for (p_, _, _) in segr}
+        q = stitch_save(doc, segr, 52, args.dpi, os.path.join(args.outdir, f"{args.prefix}-q{num:02d}.png"),
+                        band_map=qbmap)
         if not q:
             print(f"  Q{num}: 空白，跳过"); continue
         rec = {"number": num, "page": blk["page"], "image": q["file"], "px": [q["w"], q["h"]]}
+        if blk.get("spans_pages"):
+            rec["spansPages"] = [[p_ + 1, round(a_, 1), round(b_, 1)] for (p_, a_, b_) in segr]
         if sol:
-            spage = sol[blk["page"] - 1]
-            srect = pymupdf.Rect(2, blk["y_top"], spage.rect.width - 2, blk["y_end_ans"])
-            a = trim_save(spage, srect, args.dpi, os.path.join(args.outdir, f"{args.prefix}-q{num:02d}-ans.png"))
+            # 拼到找到下界的那一段为止：倒着搜时下界可能落在前一段（老师全写在第一页上），
+            # 后面那几段续页压根没有手写，留着只是白白把下一题的开头带进答案图。
+            widx = wins.index(wused)
+            aseg = list(segr[:widx + 1])
+            aseg[-1] = (aseg[-1][0], aseg[-1][1], blk["y_end_ans"])
+            for ep in [p for q, p in sorted(sol_extra.items()) if q == num]:
+                aseg.append((ep, 0.0, sol[ep].rect.height - 4))   # 整张都归这一题，交给裁空白去剪
+            abmap = {p_: bands_for_page(sol, p_, sbann, True) for (p_, _, _) in aseg}
+            a = stitch_save(sol, aseg, 2, args.dpi, os.path.join(args.outdir, f"{args.prefix}-q{num:02d}-ans.png"),
+                            band_map=abmap)
             if a:
                 rec["answer_image"] = a["file"]; rec["answer_px"] = [a["w"], a["h"]]
+                if num in sol_extra:
+                    rec["answerExtraPages"] = [sol_extra[num] + 1]
         out.append(rec)
         for key in ("image", "answer_image"):
             if args.images_dir and rec.get(key):

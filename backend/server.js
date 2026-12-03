@@ -5750,8 +5750,14 @@ const server = http.createServer(async (req, res) => {
         }
         const f = v.fields;
         const sourceRef = f.sourceRef || `paste-${Date.now()}-${i}`;
-        if (dryRun) { added.push({ ...f, sourceRef }); return; }
+        // 空跑也要查一次「这道题在不在库里」，只是不落笔。原先这行 dryRun 直接 return，
+        // 于是空跑永远报「新增 N」，真跑下去才发现是覆盖更新 —— 一个只会说「要新增」的
+        // 试跑，等于没有预报。
         const cur = f.sourceRef ? db.prepare("SELECT * FROM math_questions WHERE source_ref = ?").get(f.sourceRef) : null;
+        if (dryRun) {
+          (cur ? updated : added).push({ id: cur ? cur.id : undefined, sourceRef, willOverwrite: !!cur });
+          return;
+        }
         if (cur) {
           db.prepare(
             `UPDATE math_questions SET type = ?, topic = ?, difficulty = ?, prompt = ?, options = ?,

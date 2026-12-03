@@ -17,14 +17,26 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const IMAGES = path.join(ROOT, "math-images");
 const argv = process.argv.slice(2);
 const file = argv.find((a) => !a.startsWith("--"));
-const dryRun = argv.includes("--dry-run");
+// --dry 也认：这台机器上别的脚本都用 --dry，手滑写惯了就默默往真库里写，
+// 「试跑」两个字骗人比报错难查得多（Day 3 第一次就栽在这儿）。
+const dryRun = argv.includes("--dry-run") || argv.includes("--dry");
 const portIdx = argv.indexOf("--port");
 const pinIdx = argv.indexOf("--pin");
 const PORT = portIdx >= 0 ? Number(argv[portIdx + 1]) : Number(process.env.PORT || 2021);
 const PIN = pinIdx >= 0 ? argv[pinIdx + 1] : process.env.ADMIN_PIN;
 
+// 不认识的参数一律停下来：这道题的库是孩子的真实数据，宁可什么都不做。
+const KNOWN = new Set(["--dry-run", "--dry", "--port", "--pin"]);
+const isValue = new Set([portIdx >= 0 ? argv[portIdx + 1] : null, pinIdx >= 0 ? argv[pinIdx + 1] : null]);
+const unknown = argv.filter((a) => a.startsWith("--") && !KNOWN.has(a) && !isValue.has(a));
+if (unknown.length) {
+  console.error(`不认识的参数：${unknown.join(" ")}。停下不写，免得把「试跑」当成真跑写进题库。`);
+  console.error("可用：--dry-run（或 --dry）  --port 2021  --pin xxxx");
+  process.exit(2);
+}
+
 if (!file) {
-  console.error("用法: node import_json.mjs <导入用的 json> [--dry-run] [--port 2021] [--pin xxxx]");
+  console.error("用法: node import_json.mjs <导入用的 json> [--dry-run|--dry] [--port 2021] [--pin xxxx]");
   process.exit(2);
 }
 if (!PIN) {

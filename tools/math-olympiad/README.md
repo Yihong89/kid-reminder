@@ -16,6 +16,7 @@ wrong_streak` 这几个数。抽题永远按 `correct_count` 升序（"每次按
 - `import_json.mjs` — 把「裁图清单 + 手抄题干 + 答案」那份 JSON POST 给 `/api/math/questions/batch`。
 - `import-decamp2026d1.json` — 2026 DEC Camp Day 1 那 10 道错题（题号 5,7,9,11,16,17,19,20,21,23）。
 - `import-decamp2026d2.json` — 2026 DEC Camp Day 2 那 8 道错题（题号 8,9,13,17,19,21,22,23）。
+- `import-decamp2026d3.json` — 2026 DEC Camp Day 3 那 7 道错题（题号 10,15,20,21,23,24,25）。
   这份是内容不是工具，**不入库**（.gitignore 里挡了）。
 - `test_grading.mjs` / `test_api.mjs` — 判分函数和 API 的自测，见下面「跑测试」。
 
@@ -44,12 +45,21 @@ python3 ~/kidreminder/tools/math-olympiad/crop_questions.py --blank blank.pdf --
     --first-number 1 --only 8,9,13,17,19,21,22,23 --prefix decamp2026d2 --outdir crops --dpi 200 \
     --ans-force "q13=575"
 
+# Day 3（2026-12-03，错题 10,15,20,21,23,24,25）排版换了：空白切分不通，改按题号切，
+# 而且解答比学生版多一页（p8 整张是 Q24 的余数表）—— 两个新参数都得上，见「裁图的边界」
+# 第 10、12 条。这份卷子没有用到 --ans-force：两条 ⚠ 看过图都是虚警（跨页题和末题写到页底）。
+python3 ~/kidreminder/tools/math-olympiad/crop_questions.py --blank blank.pdf --sol sol.pdf \
+    --by-badge --first-number 1 --only 10,15,20,21,23,24,25 --prefix decamp2026d3 --outdir crops --dpi 200 \
+    --sol-extra "q24=8"
+
 # 3) 出图后一定人工看一遍再录：把 crops/*.png 拼成 contact sheet 读一遍，
 #    核三件事 —— 题号对不对、题面里有没有混进老师的红字、答案图里最终答案有没有被切掉。
 #    （Q23 的「=2602」正好压在下一题题号那一行上，靠 --ans-allow 那两行才没切掉。）
 
 # 4) 抄题干和答案进 JSON（照老师板书写，看不准的标 needsReview: true，不要自己算完改数），
 #    先 dry-run 再导入
+#    （开关写 --dry 或 --dry-run 都认；写错成别的，比如 --dryrun，脚本会直接停下不写 ——
+#      这库是孩子的真实数据，写错一个字母就默默写真进去，比报错难查）
 ADMIN_PIN=1056 node ~/kidreminder/tools/math-olympiad/import_json.mjs \
     ~/kidreminder/tools/math-olympiad/import-decamp2026d1.json --dry-run
 ADMIN_PIN=1056 node ~/kidreminder/tools/math-olympiad/import_json.mjs \
@@ -64,6 +74,7 @@ ADMIN_PIN=1056 node ~/kidreminder/tools/math-olympiad/import_json.mjs \
 1. **题块边界按整行空白切，不按颜色切。** 早先用「左边绿色题号圆点」定位，三题一页的
    页面上会漏掉一个（题号被图形压住就检测不到），改成 ≥40pt 的整行空白分段之后 11 页
    25 道题全部对上；绿色圆点只留着交叉核对块数（`⚠ 题块数和题号数不一致` 就是要人看一眼）。
+   **但这条路不是每张卷子都通，Day 3 就撞墙了，见第 10 条 —— 新卷子先跑 `--probe` 再决定用哪条。**
 2. **两份 PDF 的坐标能直接共用**（同一套排版，逐页题号位置差不到 1pt），所以答案图用题面
    的同一块 y 范围，只是 x 从整页宽取（老师的字会写到左边距外）。
 3. **上沿卡在题号圆点顶边再往下 1pt**（`y_top = badge + 1`）。圆点往下长，往下这 1pt 肉眼
@@ -111,6 +122,30 @@ ADMIN_PIN=1056 node ~/kidreminder/tools/math-olympiad/import_json.mjs \
 9. **裁完拼 contact sheet 人工看一遍**，别看清单里的数字 —— 数字看上去都"正常"，混进
    半道题是看不出来的。老题重裁更要这么比：把新旧两张的下边缘并排放，才看得出瘦掉那截
    到底是谁的字。
+10. **换一份卷子先跑 `--probe`，看空白切分和题号数对不对得上，对不上就换 `--by-badge`。**
+    Day 3（2026-12-03）题与题之间只空 **38.6pt**，比默认闸（40pt）还小，而题内部（插图、
+    公式上下）反倒能空到 34pt 以上 —— 一个阈值两头都要不到：gap=34 把 25 题的卷子切成
+    33 块，gap=40 只切成 8 块，试遍 24~40 没有一档能让 7 页同时对齐。这种卷子是**一路流水
+    排版**的，题号圆点是唯一可靠的边界，于是有了 `--by-badge`：拿绿色圆点当块边界，
+    25 个圆点就是 25 道题。先量圆点再决定用哪条，别拿上一份卷子的经验直接开裁。
+11. **流水排版必然跨页，跨页的题要拼起来。** Day 3 每一页开头的整段文字都是上一页最后一题
+    的尾巴（选项、图形、半行题干），跨页的是 Q3、5、9、12、17、21。`--by-badge` 会把
+    一道题的两段各渲染一张再竖着拼成一张，中间画一条浅灰分隔线让孩子看得出是接过来的；
+    续页的起点取「页眉 logo 之下第一行有墨」（`tail_top`，logo 底约 52pt），不然拼出来
+    顶上挂着个 logo。列方向取两段的【公共】范围：各自裁完左右会错开，拼起来文字对不齐，
+    看着像两道不相干的题。
+12. **解答比学生版多出来的页，必须人工指名归给谁（`--sol-extra "q24=8"`）。** Day 3 学生版
+    7 页、解答 8 页，多出来的 p8 整张是 Q24 的余数表，页顶写着「Q 24: Reminder:」——
+    不指名，那张表就悄悄丢了，Q24 的答案只剩横线里一个 9。工具现在的规矩是：多几页就
+    必须报几条，报不全直接停；同时逐页核对两份共用页的题号 y 位置（Day 3 最大偏移 1.0pt），
+    防止多出来的页插在【中间】—— 插中间会让后面每页错位一格，裁出来的答案全是别人的题。
+    **页顶写的题号要人工核对一遍**，工具替你猜不了。
+13. **题与题之间印的淡蓝分区条不进题卡。** 「Short-Answer Questions」那种条（淡蓝底
+    RGB≈212,235,254 加蓝字）正好落在按下一题题号算出来的下界里，于是 Q10 的题面和答案
+    两张图底下都挂着它，孩子看着像少了一题。`banner_info()` 认出淡蓝条、算上下边界时
+    当空白跳过；答案图上还要先用 `band_has_pen` 查一遍 —— 条上要真压着老师的笔
+    （红分量高于蓝 或 很暗），那条就留着，宁可多一条蓝带也不能裁掉写在上面的算式。
+    改完 Q10 两张图各瘦 175/172px，其余 6 道的尺寸一字未动，新旧并排比过 ✅
 
 题号本身是 `--first-number` 顺推的，裁出来的图自带题号圆点，人工看一眼就能验，比认字可靠。
 
