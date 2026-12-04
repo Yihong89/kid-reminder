@@ -133,11 +133,17 @@ def answer_bottom(hand, scale, y_top, hard_cap, pad_pt=8, margin=10,
                   gutter=None, next_badge=None, dy=None):
     """答案裁图的下界 = 搜索窗里最后一行手写墨。
 
-    窗口是 [本题题号, 下一题题号 + --ans-allow]，所以「最后一行」天然不会跑到
-    下一题的解答里去；绿色题号圆点两份 PDF 都有，相减就抵消了，不会被当成手写。
-    不要在这里加「遇到空白就收手」：老师常常把整段解答写在题干下面很远的空白处
-    （Q17 的 5×5 表格、Q23 的竖式都是），中间隔着大段印刷题干，一收手就把
-    最终答案切没了。
+    窗口是 [本题题号, 下一题题号 + --ans-allow]；绿色题号圆点两份 PDF 都有，相减就
+    抵消了，不会被当成手写。不要在这里加「遇到空白就收手」：老师常常把整段解答写在
+    题干下面很远的空白处（Q17 的 5×5 表格、Q23 的竖式都是），中间隔着大段印刷题干，
+    一收手就把最终答案切没了。
+
+    --ans-allow 的默认值现在是 0（曾经放行 30pt）：Day 4 量出来「下一题的解答在题干
+    下面 60pt 开外」这个假设是错的 —— 填空题的答案就写在**它自己题号那一行的横线上**
+    （Q22 圆点 657.6pt，答案 495 写在 658.1pt），所以放行 30pt 会把下一题的最终答案
+    整颗吸进上一题的图里（Q21 的图里冒出 495、Q5 的图里冒出 Q6 的红 D）。改成不越过
+    圆点之后：漏答案这件事变成「宁可切、切了就喊」—— 手写顶到窗口硬顶一定打印 ⚠，
+    再用 --ans-force 单独放宽（Day 4 的 q9 表尾、q24 的 ⑱ 合计就是这么救回来的）。
 
     越过下一题题号之后要换个判据：老师把每题的正确选项字母写在**它题号圆点左边**
     那一栏里（Day 2 的 Q9 是个大红「D」，量出来占 x 35~71pt、y 268~291pt，比圆点
@@ -179,7 +185,7 @@ def tail_top(page, next_badge, logo_bottom=56.0):
     return logo_bottom
 
 
-def badge_spans(doc, first_number=1, ans_allow=30.0):
+def badge_spans(doc, first_number=1, ans_allow=0.0):
     """按绿色题号圆点切题；一道题跨页时把两段接在一起。
 
     为什么不能只靠空白切：Day 3 题与题之间只空 38.6pt，比默认闸（40pt）小，而题内部的
@@ -280,11 +286,23 @@ def band_has_pen(a, sc, y0, y1):
     return bool(((sub[:, :, 0] - sub[:, :, 2] > 25) | (sub.max(axis=2) < 90)).any())
 
 
-def trim_save(page, rect, dpi, out, drop_bands=()):
+def wipe_white(im, box, dpi, rects):
+    """把渲染出来的图上、页面坐标落在 rects=[(y0,y1,x0,x1)] 里的方块涂白。"""
+    k = dpi / 72.0
+    for (y0, y1, x0, x1) in rects:
+        a0 = max(0, int((y0 - box.y0) * k)); a1 = min(im.height, int((y1 - box.y0) * k) + 1)
+        b0 = max(0, int((x0 - box.x0) * k)); b1 = min(im.width, int((x1 - box.x0) * k) + 1)
+        if a1 > a0 and b1 > b0:
+            im.paste((255, 255, 255), (b0, a0, b1, a1))
+    return im
+
+
+def trim_save(page, rect, dpi, out, drop_bands=(), wipe=()):
     """按 rect 渲染后把四周空白剪掉，只留内容（留 pad 的点边距）。
 
     drop_bands 是【整页坐标】下的淡蓝分区条 y 区间，算上下边界时把它们当成空白：
     印刷的版面装饰不该进孩子的题卡，但条上真有老师的笔时调用处不会传进来。
+    wipe 见 wipe_white；页面坐标，只在渲染出来的范围内生效。
     """
     pm, a = render(page, dpi, rect)
     ink = a.sum(axis=2) < 660
@@ -309,8 +327,9 @@ def trim_save(page, rect, dpi, out, drop_bands=()):
         min(rect.y0 + float(rows[-1]) * sy + pad, rect.y1),
     )
     pm = page.get_pixmap(dpi=dpi, clip=box)
-    pm.save(out)
-    return {"file": os.path.basename(out), "w": pm.width, "h": pm.height}
+    im = wipe_white(Image.frombytes("RGB", [pm.width, pm.height], pm.samples), box, dpi, wipe)
+    im.save(out, optimize=True)
+    return {"file": os.path.basename(out), "w": im.width, "h": im.height}
 
 
 def bands_for_page(pdf, pno, cache, check_pen):
@@ -327,18 +346,24 @@ def bands_for_page(pdf, pno, cache, check_pen):
     return [bd for bd in bands if not band_has_pen(a, sc, bd[0], bd[1])]
 
 
-def stitch_save(pdf, segs, x0, dpi, out, pad=10, band_map=None):
+def stitch_save(pdf, segs, x0, dpi, out, pad=10, band_map=None, wipe=()):
     """一道题跨了几页时，把每页那几段分别渲染、裁掉四周空白，再竖着拼成一张。
 
     列方向取各段的【公共】范围：两段各自裁完左右会错开，拼起来文字对不齐，看着像
     两道不相干的题。行方向各段自己裁，该留多少留多少。段与段之间画一条浅灰分隔线，
     让孩子看得出这题是从下一页接过来的，不是排版出了毛病。
+
+    wipe=[(页, y0, y1, x0, x1)]：把这些区间涂白。答案图被 --ans-force 放到下一题
+    圆点以下时，圆点左边那一栏里的红字母是【下一题】的答案（Day 4 的 Q10 字母就压在
+    765–780pt），跟本题正文里老师的 "=732" 同框，两个红字母并排孩子认不出哪个是
+    自己的 —— 涂白只碰那一栏，正文一个像素都不动（检测时 x<gutter 本来就已经不算了）。
     """
     band_map = band_map or {}
     if len(segs) == 1:
         p, y0, y1 = segs[0]
         return trim_save(pdf[p], pymupdf.Rect(x0, y0, pdf[p].rect.width - 4, y1), dpi, out,
-                         drop_bands=band_map.get(p, ()))
+                         drop_bands=band_map.get(p, ()),
+                         wipe=[r[1:] for r in wipe if r[0] == p])
     parts = []
     for (p, y0, y1) in segs:
         page = pdf[p]
@@ -373,7 +398,8 @@ def stitch_save(pdf, segs, x0, dpi, out, pad=10, band_map=None):
         box = pymupdf.Rect(rect.x0 + px0 * sx, rect.y0 + py0 * sy,
                            rect.x0 + (px1 + 1) * sx, rect.y0 + (py1 + 1) * sy)
         pm = pdf[q["p"]].get_pixmap(dpi=dpi, clip=box)
-        imgs.append(Image.frombytes("RGB", [pm.width, pm.height], pm.samples))
+        im = Image.frombytes("RGB", [pm.width, pm.height], pm.samples)
+        imgs.append(wipe_white(im, box, dpi, [r[1:] for r in wipe if r[0] == q["p"]]))
     gap = 6
     W = max(im.width for im in imgs)
     H = sum(im.height for im in imgs) + gap * (len(imgs) - 1)
@@ -399,13 +425,14 @@ def main():
     ap.add_argument("--images-dir", help="裁好的图另外拷一份到服务器读图的目录")
     ap.add_argument("--dpi", type=int, default=200)
     ap.add_argument("--gap", type=float, default=40, help="多大的整行空白算题块分界（pt）")
-    ap.add_argument("--ans-allow", dest="ans_allow", type=float, default=30,
-                    help="答案裁图最多越过下一题题号多少 pt（默认 30，约两行）。"
-                         "为什么是两行：老师把最终答案挤在下一题题号那一行上是常态"
-                         "（Q23 的 =2602 就是），得留位置；但下一题自己的解答一律写在"
-                         "它题干下面 60pt 开外，越过题号 30pt 绝对够不着，所以这道"
-                         "闸能保证裁图里不会出现别的题的【答案】—— 家长 2026-12-01 "
-                         "要求的就是这个。真被切掉的解答用 --ans-force 单独放宽。")
+    ap.add_argument("--ans-allow", dest="ans_allow", type=float, default=0,
+                    help="答案裁图最多越过下一题题号多少 pt（默认 0 = 不越过圆点）。"
+                         "家长 2026-12-01 要求裁图里不能出现别的题的答案，而 Day 4 "
+                         "量出填空题的答案就写在它自己题号那一行的横线上（Q22 圆点 "
+                         "657.6pt、答案 495 在 658.1pt），所以早先放行的 30pt 恰好把"
+                         "下一题的答案吸进上一题。默认改成 0 之后，代价是老师把解答"
+                         "压着圆点行写时会切掉一点 —— 那种一定打印 ⚠，看见了再用 "
+                         "--ans-force 单独放宽，不吭声的情况才是不能接受的。")
     ap.add_argument("--by-badge", dest="by_badge", action="store_true",
                     help="按绿色题号圆点切题（题与题之间的空白比题内部还小的卷子必须用这个），"
                          "一道题跨页时自动把两段拼成一张")
@@ -577,8 +604,16 @@ def main():
             for ep in [p for q, p in sorted(sol_extra.items()) if q == num]:
                 aseg.append((ep, 0.0, sol[ep].rect.height - 4))   # 整张都归这一题，交给裁空白去剪
             abmap = {p_: bands_for_page(sol, p_, sbann, True) for (p_, _, _) in aseg}
+            awipe = []
+            nb = blk.get("next_badge")
+            if nb and (blk["y_end_ans"] or 0) > nb - args.badge_dy:
+                # 答案图越过了下一题的圆点行：圆点左边那一栏的红字母是下一题的答案，
+                # 和本题正文里的最终算式同框会让孩子认错，所以把那一栏涂白。
+                awipe = [(wused[0], nb - args.badge_dy, blk["y_end_ans"], 2, gutter)]
+                print(f"  q{num} 答案图越过题号 {nb:.0f}pt：左栏 x<{gutter:.0f}pt 涂白"
+                      f"（那是下一题的答案字母，不是本题的）")
             a = stitch_save(sol, aseg, 2, args.dpi, os.path.join(args.outdir, f"{args.prefix}-q{num:02d}-ans.png"),
-                            band_map=abmap)
+                            band_map=abmap, wipe=awipe)
             if a:
                 rec["answer_image"] = a["file"]; rec["answer_px"] = [a["w"], a["h"]]
                 if num in sol_extra:
