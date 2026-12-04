@@ -970,7 +970,7 @@ const SETTING_DEFS = {
     // 磨十几二十分钟），8 题就是小半天，默认给到 4：一场坐得住，也够把最弱的几题
     // 过一遍。想多做几题在 App 里传 limit，或在这里改默认值。
     type: "int", def: 4, min: 1, max: 100, label: "奥数专区每次抽几题",
-    hint: "先在「正确数最低」的那一档里随机抽，所以抽到的永远是最该练的那几题，同分的题不会谁永远顶在前面。孩子对完答案图自己点「对了/错了」，对了正确数 +1，错了 -1（下限 0），下次就往后排。",
+    hint: "先在「正确数最低」的那一档里随机抽，所以抽到的永远是最该练的那几题，同分的题不会谁永远顶在前面。孩子对完答案图自己点「对了/错了」，答对 +1、往后排；答错不动正确数，下次照旧可能被抽到。",
   },
 };
 // Levels actually present in the Chinese bank, so the picker can never offer a
@@ -5925,7 +5925,10 @@ const server = http.createServer(async (req, res) => {
       if (item.final_correct === null) {
         db.prepare("UPDATE math_session_items SET answer = ?, auto_correct = ?, final_correct = ? WHERE id = ?")
           .run(answer, correct ? 1 : 0, correct ? 1 : 0, itemId);
-        // correct_count 下限 0（同 english_questions），连错单独累加，答对即归零。
+        // 答错【不动】correct_count —— 家长 2026-12-04：「错误就不扣正确数就好了呀」。
+        // 原来错了 -1（下限 0），于是做对过一次、后来一次手滑就掉回最前面重抽，惩罚
+        // 落在已经会了的题上。连错数照旧单独累加、答对即归零，只是它不参与抽题排序。
+        // MAX(0, …) 留着：万一以后又改成能减，账上不会出现负数。
         db.prepare(
           `UPDATE math_questions SET attempts = attempts + 1,
                    correct_count = MAX(0, correct_count + ?),
@@ -5934,7 +5937,7 @@ const server = http.createServer(async (req, res) => {
                    last_result = ?, last_attempted_at = datetime('now'),
                    last_wrong_at = CASE WHEN ? THEN datetime('now') ELSE last_wrong_at END
              WHERE id = ?`
-        ).run(correct ? 1 : -1, correct ? 0 : 1, correct ? 0 : item.wrong_streak + 1,
+        ).run(correct ? 1 : 0, correct ? 0 : 1, correct ? 0 : item.wrong_streak + 1,
               correct ? "correct" : "incorrect", correct ? 0 : 1, item.question_id);
       }
       return sendJSON(200, {
@@ -5977,7 +5980,7 @@ const server = http.createServer(async (req, res) => {
                    last_result = ?, last_attempted_at = datetime('now'),
                    last_wrong_at = CASE WHEN ? THEN datetime('now') ELSE last_wrong_at END
              WHERE id = ?`
-        ).run(correct ? 1 : -1, correct ? 0 : 1, correct ? 0 : item.wrong_streak + 1,
+        ).run(correct ? 1 : 0, correct ? 0 : 1, correct ? 0 : item.wrong_streak + 1,
               correct ? "correct" : "incorrect", correct ? 0 : 1, item.question_id);
       }
       // 重复点评（手滑点两次、网络重发）不动计数，回的是【库里第一次记下】的

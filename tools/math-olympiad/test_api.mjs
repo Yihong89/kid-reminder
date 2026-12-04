@@ -254,7 +254,22 @@ check("续场里的作答结果是布尔不是 0/1",
   resumeBool.json.items.map((i) => i.finalCorrect));
 await req("POST", `/api/math/sessions/${resumeBool.json.sessionId}/complete`, { pin: KID, body: {} });
 
-console.log("\n17. 服务器没报错");
+console.log("\n17. 答错不扣正确数（家长 2026-12-04：「错误就不扣正确数就好了呀」）");
+const qA = (await req("GET", "/api/math/questions?search=test-2025-q1")).json.questions[0];
+check("这道先前答对过：correct_count=1", qA && qA.correct_count === 1, qA);
+const sAll = await req("POST", "/api/math/sessions", { pin: KID, body: { mode: "all", limit: 20 } });
+const itemA = sAll.json.items.find((i) => i.questionId === qA.id && !i.answered);
+check("「全部重做」里又抽到这道", !!itemA, sAll.json.items.map((i) => [i.questionId, i.answered]));
+const markWrong = await req("POST", `/api/math/sessions/${sAll.json.sessionId}/items/${itemA.itemId}/selfmark`,
+  { pin: KID, body: { correct: false } });
+check("这次自评点了错了", markWrong.status === 200 && markWrong.json.correct === false, markWrong.json);
+const qA2 = (await req("GET", "/api/math/questions?search=test-2025-q1")).json.questions[0];
+check("错了也【不回落】：correct_count 还是 1", qA2.correct_count === 1,
+  { correct_count: qA2.correct_count, wrong_count: qA2.wrong_count, wrong_streak: qA2.wrong_streak });
+check("连错数和错次照旧记账", qA2.wrong_streak === 1 && qA2.wrong_count === 1 && qA2.attempts === 2, qA2);
+await req("POST", `/api/math/sessions/${sAll.json.sessionId}/complete`, { pin: KID, body: {} });
+
+console.log("\n18. 服务器没报错");
 check("日志里没有 error", !/-> 5\d\d/.test(serverLog), serverLog.split("\n").filter((l) => /-> 5\d\d/.test(l)));
 
 srv.kill("SIGTERM");
