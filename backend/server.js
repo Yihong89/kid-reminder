@@ -970,7 +970,7 @@ const SETTING_DEFS = {
     // 磨十几二十分钟），8 题就是小半天，默认给到 4：一场坐得住，也够把最弱的几题
     // 过一遍。想多做几题在 App 里传 limit，或在这里改默认值。
     type: "int", def: 4, min: 1, max: 100, label: "奥数专区每次抽几题",
-    hint: "按「正确数最低」优先抽，所以抽到的永远是最该练的那几题。孩子对完答案图自己点「对了/错了」，对了正确数 +1，错了 -1（下限 0），下次就往后排。",
+    hint: "先在「正确数最低」的那一档里随机抽，所以抽到的永远是最该练的那几题，同分的题不会谁永远顶在前面。孩子对完答案图自己点「对了/错了」，对了正确数 +1，错了 -1（下限 0），下次就往后排。",
   },
 };
 // Levels actually present in the Chinese bank, so the picker can never offer a
@@ -5878,7 +5878,7 @@ const server = http.createServer(async (req, res) => {
       const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
       const pool = db.prepare(
         `SELECT id FROM math_questions ${where}
-          ORDER BY correct_count ASC, wrong_streak DESC, RANDOM() LIMIT ?`
+          ORDER BY correct_count ASC, RANDOM() LIMIT ?`
       ).all(...args, want * 3).map((r) => r.id);
       if (!pool.length) {
         return sendJSON(400, { error: mode === "topic" ? `「${topic}」里还没有题` : "奥数题库是空的，先在后台录几道错题" });
