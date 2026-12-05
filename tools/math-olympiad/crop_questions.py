@@ -170,22 +170,34 @@ def answer_bottom(hand, scale, y_top, hard_cap, pad_pt=8, margin=10,
     return min((last + 1) * scale + pad_pt, hard_cap)
 
 
-def tail_top(page, next_badge, logo_bottom=56.0):
+def tail_top(page, next_badge, logo_bottom=56.0, xskip=240.0):
     """跨页下来的正文从哪一行开始（页眉那个 logo 要跳过）。
 
     Day 3 是一路流水排版的：每页开头都是上一页最后一题的尾巴（选项、图形、半行题干），
     题号圆点之间根本没有整页级的空白可切。所以续页的起点只能取「logo 之下第一行有墨」。
+
+    logo 只占左上角一块（x<240pt、y<56pt），所以右边那半页不管多高都算正文：
+    Day 5 的 Q24 跨到第 7 页，老师把 「circle: … = 49」 整块写在页顶右边的空白处
+    （y 12~73pt），而空白卷在那儿一个像素都没有 —— 只按「logo 之下」就把它当页眉
+    跳掉了，答案图上根本没有 49。所以这里右边放宽到页顶，左边仍要等 logo 之下。
     """
     pm, a = render(page, 110, pymupdf.Rect(0, 0, page.rect.width, next_badge))
-    sc = page.rect.height / pm.height
-    ink = (a.mean(axis=2) < 200).sum(axis=1)
+    # 比例尺必须按 clip 那一段的高度算：带 clip 渲染时 pm.height 只对应 0~next_badge
+    # 这一段，拿整页高（842）去除会把 y 放大近 5 倍 —— 于是续段的起点被推到
+    # 页顶内容下面，老师写在页顶的那块直接丢掉（Day 5 Q24 的「circle: … = 49」就是这样
+    # 没进答案图的，而这张卷子的跨页题从 Day 1 起就一直受影响）。
+    sc = next_badge / pm.height
+    mean = a.mean(axis=2)
+    ink = (mean < 200).sum(axis=1)
+    xs = max(1, min(pm.width - 1, int(xskip / page.rect.width * pm.width)))
+    ink_right = (mean[:, xs:] < 200).sum(axis=1)
     for r in range(pm.height):
-        if r * sc > logo_bottom and ink[r] > 2:
+        if (r * sc > logo_bottom and ink[r] > 2) or ink_right[r] > 2:
             return round(max(0.0, r * sc - 4), 1)
     return logo_bottom
 
 
-def badge_spans(doc, first_number=1, ans_allow=0.0):
+def badge_spans(doc, first_number=1, ans_allow=0.0, sol=None):
     """按绿色题号圆点切题；一道题跨页时把两段接在一起。
 
     为什么不能只靠空白切：Day 3 题与题之间只空 38.6pt，比默认闸（40pt）小，而题内部的
@@ -215,7 +227,16 @@ def badge_spans(doc, first_number=1, ans_allow=0.0):
                 segs.append((nxt[0], t, nxt[1] - 6))
                 nb = nxt[1]
                 cap2 = min(nxt[1] + ans_allow, doc[nxt[0]].rect.height - 4)
-                wins = [(p, y + 1, bottom, None), (nxt[0], t, cap2, nb)]
+                # 答案窗口的起点可以更早：解答卷上有老师的手写而空白卷是空的地方，
+                # 题面图不需要（空白卷在那儿本来没东西），答案图必须包进来。
+                t_ans = t
+                if sol is not None and nxt[0] < sol.page_count:
+                    ts = tail_top(sol[nxt[0]], nxt[1])
+                    if ts < t:
+                        print(f"  续页 p{nxt[0] + 1} 答案起点按解答卷提前 {t:.1f}→{ts:.1f}pt"
+                              f"（老师写在页顶空白处，空白卷在那儿没墨）")
+                        t_ans = ts
+                wins = [(p, y + 1, bottom, None), (nxt[0], t_ans, cap2, nb)]
             else:                                    # 全卷最后一题
                 nb = None
                 wins = [(p, y + 1, bottom, None)]
@@ -438,7 +459,10 @@ def main():
                          "一道题跨页时自动把两段拼成一张")
     ap.add_argument("--sol-extra", dest="sol_extra",
                     help='解答比学生版多出来的页归给哪一题，如 "q24=8"（可逗号并列）。'
-                         '老师在解版上多写一页时（页顶会写「Q 24:」）必须用这个，否则那一页的解答直接丢掉')
+                         '老师在解版上多写一页时（页顶会写「Q 24:」）必须用这个，否则那一页的解答直接丢掉。'
+                         '另一种情况也用它：解答没多页、但老师在【共用页】的别处另起一段写某题（页顶同样写'
+                         '「Q 22:」），这时必须带 y 区间 "q22=7:500-838"（PDF 点），'
+                         '因为那一页上还压着别的题的答案，整页给一题就是混')
     ap.add_argument("--badge-dy", dest="badge_dy", type=float, default=16,
                     help="下一题题号上下多少 pt 内要挖掉题号栏（默认 16，约一行字高）")
     ap.add_argument("--hand-margin", dest="hand_margin", type=int, default=10,
@@ -446,6 +470,11 @@ def main():
     ap.add_argument("--ans-force", dest="ans_force", default="",
                     help="手工指定某题答案裁图的下界（PDF 点），如 q17=520,q23=415；"
                          "自动切得不满意时用这个，重跑不会丢")
+    ap.add_argument("--ans-wipe", dest="ans_wipe", default="",
+                    help='把答案图里混进来的【别题笔迹】涂白，如 "q8=205-256:470-595"'
+                         '（PDF 点，可逗号并列，同一题能写多条；跨页的题可加页码 "q10@p3=486-506:438-492"）。'
+                         '老师常把上一题的结论写到下一题的窗口里 —— 光靠题号硬顶分不开，必须手工点掉，'
+                         '否则小孩在 Q8 的答案图里看到 250 250/2001 会以为是这题的答案')
     ap.add_argument("--probe", action="store_true", help="只报告切块情况，不裁图")
     args = ap.parse_args()
 
@@ -455,16 +484,34 @@ def main():
     # 页顶写着「Q 24: Reminder:」）。这种页必须用 --sol-extra 指名归给谁，不许默默丢，
     # 也不许靠猜 —— 猜错就是把上一题的表接到下一题的答案后面。
     sol_extra = {}
+    sol_extra_rng = {}          # 题号 -> (页内 y0, y1)；只有带 y 区间的才有
     for part in (args.sol_extra or "").split(","):
         part = part.strip()
         if part:
             k, v = part.split("=")
-            sol_extra[int(k.strip().lstrip("qQ"))] = int(v) - 1
+            v = v.strip()
+            rng = None
+            if ":" in v:
+                v, rr = v.split(":", 1)
+                a, b = rr.split("-")
+                rng = (float(a), float(b))
+            num = int(k.strip().lstrip("qQ"))
+            sol_extra[num] = int(v) - 1
+            if rng:
+                sol_extra_rng[num] = rng
     if sol:
         if sol.page_count < doc.page_count:
             sys.exit(f"解答比学生版还少页（学生 {doc.page_count} 页 / 解答 {sol.page_count} 页），没法裁答案图")
         extra = list(range(doc.page_count, sol.page_count))
-        named = set(sol_extra.values())
+        # 带 y 区间的说的是【共用页】上的一段，不属于「多出来的页」，别拿它去比对
+        named = set(v for q, v in sol_extra.items() if q not in sol_extra_rng)
+        for q, (y0, y1) in sorted(sol_extra_rng.items()):
+            pg = sol_extra[q]
+            if not 0 <= pg < sol.page_count:
+                sys.exit(f"--sol-extra q{q} 指到第 {pg + 1} 页，解答一共才 {sol.page_count} 页")
+            if not 0 <= y0 < y1 <= sol[pg].rect.height:
+                sys.exit(f"--sol-extra q{q} 的 y 区间 {y0}-{y1} 不在第 {pg + 1} 页里"
+                         f"（该页高 {sol[pg].rect.height:.1f}pt）")
         if set(extra) != named:
             sys.exit(f"解答多出第 {[i + 1 for i in extra]} 页，--sol-extra 说的是 {sorted(v + 1 for v in named)}，"
                      f"两边对不上：多出来的页每一页都得指名归给哪一题（页顶老师写了「Q 几:」），"
@@ -484,11 +531,40 @@ def main():
               + (f"；解答多出第 {[i + 1 for i in extra]} 页 → " +
                  "、".join(f"q{q} 的答案接 p{v + 1}" for q, v in sorted(sol_extra.items())) if extra else ""))
         for q, v in sorted(sol_extra.items()):
-            print(f"  ⚠ 请人工核对解答第 {v + 1} 页页顶写的题号是不是 Q{q}（那张表整张归 q{q} 的答案）")
+            if q in sol_extra_rng:
+                y0, y1 = sol_extra_rng[q]
+                print(f"  ⚠ 请人工核对解答第 {v + 1} 页 {y0:.0f}-{y1:.0f}pt 那段开头写的题号是不是 Q{q}"
+                      f"（那一页上还压着别的题的答案，只有这段归 q{q}）")
+                seg = sol[v].get_pixmap(dpi=110, clip=pymupdf.Rect(0, y0, sol[v].rect.width, y1))
+                a = np.frombuffer(seg.samples, dtype=np.uint8).reshape(seg.height, seg.width, seg.n)[:, :, :3].astype(int)
+                hand = (((a.max(axis=2) - a.min(axis=2)) > 28) & (a.max(axis=2) < 235)).sum()
+                if hand < 400:
+                    print(f"    ⚠ 这一段只找到 {hand}px 彩色笔 —— y 区间可能写错了，"
+                          f"裁出来会是张几乎空白的答案图")
+                else:
+                    print(f"    这一段有 {hand}px 彩色笔 ✓")
+            else:
+                print(f"  ⚠ 请人工核对解答第 {v + 1} 页页顶写的题号是不是 Q{q}（那张表整张归 q{q} 的答案）")
+
+    # 手工涂白：qN=[pP:]y0-y1:x0-x1，按题号归堆（同一题可以好几条）
+    ans_wipe = {}
+    for part in (args.ans_wipe or "").split(","):
+        part = part.strip()
+        if not part:
+            continue
+        k, v = part.split("=")
+        num = int(k.split("@")[0].strip().lstrip("qQ"))
+        pg = None
+        if "@" in k:
+            pg = int(k.split("@")[1].strip().lstrip("pP")) - 1
+        yy, xx = v.split(":")
+        y0, y1 = (float(t) for t in yy.split("-"))
+        x0, x1 = (float(t) for t in xx.split("-"))
+        ans_wipe.setdefault(num, []).append((pg, y0, y1, x0, x1))
 
     blocks = []
     if args.by_badge:
-        blocks = badge_spans(doc, args.first_number, args.ans_allow)
+        blocks = badge_spans(doc, args.first_number, args.ans_allow, sol)
         per = {}
         for b in blocks:
             per.setdefault(b["page"], []).append(b["number"])
@@ -602,14 +678,24 @@ def main():
             aseg = list(segr[:widx + 1])
             aseg[-1] = (aseg[-1][0], aseg[-1][1], blk["y_end_ans"])
             for ep in [p for q, p in sorted(sol_extra.items()) if q == num]:
-                aseg.append((ep, 0.0, sol[ep].rect.height - 4))   # 整张都归这一题，交给裁空白去剪
+                # 带 y 区间的只取那一段；没带的整张都归这一题，交给裁空白去剪
+                y0, y1 = sol_extra_rng.get(num, (0.0, sol[ep].rect.height - 4))
+                aseg.append((ep, y0, y1))
             abmap = {p_: bands_for_page(sol, p_, sbann, True) for (p_, _, _) in aseg}
             awipe = []
+            base_pg = aseg[0][0]
+            for pg, y0, y1, x0, x1 in ans_wipe.get(num, []):
+                pg = base_pg if pg is None else pg
+                awipe.append((pg, y0, y1, x0, x1))
+                print(f"  q{num} 答案图按手工指定涂白 p{pg + 1} y{y0:.0f}-{y1:.0f} x{x0:.0f}-{x1:.0f}"
+                      f"（那是别题写进这个窗口的笔迹）")
             nb = blk.get("next_badge")
             if nb and (blk["y_end_ans"] or 0) > nb - args.badge_dy:
                 # 答案图越过了下一题的圆点行：圆点左边那一栏的红字母是下一题的答案，
                 # 和本题正文里的最终算式同框会让孩子认错，所以把那一栏涂白。
-                awipe = [(wused[0], nb - args.badge_dy, blk["y_end_ans"], 2, gutter)]
+                # append，不是赋值 —— 这里以前是 awipe = [...]，会把 --ans-wipe 手工加的
+                # 那几条悄悄冲掉（打印照打，图却没涂，看着就像涂了个寂寞）
+                awipe.append((wused[0], nb - args.badge_dy, blk["y_end_ans"], 2, gutter))
                 print(f"  q{num} 答案图越过题号 {nb:.0f}pt：左栏 x<{gutter:.0f}pt 涂白"
                       f"（那是下一题的答案字母，不是本题的）")
             a = stitch_save(sol, aseg, 2, args.dpi, os.path.join(args.outdir, f"{args.prefix}-q{num:02d}-ans.png"),
