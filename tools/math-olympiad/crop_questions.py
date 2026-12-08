@@ -129,6 +129,26 @@ def hand_rows(doc, sol_doc, pno, dpi=110):
     return hand.sum(axis=1), hand, doc[pno].rect.height / h1
 
 
+def hand_rows_alone(sol_doc, pno, dpi=110):
+    """空白卷和解答卷【排版不同】时的逐行手写检测：只能看解答卷自己。
+
+    hand_rows 靠「解答有、学生版没有」相减，两份版面一样才成立。Day 6 的空白卷排得松
+    （10 页），解答卷排得紧（7 页），同一页上两本印的根本不是同一批题，相减等于乱减。
+    这里改成按颜色认：老师的笔是红/蓝/紫/洋红，印刷体是黑的，两个要排掉的彩色是
+    绿色题号圆点（g>r+8 且 g>b+30）和淡蓝分区条（≈212,235,254）—— 排完剩下的彩色
+    基本都是手写。返回和 hand_rows 一样的三元组，answer_bottom 不用改。
+    """
+    pm = sol_doc[pno].get_pixmap(dpi=dpi)
+    a = np.frombuffer(pm.samples, dtype=np.uint8).reshape(pm.height, pm.width, pm.n)[:, :, :3].astype(np.int16)
+    r, g, b = a[:, :, 0], a[:, :, 1], a[:, :, 2]
+    mx, mn = a.max(axis=2), a.min(axis=2)
+    coloured = (mx - mn) > 45
+    green = (g > 110) & (g > r + 8) & (g > b + 30)          # 题号圆点（两份都有）
+    banner = (r > 185) & (g > 210) & (b > 230)              # 淡蓝分区条
+    hand = coloured & ~green & ~banner
+    return hand.sum(axis=1), hand, sol_doc[pno].rect.height / pm.height
+
+
 def answer_bottom(hand, scale, y_top, hard_cap, pad_pt=8, margin=10,
                   gutter=None, next_badge=None, dy=None):
     """答案裁图的下界 = 搜索窗里最后一行手写墨。
@@ -457,6 +477,9 @@ def main():
     ap.add_argument("--by-badge", dest="by_badge", action="store_true",
                     help="按绿色题号圆点切题（题与题之间的空白比题内部还小的卷子必须用这个），"
                          "一道题跨页时自动把两段拼成一张")
+    ap.add_argument("--pair-by-number", dest="pair_by_number", action="store_true",
+                    help="两份 PDF 排版不同（空白卷页数比解答卷多、或题号 y 对不上）时按题号序号配对："
+                         "题面图按空白卷圆点裁，答案图按解答卷自己的圆点裁")
     ap.add_argument("--sol-extra", dest="sol_extra",
                     help='解答比学生版多出来的页归给哪一题，如 "q24=8"（可逗号并列）。'
                          '老师在解版上多写一页时（页顶会写「Q 24:」）必须用这个，否则那一页的解答直接丢掉。'
@@ -500,36 +523,43 @@ def main():
             if rng:
                 sol_extra_rng[num] = rng
     if sol:
-        if sol.page_count < doc.page_count:
-            sys.exit(f"解答比学生版还少页（学生 {doc.page_count} 页 / 解答 {sol.page_count} 页），没法裁答案图")
-        extra = list(range(doc.page_count, sol.page_count))
-        # 带 y 区间的说的是【共用页】上的一段，不属于「多出来的页」，别拿它去比对
+        # Day 6：空白卷 10 页、解答卷 7 页 —— 不是解答多出页，是两本【排版不一样】
+        # （空白卷每题留的作答空间大，分页落在不同题号上）。这时拿空白卷的题号 y 去
+        # 解答卷上量答案窗口，全是错的。唯一还成立的对应关系是【题号序号】：两边都按
+        # 顺序印 1..25 个圆点，第 k 个圆点就是第 k 题，所以各量各的、再按序号配对。
+        paired = args.pair_by_number or sol.page_count != doc.page_count
         named = set(v for q, v in sol_extra.items() if q not in sol_extra_rng)
-        for q, (y0, y1) in sorted(sol_extra_rng.items()):
-            pg = sol_extra[q]
-            if not 0 <= pg < sol.page_count:
-                sys.exit(f"--sol-extra q{q} 指到第 {pg + 1} 页，解答一共才 {sol.page_count} 页")
-            if not 0 <= y0 < y1 <= sol[pg].rect.height:
-                sys.exit(f"--sol-extra q{q} 的 y 区间 {y0}-{y1} 不在第 {pg + 1} 页里"
-                         f"（该页高 {sol[pg].rect.height:.1f}pt）")
-        if set(extra) != named:
-            sys.exit(f"解答多出第 {[i + 1 for i in extra]} 页，--sol-extra 说的是 {sorted(v + 1 for v in named)}，"
-                     f"两边对不上：多出来的页每一页都得指名归给哪一题（页顶老师写了「Q 几:」），"
-                     f"没商量的余地，别让它悄悄掉")
-        # 共用的那些页要逐页核对题号对得上，防止多出来的页插在【中间】——插中间的话
-        # 后面每一页都错位一格，裁出来的答案全是别的题的。
-        worst = 0.0
-        for i in range(doc.page_count):
-            bb, sb = badge_rows(doc[i]), badge_rows(sol[i])
-            for y in bb:
-                near = [abs(y - z) for z in sb]
-                if not near or min(near) > 4.0:
-                    sys.exit(f"第 {i + 1} 页学生版题号 y={y:.1f} 在解答上找不到对应的（差 4pt 以内没有），"
-                             f"两份 PDF 版面对不上，八成是中间插了页 —— 人工看一眼再裁")
-                worst = max(worst, min(near))
-        print(f"题号对齐核对：共用 {doc.page_count} 页，题号最大偏移 {worst:.1f}pt ✅"
-              + (f"；解答多出第 {[i + 1 for i in extra]} 页 → " +
-                 "、".join(f"q{q} 的答案接 p{v + 1}" for q, v in sorted(sol_extra.items())) if extra else ""))
+        if paired:
+            # 具体配对挪到下面 blocks 算出来之后（这里还没有题号可对）
+            extra = []
+        else:
+            extra = list(range(doc.page_count, sol.page_count))
+            for q, (y0, y1) in sorted(sol_extra_rng.items()):
+                pg = sol_extra[q]
+                if not 0 <= pg < sol.page_count:
+                    sys.exit(f"--sol-extra q{q} 指到第 {pg + 1} 页，解答一共才 {sol.page_count} 页")
+                if not 0 <= y0 < y1 <= sol[pg].rect.height:
+                    sys.exit(f"--sol-extra q{q} 的 y 区间 {y0}-{y1} 不在第 {pg + 1} 页里"
+                             f"（该页高 {sol[pg].rect.height:.1f}pt）")
+            if set(extra) != named:
+                sys.exit(f"解答多出第 {[i2 + 1 for i2 in extra]} 页，--sol-extra 说的是 {sorted(v + 1 for v in named)}，"
+                         f"两边对不上：多出来的页每一页都得指名归给哪一题（页顶老师写了「Q 几:」），"
+                         f"没商量的余地，别让它悄悄掉")
+            # 共用的那些页要逐页核对题号对得上，防止多出来的页插在【中间】——插中间的话
+            # 后面每一页都错位一格，裁出来的答案全是别的题的。
+            worst = 0.0
+            for i2 in range(doc.page_count):
+                bb, sb = badge_rows(doc[i2]), badge_rows(sol[i2])
+                for y in bb:
+                    near = [abs(y - z) for z in sb]
+                    if not near or min(near) > 4.0:
+                        sys.exit(f"第 {i2 + 1} 页学生版题号 y={y:.1f} 在解答上找不到对应的（差 4pt 以内没有），"
+                                 f"两份 PDF 版面对不上，八成是中间插了页 —— 加 --pair-by-number 按题号配对，"
+                                 f"或者人工看一眼再裁")
+                    worst = max(worst, min(near))
+            print(f"题号对齐核对：共用 {doc.page_count} 页，题号最大偏移 {worst:.1f}pt ✅"
+                  + (f"；解答多出第 {[i2 + 1 for i2 in extra]} 页 → " +
+                     "、".join(f"q{q} 的答案接 p{v + 1}" for q, v in sorted(sol_extra.items())) if extra else ""))
         for q, v in sorted(sol_extra.items()):
             if q in sol_extra_rng:
                 y0, y1 = sol_extra_rng[q]
@@ -564,7 +594,28 @@ def main():
 
     blocks = []
     if args.by_badge:
-        blocks = badge_spans(doc, args.first_number, args.ans_allow, sol)
+        # 配对模式下别拿解答卷去提前空白卷的续页起点（两本页码不是同一张纸，比了也白比，
+        # 而且答案窗口下面会用 sblocks 整个换掉，打印出来反而像已经处理过）
+        blocks = badge_spans(doc, args.first_number, args.ans_allow, None if paired else sol)
+
+        if sol and paired:
+            # 解答卷按它【自己】的圆点切一套窗口，再按序号跟空白卷的题对上
+            sblocks = badge_spans(sol, args.first_number, args.ans_allow)
+            if len(sblocks) != len(blocks):
+                sys.exit(f"按题号序号配对不通：空白卷认出 {len(blocks)} 个圆点，解答卷认出 {len(sblocks)} 个 —— "
+                         f"必有一边漏认或多认。先把两张圆点拼图（每题圆点里的数字）人工对一遍再裁，"
+                         f"配错一题，裁出来的答案就是别人的")
+            for i2, bl in enumerate(blocks):
+                sb = sblocks[i2]
+                bl["sol_windows"] = sb["ans_windows"]
+                bl["sol_segs"] = sb["segs"]
+                bl["sol_next_badge"] = sb["next_badge"]
+            print(f"两份排版不同（空白 {doc.page_count} 页 / 解答 {sol.page_count} 页）→ 答案窗口按"
+                  f"【解答卷自己的题号】量，题面图仍按空白卷；两边各认出 {len(blocks)} 个圆点，按序号一一对应")
+            for q, v in sorted(sol_extra.items()):
+                if q not in sol_extra_rng:
+                    sys.exit(f"--sol-extra q{q} 只给了页码：两份排版不同时整页归一题多半会把别的题答案卷进来，"
+                             f"得写明 y 区间（写法 q{q}={v + 1}:500-838）")
         per = {}
         for b in blocks:
             per.setdefault(b["page"], []).append(b["number"])
@@ -612,7 +663,10 @@ def main():
         part = part.strip()
         if part:
             k, v = part.split("=")
-            forced[int(k.strip().lstrip("qQ"))] = float(v)
+            # 值写 drop / none：答案图【丢掉续页那一段】。用在「续页上那几行其实是下一题
+            # 写在题干上面」的场合 —— Day 6 的 Q3 就是这样：解答卷 p2 页顶那行
+            # = 2²×3³×7 是 Q4 在分解它的除数 756，不是 Q3 裂项的尾巴。
+            forced[int(k.strip().lstrip("qQ"))] = v.strip().lower() if not v.strip()[:1].isdigit() else float(v)
     hand_cache = {}
     qbann, sbann = {}, {}      # 淡蓝分区条按页缓存（题面 / 答案各一套）
     gutter = badge_box(doc[0])
@@ -632,33 +686,45 @@ def main():
         # 答案裁图的下界：卡在「最后一行手写」上。搜到下一题题号 + --ans-allow 为止
         # （只给压在题号那一行上的最终答案留位置）。跨页的题要【倒着】按窗口找：先看
         # 续页那一段（最终答案多半在那儿），一段都没有手写再退回上一页。
-        wins = blk.get("ans_windows") or [(blk["page"] - 1, blk["y_top"], blk["y_ans_cap"], blk["next_badge"])]
+        adoc = sol if blk.get("sol_windows") else doc      # 配对模式：答案窗口在解答卷坐标上
+        wins = blk.get("sol_windows") or blk.get("ans_windows") or \
+            [(blk["page"] - 1, blk["y_top"], blk["y_ans_cap"], blk["next_badge"])]
+        allwins = list(wins)     # 涂白要知道「下一个圆点在哪一页」，别被下面的裁剪骗了
+        drop_tail = forced.get(num) in ("drop", "none")
+        if drop_tail:
+            wins = wins[:1]      # 只在第一段的窗口里找手写，续页那段整个不要
         bottom, wused = None, wins[-1]
         if sol:
             for win in reversed(wins):
                 wp, wy0, wcap, wnb = win
                 if wp not in hand_cache:
-                    hand_cache[wp] = hand_rows(doc, sol, wp, dpi=110)
+                    # 配对模式下 wp 是【解答卷】的页码；两份版面不同，不能两份相减，
+                    # 只能按颜色认老师的手写（hand_rows_alone）
+                    hand_cache[wp] = (hand_rows_alone(sol, wp, dpi=110) if adoc is sol
+                                      else hand_rows(doc, sol, wp, dpi=110))
                 bottom = answer_bottom(hand_cache[wp][0:2], hand_cache[wp][2], wy0, wcap,
                                        margin=args.hand_margin, gutter=gutter,
                                        next_badge=wnb, dy=args.badge_dy)
                 if bottom is not None:
                     wused = win
                     break
-        if num in forced:
+        if drop_tail:
+            print(f"  q{num} 答案图不带续页段（--ans-force q{num}=drop：续页上那几行是下一题的笔迹）")
+        elif num in forced and forced[num] is not None:
             # 手工指定的值【突破】自动窗口硬顶，这才是它存在的意义：那个上界本来就是
             # 猜的（下一题题号 + 两行），老师的解答写到更下面时只能人工放行。
             # 早先这里写的是 min(…, y_ans_cap)，结果 --ans-force q17=430 被默默夹回
             # 硬顶，改了参数裁图却没变 —— 参数被吃掉这件事本身没有任何提示。
-            bottom = min(forced[num], doc[wused[0]].rect.height - 4)
+            bottom = min(forced[num], adoc[wused[0]].rect.height - 4)
             extra = f"（自动硬顶 {wused[2]:.0f}pt，已放行）" if forced[num] > wused[2] else ""
             print(f"  q{num} 答案下界用手工指定的 {bottom:.0f}pt{extra}")
-        elif bottom is not None and bottom >= wused[2] - 0.5:
+        elif bottom is not None and bottom >= wused[2] - 0.5 and not drop_tail:
             # 手写一直写到窗口硬顶 = 下面很可能还有，只是被闸住了。不吭声的话最终
             # 答案被切掉也看不出来，所以这里一定喊一句。
             print(f"  ⚠ q{num} p{wused[0]+1} 手写一直写到窗口硬顶 {wused[2]:.0f}pt，"
                   f"答案可能被切 —— 看过图后用 --ans-force q{num}=<p页的pt> 放宽")
-        blk["y_end_ans"] = bottom if bottom is not None else blk["segs"][-1][2]
+        ssegs = blk.get("sol_segs") or blk["segs"]        # 答案裁图的分段（配对模式下是解答卷的）
+        blk["y_end_ans"] = bottom if bottom is not None else ssegs[-1][2]
         # x 从 52 起：把左侧的题号圆点带进图里，孩子知道自己在做第几题。
         segr = [(p_, a_, b_) for (p_, a_, b_) in blk["segs"]]
         # 淡蓝分区条：题面图上整条都不要（那是排版装饰，不是题目）；答案图上只排除
@@ -675,7 +741,12 @@ def main():
             # 拼到找到下界的那一段为止：倒着搜时下界可能落在前一段（老师全写在第一页上），
             # 后面那几段续页压根没有手写，留着只是白白把下一题的开头带进答案图。
             widx = wins.index(wused)
-            aseg = list(segr[:widx + 1])
+            aseg = list(ssegs[:widx + 1])
+            if drop_tail:
+                aseg = aseg[:1]
+            if blk.get("sol_windows"):
+                print(f"  Q{num} 题面在空白卷 p{blk['page']} y{blk['y_top']:.0f}；答案在解答卷 "
+                      f"p{aseg[0][0] + 1} y{aseg[0][1]:.0f}（两本排版不同，按题号配对）")
             aseg[-1] = (aseg[-1][0], aseg[-1][1], blk["y_end_ans"])
             for ep in [p for q, p in sorted(sol_extra.items()) if q == num]:
                 # 带 y 区间的只取那一段；没带的整张都归这一题，交给裁空白去剪
@@ -689,8 +760,12 @@ def main():
                 awipe.append((pg, y0, y1, x0, x1))
                 print(f"  q{num} 答案图按手工指定涂白 p{pg + 1} y{y0:.0f}-{y1:.0f} x{x0:.0f}-{x1:.0f}"
                       f"（那是别题写进这个窗口的笔迹）")
-            nb = blk.get("next_badge")
-            if nb and (blk["y_end_ans"] or 0) > nb - args.badge_dy:
+            nb = blk.get("sol_next_badge") if blk.get("sol_windows") else blk.get("next_badge")
+            # 下一题的圆点在【哪一页】，只有裁到了那一页才需要涂左栏。
+            # 以前不分页就涂：跨页的题（下一题圆点在续页）会把第一页左栏连着
+            # 本题自己的答案字母一起抹掉 —— Day 6 Q3 的红色 A 就是这么没的。
+            nb_pg = allwins[-1][0]
+            if nb and wused[0] == nb_pg and (blk["y_end_ans"] or 0) > nb - args.badge_dy:
                 # 答案图越过了下一题的圆点行：圆点左边那一栏的红字母是下一题的答案，
                 # 和本题正文里的最终算式同框会让孩子认错，所以把那一栏涂白。
                 # append，不是赋值 —— 这里以前是 awipe = [...]，会把 --ans-wipe 手工加的

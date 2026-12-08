@@ -1,0 +1,236 @@
+{
+  "prefix": "decamp2026d6",
+  "blank_pdf": "blank.pdf",
+  "sol_pdf": "sol.pdf",
+  "first_number": 1,
+  "questions": {
+    "1": {
+      "number": 1,
+      "page": 1,
+      "image": "decamp2026d6-q01.png",
+      "px": [
+        1346,
+        627
+      ],
+      "answer_image": "decamp2026d6-q01-ans.png",
+      "answer_px": [
+        1519,
+        729
+      ]
+    },
+    "2": {
+      "number": 2,
+      "page": 1,
+      "image": "decamp2026d6-q02.png",
+      "px": [
+        1344,
+        614
+      ],
+      "spansPages": [
+        [
+          1,
+          500.2,
+          837.9
+        ],
+        [
+          2,
+          56.0,
+          65.5
+        ]
+      ],
+      "answer_image": "decamp2026d6-q02-ans.png",
+      "answer_px": [
+        1519,
+        203
+      ]
+    },
+    "3": {
+      "number": 3,
+      "page": 2,
+      "image": "decamp2026d6-q03.png",
+      "px": [
+        1024,
+        280
+      ],
+      "answer_image": "decamp2026d6-q03-ans.png",
+      "answer_px": [
+        1565,
+        404
+      ]
+    },
+    "5": {
+      "number": 5,
+      "page": 2,
+      "image": "decamp2026d6-q05.png",
+      "px": [
+        1345,
+        741
+      ],
+      "spansPages": [
+        [
+          2,
+          437.3,
+          837.9
+        ],
+        [
+          3,
+          56.0,
+          65.5
+        ]
+      ],
+      "answer_image": "decamp2026d6-q05-ans.png",
+      "answer_px": [
+        1566,
+        651
+      ]
+    },
+    "8": {
+      "number": 8,
+      "page": 4,
+      "image": "decamp2026d6-q08.png",
+      "px": [
+        1323,
+        745
+      ],
+      "answer_image": "decamp2026d6-q08-ans.png",
+      "answer_px": [
+        1387,
+        651
+      ]
+    },
+    "9": {
+      "number": 9,
+      "page": 4,
+      "image": "decamp2026d6-q09.png",
+      "px": [
+        1349,
+        411
+      ],
+      "spansPages": [
+        [
+          4,
+          430.6,
+          837.9
+        ],
+        [
+          5,
+          56.0,
+          65.5
+        ]
+      ],
+      "answer_image": "decamp2026d6-q09-ans.png",
+      "answer_px": [
+        1582,
+        599
+      ]
+    },
+    "10": {
+      "number": 10,
+      "page": 5,
+      "image": "decamp2026d6-q10.png",
+      "px": [
+        1353,
+        808
+      ],
+      "spansPages": [
+        [
+          5,
+          72.5,
+          837.9
+        ],
+        [
+          6,
+          71.1,
+          118.8
+        ]
+      ],
+      "answer_image": "decamp2026d6-q10-ans.png",
+      "answer_px": [
+        1589,
+        980
+      ]
+    },
+    "15": {
+      "number": 15,
+      "page": 7,
+      "image": "decamp2026d6-q15.png",
+      "px": [
+        1349,
+        413
+      ],
+      "answer_image": "decamp2026d6-q15-ans.png",
+      "answer_px": [
+        1360,
+        476
+      ]
+    },
+    "17": {
+      "number": 17,
+      "page": 8,
+      "image": "decamp2026d6-q17.png",
+      "px": [
+        1338,
+        431
+      ],
+      "answer_image": "decamp2026d6-q17-ans.png",
+      "answer_px": [
+        1510,
+        520
+      ]
+    },
+    "22": {
+      "number": 22,
+      "page": 9,
+      "image": "decamp2026d6-q22.png",
+      "px": [
+        1304,
+        151
+      ],
+      "spansPages": [
+        [
+          9,
+          631.7,
+          837.9
+        ],
+        [
+          10,
+          56.0,
+          65.5
+        ]
+      ],
+      "answer_image": "decamp2026d6-q22-ans.png",
+      "answer_px": [
+        1448,
+        493
+      ]
+    },
+    "23": {
+      "number": 23,
+      "page": 10,
+      "image": "decamp2026d6-q23.png",
+      "px": [
+        1210,
+        686
+      ],
+      "answer_image": "decamp2026d6-q23-ans.png",
+      "answer_px": [
+        1448,
+        259
+      ]
+    },
+    "24": {
+      "number": 24,
+      "page": 10,
+      "image": "decamp2026d6-q24.png",
+      "px": [
+        1294,
+        143
+      ],
+      "answer_image": "decamp2026d6-q24-ans.png",
+      "answer_px": [
+        1510,
+        1103
+      ]
+    }
+  }
+}
