@@ -1,0 +1,32 @@
+{
+ "idx": 45,
+ "ref": "decamp2026d7-q19",
+ "key": "56",
+ "board_readable": true,
+ "board_method": "Teacher marks the 8 interior crossings of the slanted lines with red dots P1..P8 (plus helper points Q1, M1, N1 near P8), then counts in two groups. First group 'ABCD: 4 x 2 = 8, 4 vertex': at each of the 4 square corners there are 2 right triangles whose legs lie along the two sides meeting at that corner and whose hypotenuse is a slant crossing both sides; he writes 'AB, AE', 'AD, AH' and names the triangles 'EAD' and 'DAH' (the second name is a scribble; the correct second triangle at A is ABH), giving 4 x 2 = 8. Second group 'P1~P8': for one crossing P8 he lists the 6 right triangles whose right angle sits at P8 - triangle AP8D (hypotenuse on side AD), AP8E (hypotenuse on side AB), DP8F (hypotenuse on slant DF), AP8Q1 (hypotenuse on slant AG), EP8R1 (hypotenuse on slant CE), P8M1N1 (hypotenuse on slant BH) - writes '=> 6', then multiplies '6 x 8 = 48'. Final line: 'Ans: 56', i.e. 8 + 48.",
+ "steps": [
+  "Set up the picture: square A top-left, B top-right, C bottom-right, D bottom-left; midpoints E (top), F (right), G (bottom), H (left). The drawing has the 4 sides plus 8 slants (AF, AG, BG, BH, CH, CE, DE, DF) = 12 lines in total.",
+  "Trick - classification by corner: a right triangle has exactly ONE 90-degree angle, so first find every spot where two drawn lines cross at 90 degrees, then count triangles corner by corner; triangles living at different spots are different triangles, so nothing gets counted twice.",
+  "Perpendicular test to use: a line going '1 across, 2 up' is always perpendicular to a line going '2 across, 1 down', because swapping the sideways and up amounts with a sign flip is exactly a quarter turn.",
+  "So the only 90-degree spots are: the 4 square corners (side meets side), and 8 inner crossings of a steep slant with a shallow slant - e.g. DE climbs 2 per 1 across while AF drops 1 per 2 across, so they cross at 90 degrees. At E, F, G, H the slants meet a side at a non-right angle, so those spots give nothing.",
+  "Case 1, right-angle corner at a square corner. At A the two legs must run along sides AB and AD; the hypotenuse is a drawn line cutting BOTH sides. Slant DE crosses AB at E and AD at D, giving triangle ADE; slant BH crosses AB at B and AD at H, giving triangle ABH.",
+  "No other slant works at A: AG and AF start at A itself (no segment between two different points on the sides), and BG, CE, CH, DF each miss one of the two sides, so A contributes exactly 2.",
+  "The square looks identical at every corner (symmetry), so the corner cases give 4 x 2 = 8 right triangles.",
+  "Case 2, the right-angle corner sits at an inner crossing. Look at P8, where slants AF and DE cross at 90 degrees. A right triangle with its right angle at P8 has its two legs sliding along AF and DE, and its hypotenuse must be one straight drawn line that cuts BOTH legs at points inside the drawing.",
+  "Hypotenuse = top side AB: it cuts AF at A and DE at E, giving triangle A-P8-E.",
+  "Hypotenuse = left side AD: it cuts AF at A and DE at D, giving triangle A-P8-D.",
+  "Hypotenuse = slant DF: it cuts AF at F and DE at D, giving triangle D-P8-F.",
+  "Hypotenuse = slant AG: it cuts AF at A and meets DE at the point halfway along DE, the board's Q1, giving triangle A-P8-Q1.",
+  "Hypotenuse = slant CE: it cuts DE at E and AF at the board's R1, giving triangle E-P8-R1.",
+  "Hypotenuse = slant BH: it cuts AF at the board's M1 and DE at N1, giving triangle P8-M1-N1.",
+  "Check the other lines one by one: BG is parallel to DE (both climb 2 per 1 across) and CH is parallel to AF, so they never meet that leg; BC meets AF at F but its line touches DE only outside the square; CD meets DE at D but touches AF only outside the square. So each crossing has exactly 6 hypotenuses, hence 6 triangles.",
+  "There are 8 such inner crossings (the red-dot ring P1 to P8), and every one is a rotated or flipped copy of P8, so symmetry says each also gives 6: 8 x 6 = 48.",
+  "Nothing was double-counted, because each right triangle has exactly one 90-degree corner and was counted at that corner only.",
+  "Add the two groups: 8 + 48 = 56, so the answer is 56."
+ ],
+ "trap": "48 - a careless child finds the 6 triangles at each of the 8 inner crossings (8 x 6 = 48) but forgets the 8 triangles tucked into the corners of the square (triangle ADE, ABH and their symmetric copies).",
+ "verification": "Ran an exact python3 check (fractions, no rounding): built the 12 segments, enumerated all C(12,3)=220 line triples, found 80 triangles in total, of which 56 are right-angled; the right-angle breakdown printed 2 triangles at each of the 4 square corners and 6 at each of the 8 interior crossings, i.e. 8 + 48 = 56, and a second script listed the 6 hypotenuses at P8 as AB, AD, DF, AG, CE, BH - exactly the board's six triangles.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "Stored prompt matches the printed picture word for word (apart from the question number '19' and the marks '(4 fen)'), so no missing clause. The board is readable throughout except one scribbled glyph in the vertex row: the second triangle name at corner A reads like 'DAH', but D, A, H lie on one straight line, so it must be a slip for ABH (the genuinely valid second triangle at A); all numbers and the counting road are legible and my exhaustive enumeration reproduces every figure on the board (4x2=8, 6 per crossing, 6x8=48, total 56)."
+}

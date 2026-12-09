@@ -1,0 +1,29 @@
+{
+ "idx": 31,
+ "ref": "decamp2026d2-q19",
+ "key": "204",
+ "board_readable": true,
+ "board_method": "Teacher draws three 5x5 grids labelled Top, Side, Front, each cell filled with 0/1/2 = the number of square faces visible along that line of sight (1 = solid column, 2 = column split by a tunnel so an extra face is glimpsed inside the hole, 0 = hole straight through). Top grid rows: 1 1 2 1 1 / 1 1 2 1 1 / 2 2 0 0 2 / 1 1 2 1 1 / 1 1 2 1 1, then 'Top 4x4 + 2x7 = 16 + 14 = 30'. Side grid rows: 1 1 2 1 1 / 2 2 2 2 2 / 2 2 0 2 2 / 2 2 2 2 2 / 1 1 2 1 1, then 'Side 8 + 16x2 = 40'. Front grid rows: 1 1 2 2 1 / 1 1 0 2 1 / 2 2 0 2 2 / 1 1 0 2 1 / 1 1 2 2 1, then 'Front 12 + 10x2 =' (product left unwritten). Final line: 'Sum = (30 + 40 + 32) x 2 = 204'.",
+ "steps": [
+  "From the picture the solid is a 5x5x5 cube with three holes sawn straight through it: a 1x2 slot cut down from the top, a 1x3 slot cut from front to back, and a 1x1 slot cut from side to side (the gray rectangles are their openings).",
+  "Trick - the three-view count: every flat face of the solid points in one of exactly six directions: up, down, left, right, front, back.",
+  "Look down one vertical column of the solid: every separate piece you meet shows exactly one top face (at the very top or inside a gap) and exactly one bottom face.",
+  "So the number of up-faces equals the number of down-faces, and the same works for front/back and left/right, so surface area = 2 x (faces seen from above + from the front + from the side).",
+  "Counting rule for one line of sight: a solid column shows 1 face; a column split into two pieces by a hole shows 2 faces - the face glimpsed inside the hole counts too; a hole straight through shows 0.",
+  "Top view: 16 columns are solid so 16 x 1 = 16, seven columns are split by a horizontal tunnel so 7 x 2 = 14, and the 1x2 slot goes straight through so it shows 0; top total = 16 + 14 = 30.",
+  "Side view: only the 8 corner columns stay solid so 8 x 1 = 8, sixteen columns are split in two by a tunnel so 16 x 2 = 32, and the 1x1 side tunnel goes straight through for 0; side total = 8 + 32 = 40.",
+  "Front view: 12 columns solid give 12 x 1 = 12, ten columns split in two give 10 x 2 = 20, and the 3 cells of the 1x3 tunnel's own opening go straight through for 0; front total = 12 + 20 = 32.",
+  "Check the grid squares add to 25 in each view: top 16 + 7 + 2 = 25, side 8 + 16 + 1 = 25, front 12 + 10 + 3 = 25 - nothing was missed.",
+  "Add the three views: 30 + 40 + 32 = 102.",
+  "Double it, because every up-face has an equal-matching down-face (same for front/back, left/right): 102 x 2 = 204.",
+  "Second road as a check (complement): the whole cube's outside is 6 x 25 = 150.",
+  "The three tunnels open up 12 squares of the outside (1x2 on top and bottom = 2+2, 1x3 front and back = 3+3, 1x1 side = 1+1), so outside left = 150 - 12 = 138.",
+  "But the tunnels' inner walls are now surface too - the computer counts 66 of them - and 138 + 66 = 204, same answer by a second road.",
+  "so the answer is 204"
+ ],
+ "trap": "A careless child answers 150 by treating it as a plain 5x5x5 cube (6 x 25) and ignoring the holes; the sneakier near-miss is 138 = 150 - 12, subtracting the 12 opening squares but forgetting that the 66 unit squares of tunnel wall exposed inside also count as surface.",
+ "verification": "python3 script built the 5x5x5 grid, removed the tunnel cells ((x in {3,4}, y=3), (x=3, z in {2,3,4}), (y=3, z=3)) leaving 100 cubes, and counted every exposed unit face: printed total 204 with per-direction counts up=down=30, left=right=40, front=back=32; the projection sums reproduced the teacher's grids (30, 40, 32) and the complement count printed 150 - 12 = 138 plus 66 interior walls = 204.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "No missing clause: the stored prompt matches the printed paper word for word, though the hole sizes (1x2 vertical, 1x3 front-back, 1x1 side) live only in the diagram; they were read from the figure and confirmed because my independently built solid reproduces all three of the teacher's number grids exactly. Minor board note: after 'Front 12+10x2 =' the teacher left the product blank, but the Sum line confirms 32; the board itself is otherwise fully legible."
+}

@@ -1,0 +1,32 @@
+{
+ "idx": 17,
+ "ref": "decamp2026d7-q22",
+ "key": "15",
+ "board_readable": false,
+ "board_method": "Teacher's red handwriting on the printed question, read left to right, two lines plus two stray letters. (i) Above the printed line, over the words 'to 9 to form', two red letters 'A' and 'D' (the A has a small tick through it); no working attached. (ii) First handwriting line: 'select : 9' on the left, then '3, 6, 9 can not select at same time .' in the middle, then 'therefore 9 = 5+1+3' at the right edge. (iii) Second handwriting line: 'non-select : 5' on the left, then '1+2+...+9 = 45 .', then '45 - 12 = 33 (x)', then 'therefore 15' at the right edge. So the road is: pin down that 9 must be a chosen digit and 5 must be a left-out digit; note 3, 6, 9 cannot all be chosen; total of 1..9 is 45; subtract the allowed left-out total 12 to get 33 and cross it out (marked with an x) because the chosen total must be a multiple of 9, which pushes it to 36; hence the three left-out digits add to 45-36 = 9, and the board writes that total as 9 = 5+1+3; their product gives therefore 15. The board states 'non-select: 5' as a conclusion without showing the last-digit/parity reason, and never writes out 1x3x5=15 or checks an actual number.",
+ "steps": [
+  "Split the nine digits 1-9 into two teams: the 6 CHOSEN digits that build the number, and the 3 LEFT-OUT digits. Every digit is on exactly one team.",
+  "Add all nine: 1+2+3+4+5+6+7+8+9 = 45, so (chosen total) + (left-out total) = 45. Work with the small team - this is the complement trick.",
+  "The puzzle says the left-out total is at most 12, so the chosen total is at least 45 - 12 = 33.",
+  "Now hunt the digit 5. A number divisible by 5 must end in 0 or 5, and there is no 0 among 1-9, so it would have to end in 5 - which makes the whole number ODD.",
+  "An odd number cannot be split evenly by any even digit, so no even digit could be chosen either. But the odd digits are only 1, 3, 5, 7, 9 - that is 5 digits, not the 6 we need. Contradiction.",
+  "So 5 must be on the LEFT-OUT team. This single step is the door-opener of the whole problem.",
+  "The left-out team is now 5 plus two different digits, and all three add to at most 12, so those two digits add to at most 12 - 5 = 7.",
+  "Since 7 is smaller than 9, the digit 9 cannot be on the left-out team, so 9 must be CHOSEN - that is the teacher's 'select: 9'.",
+  "Because 9 divides the number, the divisibility-by-9 rule says its digit total must be a multiple of 9. The chosen total is that digit total.",
+  "The chosen total sits between 33 and 45 - 8 = 37, because the smallest the left-out team can possibly be is 5+1+2 = 8.",
+  "Multiples of 9 in that window: 9x3 = 27 (too small), 9x4 = 36 (fits), 9x5 = 45 (too big). So the chosen total is exactly 36.",
+  "That is why the teacher wrote 45 - 12 = 33 and put a cross on it: 33 is not a multiple of 9, so the real chosen total must climb to 36.",
+  "Left-out total = 45 - 36 = 9. This is the teacher's line 'therefore 9 = 5+1+3'.",
+  "Left-out team = 5 plus two different digits adding to 9 - 5 = 4. Only 1 + 3 = 4 works, because 2 + 2 repeats a digit and digits must be different.",
+  "So the left-out team is exactly {1, 3, 5}, and the chosen team is {2, 4, 6, 7, 8, 9}.",
+  "Always check the number really exists: 247968 uses digits 2, 4, 7, 9, 6, 8 and 247968 / 2 = 123984, / 4 = 61992, / 6 = 41328, / 7 = 35424, / 8 = 30996, / 9 = 27552 - every one divides exactly.",
+  "Product of the left-out digits: 1 x 3 x 5 = 15.",
+  "so the answer is 15"
+ ],
+ "trap": "A child who gets as far as 'the three left-out digits add to 9' and grabs the first triple they can think of writes 12 (from 1+2+6 = 9, 1x2x6 = 12) or 24 (from 2+3+4 = 9, 2x3x4 = 24); both are wrong because neither triple contains 5, and 5 is forced out by the odd/even argument in steps 4-6. Another common slip is writing 33 straight from 45 - 12 = 33, which is the chosen total's lower bound, not a product.",
+ "verification": "Ran python3 with itertools over all 84 six-digit teams from 1-9 and all 720 arrangements of each: 5 teams admit a number divisible by all six of their digits ([1,2,3,4,6,8], [1,2,3,4,8,9], [1,2,3,6,7,8], [2,3,4,6,7,8], [2,4,6,7,8,9]), and only ONE of them has a left-out sum at most 12 - chosen [2,4,6,7,8,9], left-out [1,3,5], product 15. The same run printed 'any workable set that CONTAINS 5? False' (confirms 5 is always left out), 'multiples of 9 in [33,37]: [36]', 'pairs that with 5 total 9: [(1, 3, 5)]', 'workable set containing all of 3,6,9? []' (the teacher's lemma), and 247968 divisible by 2,4,6,7,8,9 all True.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "The answer image (decamp2026d7-q22-ans.png, 1440x315) is cut off at its bottom edge: a fourth printed line runs from about x=154 to x=1229 but only the top 3 pixel rows of its glyphs survive (rows 312-314, grey ink RGB 77,77,77, i.e. printed text, not the teacher's red pen RGB 237,53,36). It is completely unreadable, so I set board_readable false. It is almost certainly the next item on the printed sheet, not part of this solution: the teacher's red working is fully legible, ends at 'therefore 15', and matches the key 15. Two other small honest notes: the red letters 'A' and 'D' above 'to 9 to form' have no stated purpose, and the board writes 'non-select: 5' without proving it (I supplied the last-digit/parity proof in steps 4-6). The printed prompt matches the question picture word for word (the picture only adds the marker '22 (4分)'), and the question picture's bottom 20 rows are blank, so nothing is clipped from the question - no Day 6 style missing clause here."
+}

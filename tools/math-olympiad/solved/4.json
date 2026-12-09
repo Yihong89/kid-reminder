@@ -1,0 +1,27 @@
+{
+ "idx": 4,
+ "ref": "decamp2026d1-q19",
+ "key": "72",
+ "board_readable": true,
+ "board_method": "Teacher's board (purple handwriting), transcribed as written: Row 1: 'Sum = 1+3+4+5+7+8 = 28 => Diff can not be 11'. Row 2: label 'multiple of 11:' at left, then 'therefore Diff = 0', and beside it the partition '7+3+4 = 1+5+8'. Row 3: a diagram of six blank slots written as six short horizontal bars '_ _ _ _ _ _' (the six digit positions) with a small triangle drawn under the 2nd, 4th and 6th slots, marking the three even positions as the second group. Row 4: '2C1 x 3P3 x 3P3 = 2 x 6 x 6 = 72'. Road taken: (1) total digit sum 28; (2) for a multiple of 11 the difference of odd-position and even-position digit sums must be a multiple of 11, and since 28 is even the difference cannot be 11, so it must be 0; (3) hence both position-groups sum to 14, and the only split of {1,3,4,5,7,8} into two triples of sum 14 is {7,3,4} vs {1,5,8}; (4) choose which triple sits in the odd slots (2C1 = 2), arrange each triple in its three slots (3P3 = 6 each), multiply: 2 x 6 x 6 = 72. Nothing on the board is illegible.",
+ "steps": [
+  "Use the divisibility rule for 11: a number is a multiple of 11 exactly when (sum of digits in positions 1,3,5) minus (sum of digits in positions 2,4,6) is 0 or a multiple of 11.",
+  "The six-digit number uses each of 1, 3, 4, 5, 7, 8 exactly once, so odd-sum + even-sum = 1+3+4+5+7+8 = 28.",
+  "odd-sum = (28 + difference) / 2 must be a whole number, so the difference must be EVEN - that is why the difference cannot be 11 (or 33, etc.).",
+  "The difference also cannot be 22: the biggest possible odd-sum is 8+7+5 = 20 and the smallest even-sum is 1+3+4 = 8, and 20 - 8 = 12, which is less than 22.",
+  "So the only option left is difference = 0, which forces odd-sum = even-sum = 28 / 2 = 14.",
+  "Now split {1,3,4,5,7,8} into two groups of three that each add to 14: 1+5+8 = 14 and 3+4+7 = 14. (Complement trick: pick one triple, the leftover must be the other - and the computer check confirms these are the ONLY two triples adding to 14.)",
+  "Choose which group of three goes into the odd positions 1, 3, 5: 2 ways (the other group automatically takes 2, 4, 6).",
+  "Arrange the first group's 3 digits in its 3 slots: 3! = 3 x 2 x 1 = 6 ways.",
+  "Arrange the second group's 3 digits in its 3 slots: 3! = 3 x 2 x 1 = 6 ways.",
+  "No slot can be 0 or empty, and there is no zero digit, so every arrangement is a genuine six-digit number - nothing extra to remove.",
+  "Multiply the independent choices: 2 x 6 x 6 = 72.",
+  "The computer double-check agreed: of all 720 arrangements of 134578, exactly 72 are divisible by 11.",
+  "so the answer is 72"
+ ],
+ "trap": "A careless child gets 36 by computing 6 x 6 = 36 and forgetting the choice of WHICH group sits in positions 1,3,5 versus 2,4,6 (the swap gives a second batch, so 36 x 2 = 72). Another bad answer is 720 (counting every arrangement as if all were multiples of 11), and allowing the difference to be 11 or 22 breaks the even-parity rule from step 3.",
+ "verification": "Ran python3 with itertools: permutations of [1,3,4,5,7,8] -> it printed 'total permutations: 720' and 'multiples of 11 (brute force): 72'; combinations checking printed 'sum of digits: 28', '3-subsets summing to 14: [(1, 5, 8), (3, 4, 7)]', 'max diff: 12', and the structural count 'count via groups (odd-side subset choice): 72'.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "The stored prompt matches the printed picture word for word, so no clause was missing. The picture (and the teacher's board) silently intend that each of the six listed digits is used exactly once; that reading is confirmed by the board's method. The board is fully legible and its answer 72 agrees with my two independent computations and the official key."
+}

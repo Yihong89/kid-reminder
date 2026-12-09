@@ -1,0 +1,29 @@
+{
+ "idx": 11,
+ "ref": "decamp2026d5-q22",
+ "key": "139",
+ "board_readable": true,
+ "board_method": "Teacher writes '660 = 3x5x2x11' at the top (that product is 330 - one factor of 2 is missing, but the prime set {2,3,5,11} used below is the right one). Then a row of 9 empty boxes standing for N+1..N+9, with the 6th box crossed with 'x' (no explanation given on the board). Under the boxes, line (1): 'E 3 E 5 E 11 E 3 E' - E means the even numbers are already covered by factor 2, so the four odd slots take 3, 5, 11, 3; under the '5' (4th box) she writes '11' and under the '11' (6th box) writes '5', marking that 5 and 11 may swap those two seats. Then she sets x = N+6 and solves two congruence systems: first {x = 0 (mod 11), x = 2 (mod 5), x = 1 (mod 3)} => x = 187; 'or' {x = 0 (mod 5), x = 2 (mod 11), x = 1 (mod 3)} => x = 145. Finally 'therefore min 139' - since N = x - 6 the two cases give N = 181 and N = 139, and the smaller is 139.",
+ "steps": [
+  "A number has a common factor bigger than 1 with 660 exactly when one of 660's primes divides it. Prime factorisation: 660 = 2 x 2 x 3 x 5 x 11, so the useful primes are 2, 3, 5, 11.",
+  "We need all nine consecutive numbers N+1 to N+9 to be divisible by at least one of 2, 3, 5, 11. Every even number is instantly caught by 2, so only the ODD ones are hard - start by counting odds (parity counting).",
+  "Try the case where the nine contain 5 odds (N+1 odd). Multiples of 3 in any 9 consecutive numbers: exactly 3, at most 2 of them odd; multiples of 5 that are odd: at most 1 (two multiples of 5 are 5 apart, so one is even); multiples of 11: at most 1 (two would need to be 11 apart, but the run is only 9 long). Best coverage = 2 + 1 + 1 = 4, which is less than 5 odds - impossible (complement argument).",
+  "So N+1 must be even, meaning N is odd. The four odds are exactly N+2, N+4, N+6, N+8, and the five evens N+1, N+3, N+5, N+7, N+9 are already covered by 2.",
+  "The three multiples of 3 in the run must sit at positions {N+1,N+4,N+7}, {N+2,N+5,N+8} or {N+3,N+6,N+9}. Only {N+2, N+5, N+8} puts TWO multiples of 3 on odd slots, and we need 2 of them (4 odds minus the one seat for 5 minus the one seat for 11 = 2). So N+2 and N+8 are multiples of 3.",
+  "That leaves exactly two odd seats, N+4 and N+6, for the multiple of 11 and the multiple of 5. They can sit in either order - two cases to solve.",
+  "Use the teacher's trick: track the last odd number with x = N + 6, then N+4 = x - 2 and N+2 = x - 4 (Chinese Remainder Theorem style hunt).",
+  "Case B (5 on x, 11 on x-2): x is a multiple of 5; x - 2 a multiple of 11, so x leaves remainder 2 when divided by 11; x - 4 a multiple of 3, so x leaves remainder 1 when divided by 3 (since 4 = 3 + 1).",
+  "Hunt odd multiples of 5 that leave remainder 2 mod 11: 35, 90, 145 (they repeat by steps of 5 x 11 = 55). Check mod 3: 35 = 33 + 2, no; 90 is a multiple of 3, no; 145 = 144 + 1 with 144 = 3 x 48, yes - and 145 is odd.",
+  "So x = 145 and N = 145 - 6 = 139. Test the whole run: 140 even, 141 = 3 x 47, 142 even, 143 = 11 x 13, 144 even, 145 = 5 x 29, 146 even, 147 = 3 x 49, 148 even - all nine covered!",
+  "Case A (11 on x, 5 on x-2): x multiple of 11, x - 2 multiple of 5 (so x ends in 2 or 7), x = 1 (mod 3). Multiples of 11 ending in 2 or 7: 22, 77, 132, 187. Check: 22 is even (then N = 16 is even, which breaks step 4); 77 = 75 + 2, wrong remainder; 132 even; 187 = 186 + 1 with 186 = 3 x 62, yes.",
+  "So Case A gives x = 187, N = 187 - 6 = 181. Check: 182 even, 183 = 3 x 61, 184 even, 185 = 5 x 37, 186 even, 187 = 11 x 17, 188 even, 189 = 3 x 63, 190 even - also works, but 181 > 139.",
+  "In each case the remainders repeat every 3 x 5 x 11 = 165 in x, and x must stay odd so N repeats only every 330 - nothing smaller hides inside these two families.",
+  "As a final check the computer tested every N from 1 to 138 and each one has some uncovered number in its run (for example N = 138 leaves 139, and 139 shares no factor with 660 before its proper run starts).",
+  "The smallest working N is 139, so the answer is 139."
+ ],
+ "trap": "Writing 145 instead of 139: 145 is the helper value x = N + 6, and a careless child forgets to subtract 6. Another common wrong answer is 181, from solving only Case A and forgetting to compare both cases for the minimum.",
+ "verification": "Ran python3 with math.gcd over N=1..399 requiring gcd(N+k,660)>1 for all k=1..9: it printed smallest N = 139, confirmed all N in 1..138 fail, verified N=139 and N=181 both work, and verified the full solution set below 1000 is exactly [139, 181, 469, 511, 799, 841] = the two congruence families 139 and 181 mod 330, matching the two-case method.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "Printed prompt matches the paper picture word for word, nothing missing. The board is fully legible but has one slip: '660 = 3x5x2x11' equals 330, missing a factor of 2 (correct: 660 = 2x2x3x5x11); the primes actually used in the working are still the correct set {2,3,5,11}, so the method and the answer 139 are unaffected. The 'x' mark in the 6th box is not explained on the board (it appears to flag the slot where 5 and 11 get swapped). Board method, my own solution and the key all agree on 139."
+}

@@ -1,0 +1,30 @@
+{
+ "idx": 21,
+ "ref": "decamp2026d3-q20",
+ "key": "57",
+ "board_readable": true,
+ "board_method": "Teacher sets up units (the 'u' method). She writes column headers B, W, R and under them: B = u, W <= 2u (from 'blue is at least half of white'), R >= 3u (from 'blue is at most one third of red'). Then she chains the total: 3u >= W + B >= 55, so u >= 19 (rounding 55/3 = 18 1/3 up to the next whole number). Finally she computes 3 x 19 = 57 and writes 57 on the blank.",
+ "steps": [
+  "Give the blue marbles a name with the units method: let blue = u marbles.",
+  "'Blue is at least half of white' means blue >= white / 2, so white <= 2 x blue = 2u.",
+  "'Blue is at most one third of red' means blue <= red / 3, so red >= 3 x blue = 3u.",
+  "Red is at least 3u, so to make red as small as possible we must first pin down the smallest u can be.",
+  "Now look at the total: white + blue <= 2u + u = 3u, because white can never exceed 2u.",
+  "The question also says white + blue >= 55, so putting the two facts together: 3u >= 55.",
+  "Divide both sides by 3: u >= 55 / 3 = 18 remainder 1, which is 18 and 1/3.",
+  "Marbles come in whole numbers only, so we round the bound UP (you cannot have 18 and 1/3 marbles, and rounding down to 18 would break 3u >= 55 because 3 x 18 = 54 < 55).",
+  "So the smallest possible u is 19.",
+  "Then red >= 3u = 3 x 19 = 57.",
+  "A lower bound is only an answer if it can actually happen, so build an example: blue = 19, white = 36, red = 57.",
+  "Check 1: blue >= half of white? Half of 36 is 18, and 19 >= 18, true.",
+  "Check 2: blue <= one third of red? One third of 57 is 19, and 19 <= 19, true.",
+  "Check 3: white + blue = 36 + 19 = 55, and 55 >= 55, true.",
+  "All three conditions hold with red = 57, and we already proved red cannot be below 57.",
+  "so the answer is 57"
+ ],
+ "trap": "A careless child divides 55 / 3 = 18.33, rounds DOWN to u = 18, and answers 3 x 18 = 54. But 3 x 18 = 54 is less than 55, so white + blue could not reach 55 — whole marbles force rounding UP to 19, giving 57.",
+ "verification": "Ran a python3 script: ceil(55/3) gave u_min = 19 and 3*u = 57; an exhaustive double loop over positive-integer (blue, white) up to 199 with constraints 2*blue >= white and white+blue >= 55 and red = 3*blue printed minimum red = 57 at blue,white = 19,36; the witness (19,36,57) passed all three constraints and red = 56 was reported infeasible (False).",
+ "key_matched": true,
+ "confident": true,
+ "concern": "None. The printed picture matches the stored prompt word for word (no missing clause), the board is fully legible, and the teacher's method, my units/inequality method, the exhaustive check, and the key 57 all agree. Note only: the pack is labelled 裂项与巧算 (telescoping) while the problem is really inequality bounding (as census_module 不等式极值 already says) - a filing label quirk, not a math issue."
+}

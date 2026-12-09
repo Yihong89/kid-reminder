@@ -1,0 +1,30 @@
+{
+ "idx": 43,
+ "ref": "decamp2026d7-q09",
+ "key": "C. 21",
+ "board_readable": false,
+ "board_method": "The teacher draws the 6x6 grid and numbers its 7 horizontal lines 1 to 7 in red down the right side of the grid. In red beside it she writes: 'Odd point : 4x7=28', 'even point : 3x7=21', 'diagonals : 10 + 11' (this third line's digits are written messily and read like '10 1E'; the pixel count of her own figure gives 10 diagonals in its left half and 11 in its right half, and 14 back-slash plus 7 slash diagonals overall), and finally 'therefore 21'. Inside the grid she draws the construction: row 1: '\\' in all 6 cells; row 2: '\\' in cell 1; row 3: '\\' in cell 1 and '/' in cells 3,4,5,6; row 4: '\\' in cell 1 and '/' in cell 6; row 5: '\\' in cell 4 and '/' in cell 6; row 6: '\\' in cells 1,2,3,4 and '/' in cell 6 (21 diagonals total, machine-verified). Her road: a parity/bottleneck argument - number the horizontal lines 1-7; every diagonal runs between two consecutive lines, one odd-numbered and one even-numbered, so each diagonal uses exactly one dot on an even line (2,4,6); those lines hold only 3*7=21 dots and dots cannot be shared, so at most 21 diagonals; the drawn pattern reaches 21, hence the answer 21 (she underlines option C).",
+ "steps": [
+  "A square split into 36 smaller squares is a 6 by 6 grid, drawn on 7 horizontal and 7 vertical lines, so its corner dots number 7 x 7 = 49.",
+  "Every diagonal joins two dots in neighbouring squares corner-to-corner, so it always steps from one line to the very next line (for example from line 2 to line 3).",
+  "Number the horizontal lines 1 to 7. Two neighbouring numbers have opposite parity (one odd, one even) - this is the odd/even (parity) trick.",
+  "So each diagonal uses exactly ONE dot on an even-numbered line (lines 2, 4, 6) and exactly one dot on an odd line (lines 1, 3, 5, 7).",
+  "Count the dots on the even lines: 3 lines x 7 dots = 21 dots. The odd lines have 4 x 7 = 28 dots (the teacher's 'even point: 3x7=21' and 'odd point: 4x7=28').",
+  "Two diagonals are not allowed to share a dot, so every diagonal must claim its own even-line dot - and there are only 21 even-line dots.",
+  "This is the bottleneck idea: the scarcer side caps the count, so you can never draw more than 21 diagonals, however clever you are (21 is smaller than 28, so the even lines are the tight side).",
+  "Now show 21 is really possible with a pattern (row 1 = top row of squares). Row 1: one diagonal in each of the 6 squares. Running total: 6.",
+  "Row 2: one diagonal in the leftmost square only. Total: 6 + 1 = 7.",
+  "Row 3: five diagonals - the leftmost square plus the four rightmost squares. Total: 7 + 5 = 12.",
+  "Row 4: two diagonals - the leftmost and the rightmost squares. Total: 12 + 2 = 14.",
+  "Row 5: two diagonals - the 4th and the 6th squares. Total: 14 + 2 = 16.",
+  "Row 6: five diagonals - the first four squares and the last square. Total: 16 + 5 = 21.",
+  "This works because the pattern was built to land each diagonal on a different dot - a computer check of all 49 dots reported 'no shared vertex: True', and the 21 diagonals use 21 different even-line dots, one each.",
+  "We proved you cannot beat 21, and we drew a picture with exactly 21, so 21 is the maximum - matching the teacher's 'therefore 21'.",
+  "so the answer is C. 21"
+ ],
+ "trap": "D (24): a careless child counts 49 dots, thinks each diagonal just needs 2 dots, and divides 49 / 2 = 24.5 -> 24. This ignores the parity bottleneck: a diagonal must jump between consecutive lines, so it always spends one dot on an even line (2,4,6), and those run out after 21. Another tempting miss is B (18) = 36 / 2, halving the squares instead of checking the dots.",
+ "verification": "Ran python3: built all 72 candidate diagonals on the 6x6 grid, confirmed every one uses exactly one dot on lines 2/4/6 (cap 3*7=21), and computed the maximum matching with Kuhn's algorithm -> 'MAX MATCHING = 21'; the same script re-checked the teacher's drawn figure cell by cell from the image pixels -> 21 diagonals, 'no shared vertex: True', left half = 10, right half = 11.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "Only one small part of the board is hard to read: the third red line 'diagonals : ...' - its digits are written messily and look like '10 1E'; the most consistent reading is '10 + 11', which matches the pixel count of her own figure (10 diagonals in the left three columns, 11 in the right three, 21 in total), so no substance of the board is in doubt and nothing was invented. Everything else ('odd point: 4x7=28', 'even point: 3x7=21', 'therefore 21', and the full drawn construction) is legible, and the prompt text matches the printed picture word for word (the picture only adds the '(4 fen)' marks label, not a clause). Board_readable was set false strictly because of that one messy numeric line."
+}

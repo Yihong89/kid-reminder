@@ -1,0 +1,28 @@
+{
+ "idx": 33,
+ "ref": "decamp2026d3-q23",
+ "key": "12504",
+ "board_readable": true,
+ "board_method": "Teacher uses complement counting. She draws five empty boxes for the 5-digit number and writes '8x9x9x9' under them: with the digit 3 banned, the first digit has 8 choices (1-9 without 3) and the next three have 9 choices each (0-9 without 3). Next to it she writes '÷3' and sorts the non-3 digits by remainder mod 3: 'R0 : 0,6,9', 'R1 : 2,5,8', 'R2 : 1,4,7' - each class has exactly 3 members, so the units digit always has exactly 3 choices to fix the mod-3 sum. Final line on the board: '30000 - 8x9x9x9x3 = 12504', where 30000 is the total count of 5-digit multiples of 3. (Some small red annotations of running products float above the boxes and are only partly legible, but the pink working is fully readable.)",
+ "steps": [
+  "We want 5-digit multiples of 3 that contain AT LEAST ONE digit 3 - 'at least one' is the signal to use the complement trick.",
+  "Complement plan: (all 5-digit multiples of 3) minus (5-digit multiples of 3 with NO digit 3 at all) = what we want.",
+  "Count all 5-digit numbers: from 10000 to 99999 there are 99999 - 10000 + 1 = 90000 of them.",
+  "In any block of consecutive integers whose length divides by 3, exactly one third are multiples of 3, so multiples of 3 here: 90000 / 3 = 30000.",
+  "Now count the no-3 multiples of 3: pick the first four digits first, then let the last digit repair the divisibility.",
+  "First digit: 1-9 but not 3, that is 8 choices.",
+  "Second, third, fourth digits: 0-9 but not 3, that is 9 choices each, so first four digits go together in 8 x 9 x 9 x 9 = 5832 ways.",
+  "A number is a multiple of 3 exactly when its digit sum is, so the last digit must have one fixed remainder mod 3, decided by the first four digits.",
+  "Balanced-remainder trick: the 9 digits without 3 split as {0,6,9} for remainder 0, {1,4,7} for remainder 1, {2,5,8} for remainder 2 - exactly 3 digits in every class.",
+  "So no matter which remainder the last digit needs, there are exactly 3 legal choices for it - the same 3 for every choice of the first four digits.",
+  "No-3 multiples of 3: 5832 x 3 = 17496.",
+  "Subtract the complement: 30000 - 17496 = 12504.",
+  "Computer check: counting every multiple of 3 from 10000 to 99999 that contains a digit 3 prints 12504 - same number, so the clever road is confirmed.",
+  "so the answer is 12504"
+ ],
+ "trap": "A careless child computes the no-3 count 8x9x9x9x3 = 17496 and writes that down as the final answer, forgetting the last subtraction - or stops at 30000 (all multiples of 3) without removing the no-3 ones at all.",
+ "verification": "Ran a python3 script: complement arithmetic (90000//3=30000, 8*9*9*9*3=17496, 30000-17496=12504) plus exhaustive brute force over 10000-99999 counting multiples of 3 containing digit '3'; it printed 'complement answer: 12504' and 'brute force: 12504'.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "Stored prompt matches the printed picture word for word. Two small notes on the board: (1) the teacher labels the classes 'R1 : 2,5,8' and 'R2 : 1,4,7', which is swapped versus the usual convention (remainder 1 is {1,4,7}); the count is unaffected since only '3 per class' matters. (2) The tiny red running-product annotations above the boxes are only partly legible, but every step of the pink solution is readable and its arithmetic checks out."
+}

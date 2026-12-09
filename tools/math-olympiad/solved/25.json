@@ -1,0 +1,30 @@
+{
+ "idx": 25,
+ "ref": "decamp2026d6-q03",
+ "key": "A. 37/420",
+ "board_readable": true,
+ "board_method": "Teacher circles the answer 'A' in red at the top left. Then on the printed sum she rewrites every denominator as three counting numbers in a row: 2/(4x5x6) + 3/(5x6x7) + ... + 11/(13x14x15). Next line she rewrites each top number as (first bottom number minus 2): = ( (4-2)/(4x5x6) + (5-2)/(5x6x7) + ... + (13-2)/(13x14x15) ). An arrow leads to the split into two brackets: = ( 1/(5x6) + 1/(6x7) + ... + 1/(14x15) ) - ( 2/(4x5x6) + ... + 2/(13x14x15) ). Both brackets are then telescoped on one line: = (1/5 - 1/15) - ( 1/(4x5) - 1/(14x15) ), and the last line reads = 37/420. Every symbol on the board is legible; nothing had to be guessed.",
+ "steps": [
+  "Step 1: The denominators look random, but each one is really three counting numbers multiplied in a row: 20 x 6 = 120 = 4 x 5 x 6, and 30 x 7 = 210 = 5 x 6 x 7.",
+  "Step 2: Check it at the far end too: 156 x 14 = 2184 = 12 x 13 x 14, and 182 x 15 = 2730 = 13 x 14 x 15. So the sum is 2/(4x5x6) + 3/(5x6x7) + 4/(6x7x8) + ... + 11/(13x14x15).",
+  "Step 3: Now look at the top number of each fraction against the first number at the bottom: 2 = 4 - 2, 3 = 5 - 2, 4 = 6 - 2, ..., 11 = 13 - 2. The top is always 2 less than the first bottom number. That is the door into the trick.",
+  "Step 4: Rewrite each top that way, for example 3/(5x6x7) = (5 - 2)/(5x6x7). This changes nothing, because 5 - 2 really is 3.",
+  "Step 5: Split that one fraction into two pieces: (5 - 2)/(5x6x7) = 5/(5x6x7) - 2/(5x6x7). Then cancel the 5 on top with the 5 in the bottom (allowed, because 5 is a real factor of the bottom): 5/(5x6x7) = 1/(6x7).",
+  "Step 6: So every term breaks into a clean part and a leftover part, and the whole sum splits into two sums: S = A - B, where A = 1/(5x6) + 1/(6x7) + ... + 1/(14x15) and B = 2/(4x5x6) + 2/(5x6x7) + ... + 2/(13x14x15).",
+  "Step 7: Sum A is a telescoping sum. The key identity: 1/(5x6) = 1/5 - 1/6, and this is true because 1/5 - 1/6 = 6/30 - 5/30 = 1/30 = 1/(5x6). Two fractions whose bottom numbers differ by 1 always collapse like this.",
+  "Step 8: So A = (1/5 - 1/6) + (1/6 - 1/7) + (1/7 - 1/8) + ... + (1/14 - 1/15). Each - 1/6 is wiped out by the next + 1/6, and the same for 1/7, 1/8, all the way to 1/14. Only the very first and very last survive.",
+  "Step 9: A = 1/5 - 1/15 = 3/15 - 1/15 = 2/15. In 420ths: 2/15 = (2 x 28)/(15 x 28) = 56/420.",
+  "Step 10: Sum B telescopes too, with the same idea but two numbers at once: 2/(4x5x6) = 1/(4x5) - 1/(5x6), and you can prove it: 1/20 - 1/30 = 3/60 - 2/60 = 1/60, and 2/(4x5x6) = 2/120 = 1/60. Same number, so the split is legal.",
+  "Step 11: So B = (1/(4x5) - 1/(5x6)) + (1/(5x6) - 1/(6x7)) + ... + (1/(13x14) - 1/(14x15)). The middle terms cancel in pairs, leaving only B = 1/(4x5) - 1/(14x15) = 1/20 - 1/210.",
+  "Step 12: The lowest common multiple of 20 and 210 is 420, so 1/20 - 1/210 = 21/420 - 2/420 = 19/420.",
+  "Step 13: Put the two brackets back together: S = A - B = 56/420 - 19/420 = (56 - 19)/420 = 37/420.",
+  "Step 14: Nothing cancels further, because 37 is prime and 420 = 2 x 2 x 3 x 5 x 7 has no factor 37, so 37/420 is the fully simplest form.",
+  "Step 15: Extra check by a different road: instead write the top as (last bottom number - 4), e.g. 3 = 7 - 4. That gives A' = 1/(4x5) + 1/(5x6) + ... + 1/(13x14) = 1/4 - 1/14 = 75/420, and B' = 19/210 = 38/420, and 75/420 - 38/420 = 37/420. Two different tricks, same number, so 37/420 is solid.",
+  "So the answer is A. 37/420"
+ ],
+ "trap": "The sneaky wrong answer is B, 31/140. It catches a child who tears the sum open correctly but flips the sign when telescoping the first bracket, writing 1/5 + 1/15 = 3/15 + 1/15 = 4/15 = 112/420 instead of 1/5 - 1/15 = 56/420; then 112/420 - 19/420 = 93/420 = 31/140, which is right there as option B. Two other decoys: C, 1, is for the child who thinks 'telescoping means everything cancels and leaves 1'; D, 1/2730, is for the child who just reads the last bottom number 182 x 15 = 2730 and writes 1 over it.",
+ "verification": "Ran a python3 heredoc using fractions.Fraction: it built all 10 terms n/((n+2)(n+3)(n+4)) for n = 2..11 (confirming each printed denominator 20x6=120, 30x7=210, 42x8=336, ..., 156x14=2184, 182x15=2730), summed them exactly and printed 'DIRECT SUM = 37/420 = 0.0880952380952381'; it also printed the board's two brackets as A = 2/15 (= 1/5 - 1/15) and B = 19/420 (= 1/20 - 1/210) with 'A - B = 37/420', cross-checked the alternative split (n+4)-4 giving '5/28 - 19/210 = 37/420', tested the options (only 'A 37/420 ... MATCHES'), and confirmed the trap arithmetic '1/5 + 1/15 - B = 31/140 True'.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "No problems found. The stored prompt matches the printed picture word for word (number 3, '4 fen', Evaluate, the same four shown fractions, and options A-E identical), so no missing clause. The handwritten board is fully legible and its road (rewrite denominators as three-in-a-row, write the top as first bottom number minus 2, split into two telescoping brackets, telescope both) reproduces 37/420 exactly, which is key A, and my own two independent computations agree with it."
+}

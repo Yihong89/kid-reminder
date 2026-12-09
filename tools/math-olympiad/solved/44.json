@@ -1,0 +1,31 @@
+{
+ "idx": 44,
+ "ref": "decamp2026d7-q18",
+ "key": "100°",
+ "board_readable": true,
+ "board_method": "Teacher's road (mirror-image / unfolding trick), in order. FIGURE (blue + magenta over the printed black figure): reflect M in ray OA to get M' (blue dot above OA) and reflect M in ray OB to get M'' (blue dot below OB). Blue segments M-M' and M-M'' are drawn with right-angle marks where they cross OA and OB (the feet of the perpendiculars); magenta polyline M'-P-Q-M'' is drawn as one straight line through P on OA and Q on OB, so the shortest-perimeter position is where the straight segment M'M'' cuts the two rays. Angle at O is marked 40° (magenta). Red '1' is marked twice - at M between M-M' and M-P, and at M' between M'-M and M'-M''; red '2' is marked twice - at M between M-Q and M-M'', and at M'' between M''-M and M''-M'. Then five red equation lines: (1) '∠1+∠2+∠PMQ+2x90+40=360'  (angle sum of the quadrilateral O, foot-on-OA, M, foot-on-OB: 40 at O, two 90s at the feet, and the angle at M split as ∠1 + ∠PMQ + ∠2); (2) '∠M'MM'' = ∠PMQ + ∠1 + ∠2 = 140'  (so the whole angle at M between MM' and MM'' is 360-90-90-40 = 140); (3) '∠1+∠2+∠M'MM''=180'  (angle sum of triangle MM'M'', using the duplicated 1 and 2 as the base angles at M' and M'', which are equal to the 1 and 2 at M because PM = PM' and QM = QM'' make triangles PMM' and QMM'' isosceles); (4) '∴ ∠1+∠2 = 40'  (180 - 140); (5) '∴ ∠PMQ = 100°'  (140 - 40). Blank on the paper is filled in with '100°'. The board never writes the reason the path is shortest (it jumps straight to the angle sum), and two tiny extra red angle marks at P and at Q (they look like ∠3/∠4) are not legible and are not used in any equation line.",
+ "steps": [
+  "Trick: 'unfold the bends with mirrors' - a mirror image turns a bent path into a straight one.",
+  "Reflect point M in the line OA to make a new point M'. A mirror keeps every distance, so for ANY point P on OA, PM = PM'.",
+  "Do the same in the other side: reflect M in OB to get M'', so for any Q on OB, QM = QM''.",
+  "Swap those into the perimeter: MP + PQ + QM = M'P + PQ + QM'', which is just a path from M' to M'' that bends at P and at Q.",
+  "The shortest way between two points is a straight line, so the smallest perimeter is the length M'M'', reached when M', P, Q, M'' all lie on one line - so P and Q are where that line crosses OA and OB.",
+  "Now the angle. Call C the point where segment MM' crosses OA, and D the point where MM'' crosses OB.",
+  "A mirror joins matching points at right angles, so ∠MCO = 90° and ∠MDO = 90° (marked with little squares on the board).",
+  "Because C lies on segment MM' and D lies on segment MM'', the angle ∠CMD is exactly the same angle as ∠M'MM''.",
+  "Quadrilateral O-C-M-D has 4 interior angles that add to 360° (cut it into 2 triangles: 2 x 180° = 360°).",
+  "So ∠CMD = 360 - 90 - 90 - 40 = 140°, and therefore ∠M'MM'' = 140° as well.",
+  "Split that big angle at M into three pieces: ∠1 (between MM' and MP), the middle ∠PMQ, and ∠2 (between MQ and MM''). That gives ∠1 + ∠PMQ + ∠2 = 140.",
+  "Triangle PMM' is isosceles because PM = PM' (step 2), so its two base angles are equal - the ∠1 at M equals the angle marked ∠1 at M'. Same reason on the other side: the ∠2 at M equals the ∠2 at M''.",
+  "Look at triangle M-M'-M'': its three angles must add to 180°, i.e. ∠1 + ∠2 + ∠M'MM'' = 180.",
+  "Put in ∠M'MM'' = 140: ∠1 + ∠2 = 180 - 140 = 40. (Sneaky check: that is exactly the size of ∠AOB.)",
+  "Back to step 11: ∠PMQ = 140 - (∠1 + ∠2) = 140 - 40 = 100.",
+  "Shortcut worth remembering: ∠PMQ = 180 - 2 x ∠AOB = 180 - 2 x 40 = 100, and it does not matter where M sits inside the angle.",
+  "so the answer is 100°"
+ ],
+ "trap": "The easy wrong answer is 140° - a careless child stops at the quadrilateral step (360 - 90 - 90 - 40 = 140) and calls ∠CMD the same thing as ∠PMQ, forgetting to subtract the two side slices ∠1 + ∠2 = 40. Two other traps: 80° (= 2 x 40, which is the apex angle ∠M'OM'', not ∠PMQ) and 40° (copying ∠AOB, or reporting ∠1 + ∠2).",
+ "verification": "Ran python3 /tmp/drill/check44b.py: for M at angle 10/15/20/25/30/35° with OM = 1 and ∠AOB = 40°, it built the mirror points M', M'', took P and Q as where line M'M'' cuts OA and OB, and printed 'angle PMQ = 100.000000' in every case, 'perim = 1.285575 = |M'M''|' (so the crossed path really is the straight one), '∠M'MM'' = 140.000000', '∠1 + ∠PMQ + ∠2 = 140.000000', the base-angle equalities '∠1 at M = ∠1 at M'' and '∠2 at M = ∠2 at M'' (e.g. 20.000000/20.000000 and 20.000000/20.000000 for theta = 20), and '∠1 + ∠2 = 40.000000'. A brute-force 2000 x 2000 grid search over P and Q found minimum perimeter 1.285576 (theta = 20) / 1.285575 (theta = 30), matching the mirror construction, with ∠PMQ = 100.11 / 100.03 (grid step 0.0015), so the enumeration confirms 100°.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "Printed prompt vs picture: checked word for word, the stored prompt matches the paper exactly ('As shown in the figure, ∠AOB = 40°. Point M is a fixed point inside the angle. P and Q are any points on the rays OA and OB, respectively. When the perimeter of △MPQ is the shortest, ∠PMQ = ____.') - nothing missing. Board: all five equation lines, both mirror labels, the 40° at O, the two right-angle marks and the doubled red 1/2 labels are legible and every step is numerically confirmed; the only illegible marks are two tiny red angle labels sitting at P and at Q (they look like ∠3 / ∠4), which appear in no equation line, and the teacher's overlay puts a second magenta Q dot on OB a little right of the printed Q (harmless label duplication). The board also never states why M', P, Q, M'' are collinear - it silently assumes the straight-line-shortest fact, which the steps above make explicit. My own answer 100° agrees with the board and with the key."
+}

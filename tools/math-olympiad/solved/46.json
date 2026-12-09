@@ -1,0 +1,28 @@
+{
+ "idx": 46,
+ "ref": "decamp2026d7-q25",
+ "key": "4",
+ "board_readable": false,
+ "board_method": "Teacher's handwritten board (red ink), transcribed as written: (1) top line above the question is cut off at the image edge and is illegible (only the bottom tips of some cursive words show); (2) '6 people listen to other 5' — each of the 6 musicians must listen to the other 5; (3) 'Total 30 times' — 6 x 5 = 30 ordered listen-pairs in total; (4) '30 ÷ (3×3) = 3R3' — one concert gives at most 3 performers x 3 audience = 9 pairings, and 30 ÷ 9 = 3 remainder 3, so 3 concerts cover at most 27 < 30; (5) '∴ 4' — therefore 4 concerts are needed. The board gives the counting lower bound only; it shows no explicit 4-concert schedule.",
+ "steps": [
+  "Name the trick first: COUNT THE JOBS (double counting), exactly the road on the teacher's board.",
+  "Label the musicians M1…M6. Each musician must watch every OTHER musician, that is 5 people, at least once.",
+  "So there are 6 people × 5 watching jobs each = 30 watching jobs to be done in total (each job is one specific person watching one specific other person).",
+  "Now ask: how many jobs can ONE concert finish? If a concert has p performers and a listeners in the audience, every listener watches every performer, so it finishes p × a jobs.",
+  "Everyone is present, so p + a = 6. Try the splits: 1|5 gives 1×5 = 5, 2|4 gives 2×4 = 8, 3|3 gives 3×3 = 9, and splits past 3|3 just mirror these — so 9 is the maximum.",
+  "One concert can therefore finish at most 9 of the 30 jobs.",
+  "Three concerts finish at most 3 × 9 = 27 jobs, and 27 < 30, so three concerts leave 3 jobs undone (this is the board's line '30 ÷ (3×3) = 3 remainder 3').",
+  "The leftover 3 jobs cannot be skipped, so at least 4 concerts are needed — that is the lower bound.",
+  "Now we must show 4 is REALLY enough by building a schedule: number the concerts 1, 2, 3, 4 and let each musician perform in exactly 2 concerts, using the six different pairs {1,2}, {1,3}, {1,4}, {2,3}, {2,4}, {3,4}, one pair per musician.",
+  "Check the schedule is legal: each concert has exactly 3 performers (concert 1 is in the pairs {1,2}, {1,3}, {1,4} — three musicians), so the other 3 sit in the audience; same 3-vs-3 split for every concert.",
+  "Why does everyone watch everyone? Two different musicians have different 2-concert sets, and since the sets have the SAME size, one can never swallow the other — so for any pair A and B, B performs in some concert where A does not.",
+  "In that concert A is in the audience and B is on stage, so A watches B. Flipping A and B gives the same argument, so all 30 jobs get done (the computer confirmed 30 of 30 pairs covered).",
+  "Lower bound says at least 4, and the schedule shows 4 works, so the minimum is exactly 4.",
+  "so the answer is 4"
+ ],
+ "trap": "Answering 3: the child computes 30 ÷ (3×3) = 3 R 3 and writes down the whole-number part 3, forgetting the remainder — those 3 leftover watch-jobs still need a whole extra concert, so the answer must round UP to 4. (A second careless route: answering 5 or 6 by imagining one musician performs per concert, which wastes the 3×3 = 9 pairing capacity.)",
+ "verification": "Ran a python3 brute force: encoded every schedule as the set of concerts each of the 6 musicians performs in; over all 8^6 = 32768 three-concert schedules it printed 'working 6-musician schedules with 3 concerts: 0', and the 4-concert construction (perform in concert-pairs {1,2},{1,3},{1,4},{2,3},{2,4},{3,4}) printed '4-concert construction works: True' with 'ordered pairs covered: 30 of 30' and each concert splitting 3 performers / 3 audience.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "One part of the board is illegible: the red cursive line at the very top edge is cut off by the crop (only bottom tips of letters are visible), so I cannot transcribe it and set board_readable false. The rest of the board (6 people listen to other 5; Total 30 times; 30 ÷ (3×3) = 3R3; therefore 4) is clearly legible and matches my counting method and the key 4 exactly. The stored prompt matches the printed picture word for word (the picture only adds the number tag '25 (4分)'), so no missing clause. Note the board only proves the lower bound; the 4-concert construction in my steps is my own addition to make the answer airtight."
+}

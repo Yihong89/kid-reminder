@@ -1,0 +1,31 @@
+{
+ "idx": 18,
+ "ref": "decamp2026d1-q07",
+ "key": "A. 800",
+ "board_readable": true,
+ "board_method": "The board is fully legible red handwriting. Top-left there is a red 'A' (the chosen option). The teacher first draws a tiny 3-column table headed A, B, C (for Alan, Ben, Chris). Row 1 records the moves: '-380' under A, '+720' under B, '+1/3 C' under C. Row 2 records the new amounts as ratio parts: '5u' under A, '3u' under B, '2u' under C. Then the teacher works BACKWARDS to the original amounts and adds them to the original total 3460: '5u + 380 + 3u - 720 + 2u ÷ 4/3 = 3460' (Alan's original = 5u+380, Ben's original = 3u-720, Chris's original = 2u ÷ 4/3 because his money now is 4/3 of his original). Next line: '8u - 340 + 3/2 u = 3460'. Next line: '19/2 u = 3800'. Next line: '1u = 400'. Off to the right: '2u = 800', which is Chris's money now, so the teacher circles option A.",
+ "steps": [
+  "Read the story: the three friends start with $3460 altogether, then money moves, and the amounts they end with are in the ratio 5 : 3 : 2 (Alan : Ben : Chris).",
+  "Use the in-and-out trick: work backwards and write each person's ORIGINAL money in ratio parts, because the one exact fact we are given is that the originals add to 3460.",
+  "Let one ratio part be u. After the moves: Alan = 5u, Ben = 3u, Chris = 2u.",
+  "Undo Alan's withdrawal: he took out 380, so before that he had 5u + 380 (putting back money you removed is addition).",
+  "Undo Ben's deposit: he added 720, so before that he had 3u - 720 (removing money he added is subtraction).",
+  "Chris is the sneaky one: he put in 1/3 of his own original saving, so what he has now is 1 + 1/3 = 4/3 of his original.",
+  "Undo that too by dividing: Chris's original = 2u ÷ 4/3 = 2u × 3/4 = 1.5u (dividing by 4/3 is exactly the reverse of multiplying by 4/3).",
+  "Now add the three originals and set them equal to 3460: (5u + 380) + (3u - 720) + 1.5u = 3460.",
+  "Collect the u-parts: 5u + 3u + 1.5u = 9.5u. Collect the plain numbers: 380 - 720 = -340. So 9.5u - 340 = 3460.",
+  "Balance it: add 340 to both sides so the -340 disappears, giving 9.5u = 3460 + 340 = 3800.",
+  "Divide by 9.5: u = 3800 ÷ 9.5 = 400 (check: 9.5 × 400 = 3800).",
+  "Chris's money NOW is 2 parts, so 2 × 400 = 800.",
+  "Sanity-check Chris: his original was 1.5 × 400 = 600, his deposit was 1/3 of 600 = 200, and 600 + 200 = 800. Correct.",
+  "Sanity-check the others: Alan's original = 5 × 400 + 380 = 2000 + 380 = 2380; Ben's original = 3 × 400 - 720 = 1200 - 720 = 480.",
+  "Add the originals: 2380 + 480 + 600 = 3460, exactly the bank total in the question, so nothing is wrong.",
+  "Avoid the classic mistake: if you pretend only Alan and Ben moved money, you get 10 parts = 3460 - 380 + 720 = 3800, so a part = 380 and Chris = 2 × 380 = 760, which is not even an option.",
+  "so the answer is A. 800"
+ ],
+ "trap": "The big trap is forgetting that Chris's own 1/3 deposit makes the pot BIGGER, so the new total is not 3460 - 380 + 720 = 3800. A child who sets 5u + 3u + 2u = 3800 gets a part of 380 and Chris = 760, sees 760 is not listed, and picks E (None of above). Other easy wrong turns: B. 1200 is Ben's new amount, not Chris's; C. 2000 is Alan's new amount; and 600 is Chris's ORIGINAL saving, but the question asks how much he has NOW.",
+ "verification": "Ran python3 with exact Fractions: coefficient of u = 19/2 (9.5), constant = -340, u = 400, Chris now = 2u = 800, Chris original = 600, Alan original = 2380, Ben original = 480, original total = 3460; an exhaustive loop over every integer Chris original from 3 to 3460 in steps of 3 printed exactly one solution (origins 2380, 480, 600 -> now 2000, 1200, 800), so Chris now = 800 is unique. The naive wrong road printed Chris = 760.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "No disagreement anywhere: the red board (1u = 400, 2u = 800, marked 'A'), my own backwards/in-and-out solve, the exhaustive computer check and the official key A. 800 all give the same number. I checked the printed picture word for word against the stored prompt and nothing is missing - the '1/3 of his original saving' clause, the ratio 5 : 3 : 2 (Alan:Ben:Chris), the total 3460$ and all five options A-E match exactly. One thing worth telling the child: the question asks for Chris NOW, not his original amount, and Chris's deposit changes the total, which is why the direct 'new total = 3800' route fails."
+}

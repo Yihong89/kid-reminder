@@ -1,0 +1,28 @@
+{
+ "idx": 28,
+ "ref": "decamp2026d1-q17",
+ "key": "252",
+ "board_readable": true,
+ "board_method": "Teacher writes 'Red: 5   Blue: 5' and the answer '252' at the left, then fills a 6x6 addition grid (Pascal's triangle in a rectangle). The bottom axis row and the left axis column are all 1s; every inner cell = the cell below it + the cell to its left. Read from the bottom up, the five inner rows are: 2 3 4 5 6 | 3 6 10 15 21 | 4 10 20 35 56 | 5 15 35 70 126 | 6 21 ... , and the last three numbers of the top row (56, 126, 252) are scribbled above the top grid lines. So the road is: turn the match into a lattice-path count, build the grid by repeated addition, and read the top-right corner = 252. The row ending in 126 is the running total 1+5+15+35+70 = 126 for one team being wiped out; doubling it (the mirror image) lands on the corner 252 = C(10,5).",
+ "steps": [
+  "Keep a score-card of the match as a string of letters: R = Red won that game, B = Blue won that game. The loser of a game is the team that loses one player.",
+  "When B has appeared 5 times, all 5 Red players are gone and the match stops; when R has appeared 5 times, Blue is gone and it stops.",
+  "So a finished match is a string in which one letter appears exactly 5 times and sits in the LAST position (that last game is the elimination game).",
+  "Case 1 - Red is wiped out: the string ends with B, the 5th B. Before it sit 4 B's plus k R's, where k = 0,1,2,3,4. k can never be 5, because then Blue would already be out and the match would have ended earlier.",
+  "For a fixed k, the first 4+k games are an ordering of 4 identical B's and k identical R's, so the count is the choose-number C(4+k,4) - pick which 4 of the 4+k early slots hold the B's.",
+  "k=0: C(4,4)=1 (the string B B B B B, Red wins nothing). k=1: C(5,4)=5. k=2: C(6,4)=15. k=3: C(7,4)=35. k=4: C(8,4)=70.",
+  "Add them up: 1+5 = 6, 6+15 = 21, 21+35 = 56, 56+70 = 126. So 126 matches end with Red wiped out.",
+  "Those running totals are the teacher's grid: his bottom axis is 1s, and each inner cell = cell below + cell left, e.g. 20 = 10+10, 35 = 20+15, 126 = 70+56. The row 5, 15, 35, 70, 126 is exactly the totals 1, 1+5, 1+5+15, 1+5+15+35, 1+5+15+35+70 (the trick is called the hockey-stick / diagonal-sum identity).",
+  "Case 2 - Blue is wiped out: swap R and B in every string of Case 1. Swapping is a mirror image, one string to one string, no repeats and nothing missed, so this case also gives 126.",
+  "Nothing is double-counted between the two cases: the last game of a match eliminates exactly one team, never both.",
+  "Total = 126 + 126 = 252.",
+  "The teacher's top-right corner shows the shortcut: 2 x C(9,4) = 2 x 126 = 252, and by Pascal's rule that corner cell is C(10,5) = 252 - the whole sum hides in one grid corner.",
+  "Check by length of match: 5-game matches 2, 6-game 10, 7-game 30, 8-game 70, 9-game 140, and 2+10+30+70+140 = 252, the same number.",
+  "so the answer is 252"
+ ],
+ "trap": "Answering 126: you carefully count only the matches where Red is the team wiped out and forget the mirror case where Blue is wiped out (126 + 126 = 252). Another tempting slip is 2^9 = 512, treating all 9 later games as free choices - but the match stops the moment a team loses its 5th player, so no game after that may be counted, and the last game is forced to be the elimination game. A third slip is C(9,4)+C(9,5) counted twice (504): C(9,4) already equals the full 126 for one team, so it must not be paired with C(9,5) inside each case.",
+ "verification": "Ran a python3 script that recursively played out every legal match (state = games lost by Red and Blue, stop at 5, collect the result strings): it printed 'total sequences (brute force): 252', 'Red wiped out: 126  Blue wiped out: 126', the case split C(4,4)=1, C(5,4)=5, C(6,4)=15, C(7,4)=35, C(8,4)=70 summing to 126 and 2*126 = 252, the rebuilt Pascal grid whose corner is 252, and length distribution [(5,2),(6,10),(7,30),(8,70),(9,140)] which sums to 252.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "Stored prompt matches the printed picture word for word, so the paper version is what I solved. The board is readable in its numbers, but two small parts are scribbled: the bottom axis labels (I read them as the 1s row that starts Pascal's table) and the last three entries of the top row, written above the grid lines as '56 126 252' (handwriting looks like '56 n6 152'). My own rebuild of the grid by the rule cell = below + left reproduces every printed-looking number (6, 21 / 5, 15, 35, 70, 126 / 4, 10, 20, 35, 56 / 3, 6, 10, 15, 21 / 2, 3, 4, 5, 6) and lands on 252 in the corner, so that reading is forced, not invented. Board, my method and the key all give 252."
+}

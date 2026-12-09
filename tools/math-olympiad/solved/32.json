@@ -1,0 +1,31 @@
+{
+ "idx": 32,
+ "ref": "decamp2026d2-q23",
+ "key": "1243",
+ "board_readable": true,
+ "board_method": "Teacher works by complement + inclusion-exclusion. (1) 'Total Rectangles: 14C2 x 8C2 = 2548' - choose 2 of the 14 vertical lines and 2 of the 8 horizontal lines. (2) Under a heading written 'consist' (rectangles containing each shaded cell): 'A: 5x9x3x5 = 675', 'B: 675', 'C: 7x3x7x5 = 735' - i.e. (left choices x right choices) x (top choices x bottom choices) around the cell: A at row 3 col 5 gives 5x9x3x5, B at row 3 col 9 the mirror 9x5x3x5, C at row 5 col 7 gives 7x7x5x3. (3) Under a second heading 'consit' (pairs): 'A&B 3x5x5x5 = 375', 'B&C 5x7x3x3 = 315', 'A&C 315'. (4) Under 'Consit': 'A&B&C: 3x3x5x5 = 225'. (5) Answer line: 'Ans: 2548 - (675+675+735 - (375+315+315) + 225) = 1243', with the three groups underbraced and labelled 1, 2, 3, and at the right a three-circle Venn diagram marked A, B, C with the note '1 - 2 + 3' (inclusion-exclusion signs). On the grid itself the teacher draws coloured rectangles (magenta, green, orange, blue) around A, B, C showing the edge choices. One orange handwritten line at the very top edge of the board photo is cut off and not legible (it sits above the question text, from the previous question).",
+ "steps": [
+  "Read the diagram carefully: the grid is 13 squares wide and 7 tall, so it has 14 vertical lines and 8 horizontal lines; the grey cells are A = row 3 col 5, B = row 3 col 9, C = row 5 col 7.",
+  "Use the complement trick: count ALL rectangles first, then remove the ones that cover at least one grey cell.",
+  "Every rectangle is made by picking 2 vertical lines and 2 horizontal lines, so the total is C(14,2) x C(8,2) = 91 x 28 = 2548.",
+  "To count rectangles covering one cell, count how many positions each of its 4 edges may take around that cell: the top edge must be at or above the cell's top, the bottom at or below its bottom, same for left and right.",
+  "Cell A (row 3, col 5): top 3 choices x bottom 5 choices x left 5 choices x right 9 choices = 3 x 5 x 5 x 9 = 675 rectangles cover A.",
+  "Cell B (row 3, col 9) is the mirror image of A: 3 x 5 x 9 x 5 = 675 cover B.",
+  "Cell C (row 5, col 7): 5 x 3 x 7 x 7 = 735 cover C.",
+  "Singles add to 675 + 675 + 735 = 2085 - but we cannot just subtract this yet, because a rectangle covering two grey cells was counted twice and would be removed twice.",
+  "Fix the double removals (inclusion-exclusion, the teacher's '1 - 2 + 3'): add back the rectangles covering each pair of grey cells.",
+  "A and B are both in row 3, and cols 5 to 9 must fit inside: top 3 x bottom 5 x left 5 x right 5 = 375 cover both A and B.",
+  "B (row 3, col 9) and C (row 5, col 7): the rectangle must stretch over rows 3-5 (top 3 x bottom 3) and cols 7-9 (left 7 x right 5): 3 x 3 x 7 x 5 = 315.",
+  "A (row 3, col 5) and C (row 5, col 7): rows 3-5 (3 x 3) and cols 5-7 (left 5 x right 7): 3 x 3 x 5 x 7 = 315.",
+  "Pairs add to 375 + 315 + 315 = 1005, which we add back.",
+  "But a rectangle covering all three grey cells was subtracted 3 times and added back 3 times, so it is now not removed at all - it must be removed once, so subtract it: rows 3-5 x cols 5-9 = 3 x 3 x 5 x 5 = 225.",
+  "Bad rectangles (covering at least one grey cell) = 2085 - 1005 + 225 = 1305.",
+  "Clean rectangles = 2548 - 1305 = 1243; a computer that checked all 2548 rectangles one by one also counted exactly 1243.",
+  "so the answer is 1243"
+ ],
+ "trap": "463 - a careless child subtracts only the three single counts (2548 - 2085 = 463) and forgets that rectangles covering two grey cells were removed twice, so they must be added back (and the all-three ones subtracted once more). Another slip: stopping after pairs at 2548 - 2085 + 1005 = 1468, forgetting the triple correction.",
+ "verification": "Ran python3 over the verified 7x13 grid: inclusion-exclusion printed total 2548, singles 675/675/735 (sum 2085), pairs 375/315/315 (sum 1005), triple 225, answer 2548-2085+1005-225 = 1243; a brute-force loop over all C(14,2)*C(8,2)=2548 rectangles checking each against the 3 shaded cells printed 'brute force answer = 1243' and 'matches key 1243: True'. Pixel analysis of the printed image confirmed 14 vertical/8 horizontal lines and shaded cells at (3,5),(3,9),(5,7).",
+ "key_matched": true,
+ "confident": true,
+ "concern": "Two minor notes, neither affects the answer: (a) in the printed question the three grey cells carry no letters - the labels A, B, C were added by the teacher on the board; the stored prompt's wording otherwise matches the picture word for word, and the grid size (13 wide x 7 tall, grey at (3,5),(3,9),(5,7)) is only readable from the picture, which pixel analysis confirmed. (b) An orange handwritten line at the very top edge of the board photo is cut off and illegible; it sits above the question text (previous question's working) and is not part of this solution, so all of this question's board content is readable."
+}

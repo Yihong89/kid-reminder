@@ -1,0 +1,29 @@
+{
+ "idx": 20,
+ "ref": "decamp2026d3-q15",
+ "key": "92",
+ "board_readable": true,
+ "board_method": "Teacher's board (pink marker), transcribed exactly. Line 1: \"Avg of 23 ≈ Avg of remaing = 2024 ÷ 22 ≈ 92\" (handwritten, 'remaing' misspelled; the last sign before 92 is drawn as a double stroke with a slash, i.e. ≈/=). The teacher's road: the average of the 23 numbers is almost the same as the average of the 22 that are left, and that average is found by dividing the remaining sum by 22, giving 92. Line 2: a row of 7 small boxes with dashes between them, standing for the 23 consecutive numbers in order; the first box is labelled 81, a middle box is labelled 92, and a box to the right is labelled 103. Under the 92 box there is an upward arrow labelled \"12th\", marking that 92 is the middle (12th of 23) number, with 92-11 = 81 at the left end and 92+11 = 103 at the right end. At the far right: \"Ans: 92\". Note the board never writes the final subtraction 23×92 - 2024 = 2116 - 2024 = 92; it jumps from the picture of the row straight to \"Ans: 92\".",
+ "steps": [
+  "Read it carefully: 23 whole numbers in a row, one of them rubbed out, and the 22 that are left add up to 2024. We want the rubbed-out number.",
+  "Trick 1 (odd-count average = middle number): in an odd run of consecutive numbers everything balances around the middle, so the average IS the middle number.",
+  "Call the middle (12th) number m. Pair the ends: (m-11)+(m+11) = 2m, (m-10)+(m+10) = 2m, ... there are 11 such pairs, plus the lone middle m.",
+  "So the sum of all 23 numbers = 11 × 2m + m = 22m + m = 23m. That is why 23 consecutive numbers always add to 23 × their middle number.",
+  "Now look at the 22 numbers left: their average is 2024 ÷ 22 = 92 exactly, with no remainder (check: 22 × 92 = 2024).",
+  "Trick 2 (an erasure barely moves an average): the rubbed-out number is at most 11 away from the middle m, so it can drag the average by at most 11 ÷ 22 = 1/2.",
+  "That means the real middle m is within 1/2 of 92, i.e. 91.5 ≤ m ≤ 92.5. This is the honest reason the teacher wrote ≈ instead of =.",
+  "m is a whole number, and the only whole number from 91.5 to 92.5 is 92, so the middle number is exactly m = 92. No other middle can work.",
+  "So the 23 numbers are the 11 below 92, then 92, then the 11 above: 92 - 11 = 81 up to 92 + 11 = 103, i.e. 81, 82, ..., 103 (count: 103 - 81 + 1 = 23 ✓).",
+  "Total of all 23 numbers = 23 × 92 = 2116 (use 23 × 92 = 23 × 90 + 23 × 2 = 2070 + 46 = 2116).",
+  "Trick 3 (complement): rubbed-out number = whole total minus total left = 2116 - 2024 = 92.",
+  "Sanity check with pairs: rubbing out the middle 92 leaves 11 balanced pairs each adding to 184, so 22 numbers totalling 11 × 184 = 2024 – exactly what the question says ✓.",
+  "Second check by straight adding: 81 + 82 + ... + 103 = 2116, and 2116 - 92 = 2024 ✓.",
+  "Uniqueness: step 7 forced the middle to be 92, so there is no second list of 23 numbers hiding somewhere else.",
+  "so the answer is 92"
+ ],
+ "trap": "Trap: divide by the wrong count. 2024 ÷ 23 = 88 exactly, so a careless child thinks the middle number is 88, builds the list 77 to 99 and answers 88 (or gets stuck, since 23 × 88 = 2024 leaves 2024 - 2024 = 0, and 0 is not even in the list). The 22 leftover numbers, not the original 23, are what 2024 is the total of. Second-most common slip: writing 12 (the position of the middle) or writing the end numbers 81 or 103 instead of the erased 92.",
+ "verification": "Ran a python3 script: it filtered m in range(-500,600) with abs(22*m-2024) <= 11 and printed candidate middle numbers m: [92], x = 23*92 - 2024 = 92; the exhaustive check over every run of 23 consecutive integers with start a in range(-200,400), erasing each term, printed exactly one solution (81, 103, 92) with sum 81..103 = 2116 minus erased = 2024, and 'number of solutions: 1'; it also printed 2024/22 = 92, 2024 % 22 = 0 and 22*92 = 2024.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "1) Stored prompt vs paper: compared word by word with the printed image and they match exactly (\"Jason writes 23 consecutive numbers on a piece of paper. If he erases one of the numbers, the sum of the remaining numbers is 2024. Find the number that he erased.\"), the paper only adds the mark label \"(4 分)\", which is not a maths clause, so nothing is missing and the paper version gives the same answer 92. 2) Board is fully legible; the only ambiguity is the sign drawn between \"2024 ÷ 22\" and \"92\" (written as a double stroke with a slash, readable as ≈ or as a checked =) – it does not change anything, because 2024 ÷ 22 = 92 exactly with remainder 0. 3) The board stops short of the last arithmetic: it never writes 23 × 92 = 2116 or 2116 - 2024 = 92, so I supplied those two lines in the working (steps 10-11) and justified the ≈ with the 11 ÷ 22 = 1/2 bound. 4) The question says \"numbers\", not \"positive numbers\", so I let the brute force range into negatives (-200 to 399) and the solution is still unique."
+}

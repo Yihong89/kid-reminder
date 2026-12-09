@@ -1,0 +1,29 @@
+{
+ "idx": 19,
+ "ref": "decamp2026d2-q13",
+ "key": "2/5 / 0.4",
+ "board_readable": true,
+ "board_method": "Teacher's handwritten board (red), read line by line. Line 1 - build a general formula for ONE factor with top end n: (2+3+...+n)/(1+2+...+n) = (2+n)(n-1)/((1+n)n) = (n-1)/n x (n+2)/(n+1). (The two triangle sums each carry a /2 that cancels, so it is not written.) Line 2 - plug that into the real product, whose n runs from 2 to 10: = (1/2 x 4/3) x (2/3 x 5/4) x (3/4 x 6/5) x ... x (9/10 x 12/11), then regroup the left halves and the right halves: = (1/2 x 2/3 x ... x 9/10) x (4/3 x 5/4 x ... x 12/11). Line 3 - the two telescopes collapse and are multiplied: = 2/5. Line 4 - decimal: = 0.4. Nothing on the board is illegible.",
+ "steps": [
+  "Look at just ONE fraction of the long product: its bottom is 1+2+...+n and its top is 2+3+...+n, i.e. the bottom with the 1 removed.",
+  "Use the Gauss sum trick (pairs add to the same amount): 1+2+...+n = n(n+1)/2.",
+  "So the top = n(n+1)/2 - 1 = (n^2+n-2)/2, and n^2+n-2 factorises as (n-1)(n+2), so top = (n-1)(n+2)/2.",
+  "One factor = [(n-1)(n+2)/2] / [n(n+1)/2]; the 2 in both denominators cancels (dividing top and bottom by 2 changes nothing), leaving (n-1)(n+2) / (n(n+1)) - exactly the teacher's (2+n)(n-1)/((1+n)n).",
+  "Split that single fraction into two easier ones: (n-1)/n x (n+2)/(n+1). This is allowed because multiplying straight across gives ((n-1)(n+2))/(n(n+1)) again.",
+  "Now the factors of the real product: n runs from 2 (top is just the single number 2, bottom 1+2) up to 10.",
+  "Write the first few and the last: n=2 gives 1/2 x 4/3, n=3 gives 2/3 x 5/4, n=4 gives 3/4 x 6/5, ... , n=10 gives 9/10 x 12/11.",
+  "Sanity check on the first one: 1/2 x 4/3 = 4/6 = 2/3, and the paper's first fraction really is 2/(1+2) = 2/3, so the split is correct.",
+  "Multiplication can be re-grouped in any order, so throw all the left halves into one chain L and all the right halves into a second chain R.",
+  "L = 1/2 x 2/3 x 3/4 x ... x 9/10 is a TELESCOPE: the 2 on top cancels the 2 below, the 3 cancels the 3, all the way to the 9; only the first top 1 and the last bottom 10 live on, so L = 1/10.",
+  "R = 4/3 x 5/4 x 6/5 x ... x 12/11 telescopes the same way: 4, 5, 6, ... , 11 all cancel, leaving last top 12 over first bottom 3, so R = 12/3 = 4.",
+  "Multiply the two survivors: L x R = 1/10 x 4 = 4/10 = 2/5 (divide top and bottom by 2).",
+  "As a decimal: 2 / 5 = 0.4, which matches the teacher's last line.",
+  "CHECK by brute force with exact fractions (no rounding): 2/3 x 5/6 x 9/10 x 14/15 x 20/21 x 27/28 x 35/36 x 44/45 x 54/55 = 2/5, the same number.",
+  "so the answer is 2/5 (which is 0.4)"
+ ],
+ "trap": "The classic slip is a bad telescope collapse: keeping the FIRST top and the LAST bottom of each chain, giving 1/10 x 4/11 = 4/110 = 2/55 (about 0.036) instead of 1/10 x 12/3. A second common slip is forgetting the right-hand chain R completely and writing only L = 1/10 = 0.1. A third is assuming every fraction equals 1 because top and bottom 'look the same' - but the top is missing the 1, so the very first fraction is already 2/3, not 1.",
+ "verification": "Ran python3 with fractions.Fraction: it multiplied the nine literal factors from the paper (num=sum(2..n), den=sum(1..n), n=2..10) and printed 'exact product = 2/5 = 0.4'; the same script asserted (n-1)/n*(n+2)/(n+1) equals every one of those nine factors (True) and printed first telescope 1/2*2/3*...*9/10 = 1/10, second telescope 4/3*5/4*...*12/11 = 4, A*B = 2/5, plus the trap values 2/55 and 1/10.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "No mismatch anywhere: printed paper, teacher's board, my own telescoping method and the key 2/5 (0.4) all agree. Word-for-word check of the stored prompt against the printed picture: identical - the paper only adds the question number '13' and the mark allocation '(4 min/4 fen)', which are not extra conditions, so nothing is missing and the paper version is the stored version. One honest note about the board: in its first line the teacher writes (2+n)(n-1)/((1+n)n) without the /2 that each triangle sum really carries; that step is valid only because the two halves cancel, and my steps say so out loud so the child does not copy the shortcut blindly."
+}

@@ -1,0 +1,32 @@
+{
+ "idx": 30,
+ "ref": "decamp2026d2-q09",
+ "key": "D. 420",
+ "board_readable": true,
+ "board_method": "Teacher marks the answer 'D' in a red circle at the top left, then draws two rough segment sketches: a long line from A (blue, labelled 'Alice A') to B (red) with an x at the Alice-meets-Bob point and 'Bob/Carol' plus a left-pointing arrow at the B end; under it a shorter red segment labelled A ... x ... C with 'B' below its right end (the Alice-meets-Carol meeting point). Left column, in order: '3(V_A+V_B) = S'; '5(V_A+V_C) = S'; 'if V_A, V_B -> half => Meeting time x2 = 6 min.'; 'therefore [1/2 V_A + V_C] x 7 = S'. Right column, in order: 'V_A = 4/35 S, V_B = 23/105, V_C = 3/35'; 'therefore 7 min for Bob: 1/2 x 23/105 x 7 = 23/30 S'; '98 / (7/30) = 420 m'. So the road is: total distance S, two meeting equations (3 min with Bob, 5 min with Carol), double-the-time for half speeds giving a 6 min Bob meeting and hence a 7 min Carol meeting in the slow trip, elimination to get the three speeds as fractions of S, then Bob's half-speed distance in 7 min is 23/30 of S, the leftover 7/30 of S equals 98 m, so S = 98 x 30/7 = 420 m.",
+ "steps": [
+  "Draw the road from A to B and call the whole distance S. Alice walks from A to B; Bob and Carol walk from B to A, all at steady speeds.",
+  "Meeting rule (the idea we use every time): when two people walk towards each other and meet, their two distances added together exactly fill the whole road, so (speed1 + speed2) x minutes = S.",
+  "Alice meets Bob after 3 min, so 3 x (V_A + V_B) = S, which means V_A + V_B = S/3.",
+  "'Another 2 minutes' is added to the 3 min already walked, so Carol is met 3 + 2 = 5 min after the start (not after 2 min): 5 x (V_A + V_C) = S, so V_A + V_C = S/5.",
+  "Half-speed trick: if Alice and Bob both go half as fast, their closing speed is halved, so the same road S takes twice as long: 2 x 3 = 6 min to meet.",
+  "The question says in this slower trip Alice meets Bob 1 minute before meeting Carol, so in the slower trip she meets Carol at 6 + 1 = 7 min.",
+  "In the slower trip Alice's speed is V_A/2 but Carol is untouched at V_C, so 7 x (V_A/2 + V_C) = S, that is V_A/2 + V_C = S/7.",
+  "Elimination: subtract the last line from the 5-min line, (V_A + V_C) - (V_A/2 + V_C) = S/5 - S/7. V_C cancels because it appears in both lines, and V_A - V_A/2 = V_A/2, so V_A/2 = 7S/35 - 5S/35 = 2S/35.",
+  "Double it: V_A = 2 x 2S/35 = 4S/35.",
+  "Then V_B = S/3 - 4S/35 = 35S/105 - 12S/105 = 23S/105 (common bottom 105). Bonus check: V_C = S/5 - 4S/35 = 7S/35 - 4S/35 = 3S/35.",
+  "The 98 metres is about the SLOWER trip - that is why the question says 'would'. In it Bob crawls at half speed: V_B/2 = 23S/105 / 2 = 23S/210 per minute.",
+  "In 7 minutes Bob covers 7 x 23S/210 = 161S/210 = 23S/30 of the road.",
+  "Bob started at B and walks towards A, so the piece still missing to A is the complement: S - 23S/30 = 30S/30 - 23S/30 = 7S/30. That leftover is the 98 metres.",
+  "Solve 7S/30 = 98: S = 98 x 30/7 = (98/7) x 30 = 14 x 30 = 420 metres.",
+  "Check in metres: V_A = 4/35 x 420 = 48, V_B = 23/105 x 420 = 92, V_C = 3/35 x 420 = 36 m per minute.",
+  "Check the meetings: 3 x (48 + 92) = 3 x 140 = 420 ok; 5 x (48 + 36) = 5 x 84 = 420 ok.",
+  "Check the slower trip: Alice at 24 and Bob at 46 meet in 420/70 = 6 min, and Alice at 24 with Carol at 36 meet in 420/60 = 7 min, exactly 1 min later, ok.",
+  "Check the 98: 420 - 7 x 46 = 420 - 322 = 98, exactly right. So the answer is D. 420."
+ ],
+ "trap": "A careless child uses the 98 m for the ORIGINAL fast trip: by the 5-minute mark Bob has walked 5 x 92 = 460 m, which is past A, and solving S - 23S/21 = 98 gives 2S/21 = 98, S = 1029 m. 1029 is not among 240/360/740/420, so that child picks E. None of above is correct. Second trap: using 2 minutes instead of 3 + 2 = 5 minutes for the Carol meeting, which makes V_B come out negative.",
+ "verification": "Ran a python3 script (fractions only, sympy is not installed on this host) that eliminated the three meeting equations and printed Va = 4/35, Vb = 23/105, Vc = 3/35 (matching the board), then printed 'half-speed trip: Bob covers 23/30 of S, left = 7/30 -> S = 420', the fast-trip alternative 'S = -1029 (not among A-D)', and at S = 420 the checks 3*(48+92)=420, 5*(48+36)=420, halved meeting times 6 min and 7 min, and 'halved: Bob's distance from A at 7 min = 98 m'; sweeping the options 240/360/740/420 the leftover distance was 56, 84, 518/3 and 98, so only 420 works.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "No missing clause: the stored prompt matches the printed picture word for word, including the typo '1 minutes before meeting Carol'. The board is fully legible; the only mark worth flagging is the flat-topped handwritten '5' in '5(V_A+V_C) = S', which is readable as 5 and is forced by 3 + 2 = 5 minutes. The small second sketch (A - x - C near B) is just a duplicate sketch of the Alice-meets-Carol point and carries no extra numbers. Note the deliberate reading the paper intends, which the board also uses: the 98 m clause belongs to the half-speed trip (the word 'would'), while the first two meeting clauses (3 min, then another 2 min) belong to the original speeds; on that reading board, my own working and the key D. 420 all agree."
+}

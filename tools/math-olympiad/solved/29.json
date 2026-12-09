@@ -1,0 +1,32 @@
+{
+ "idx": 29,
+ "ref": "decamp2026d1-q23",
+ "key": "2602",
+ "board_readable": true,
+ "board_method": "Teacher's board (purple pen), in order. A circle is drawn with A upper-left, B upper-right, '50' between them, a blue arc from A labelled '5a', a red arc from B labelled '4b', an X at the bottom (meeting point), and outer arrows '6a' and '5b' for the new directions. t1: First time meet: t1 = (490-50)/(5a+4b) = 440/(5a+4b) — initial speeds are taken as Alice 5a, Betty 4b so that after +1/5 Alice is 6a and after +1/4 Betty is 5b; the pair close the 490-50 = 440 m arc together. t2: A back to A: t2 = 50/(6a-5b). Note t1 : t2 = V_B' : V_B = 5:4, because Betty retraces her own path back to B, so her phase-2 distance (at 5b) equals her phase-1 distance (at 4b). Alice in phase 2 covers Betty's return distance plus the 50 m gap, giving t2 = 50/(6a-5b). Ratio equation (top right): 440/(5a+4b) : 50/(6a-5b) = 5:4, i.e. 250/(6a-5b) = 4*440/(5a+4b), reduced on the board to 25*(5a+4b) = 176(6a-5b). Expanded: 125a+100b = 1056a-880b, so 980b = 931a. t3: from t2, A catches up B again: t3 = 440/(6a-5b) (Alice at A chases Betty at B, gap = 490-50 = 440 m, closing speed 6a-5b). Distance = 490 + 440/(6a-5b) * 6a (the 490 is Alice's full first lap: A to meeting point to A). Board substitutes 5b = (931/980)*5a: = 490 + (440*6*980)/(6*980 - 931*5) = 490 + 2587200/1225 = 490 + 2112 = 2602.",
+ "steps": [
+  "Track = 490 m; A and B are 50 m apart, and Alice and Betty walk away from each other, so before the first meeting the two of them together cover 490 - 50 = 440 m.",
+  "Let the starting speeds be Alice = 5a and Betty = 4b. We pick 5a and 4b on purpose: +1/5 of 5a is a, and +1/4 of 4b is b, so the new speeds come out whole.",
+  "New speeds after the meeting: Alice 5a + a = 6a, Betty 4b + b = 5b.",
+  "Phase 1 time: they close the 440 m gap together at speed 5a + 4b, so t1 = 440/(5a+4b).",
+  "Phase 2: Betty turns around and walks back over the exact path she came, so her way back to B is as long as her way out. Time = distance/speed gives 4b*t1 = 5b*t2, so t1 : t2 = 5b : 4b = 5 : 4.",
+  "In that same time t2, Alice (going forward at 6a) must cover Betty's return distance PLUS the 50 m between B and A to land on A: 6a*t2 = 5b*t2 + 50, so t2 = 50/(6a-5b).",
+  "Now match the two t1:t2 formulas: [440/(5a+4b)] : [50/(6a-5b)] = 5 : 4.",
+  "Cross-multiply (multiply the extremes and means): 4 * 440 * (6a-5b) = 5 * 50 * (5a+4b); divide both sides by 10: 176(6a-5b) = 25(5a+4b).",
+  "Expand both brackets: 1056a - 880b = 125a + 100b.",
+  "Collect like terms: 1056a - 125a = 880b + 100b, so 931a = 980b, i.e. b = 931a/980 = 19a/20 (divide top and bottom by 49).",
+  "So Betty's new speed is 5b = 5 * 19a/20 = 95a/20 = 4.75a, and the chasing gap-closing speed is 6a - 4.75a = 1.25a.",
+  "Phase 3: Alice is at A, Betty is at B, both walking the same way, Alice behind. The gap along their direction of travel is the long way round: 490 - 50 = 440 m (complement trick: full circle minus the short 50 m arc).",
+  "Chase time: t3 = 440 / 1.25a = 352/a.",
+  "Alice's distance in the chase = 6a * 352/a = 2112 m — the a cancels, so we never needed to know the actual speed!",
+  "Clever shortcut for the first two phases: Alice walked from A to the meeting point and then kept going until she reached A again — that is exactly one full lap, 490 m, no calculation needed.",
+  "Check with numbers a = 20, b = 19: speeds 100 and 76, then 120 and 95. t1 = 440/176 = 2.5, Alice walks 100*2.5 = 250; t2 = 50/(120-95) = 2, Alice walks 120*2 = 240; and 250 + 240 = 490, one lap, as promised.",
+  "Chase check: t3 = 440/(120-95) = 17.6 s, Alice walks 120*17.6 = 2112. Both end 490*4+152 metres of track-marker position, i.e. at the same point — she really caught Betty.",
+  "Total for Alice = first lap + chase = 490 + 2112 = 2602 m, so the answer is 2602"
+ ],
+ "trap": "A careless child computes only the chase leg and writes 2112, forgetting Alice's first two phases. But those two phases are exactly one full lap (A to meeting point to A = 490 m), so the total must include +490. Another slip: solving 931a = 980b as a/b = 19/20 the wrong way round flips 6a-5b to 6a-4.75b and wrecks the chase time; the board's t2 = 50/(6a-5b) also fails if you forget Alice must cover Betty's return distance PLUS the 50 m gap.",
+ "verification": "Ran a python3 script with exact Fractions: solved b/a = 931/980 = 19/20 from the board's cross-multiplied equation (both sides checked equal: 220 == 220), then ran an event-driven simulation of all three phases with a=20, b=19 — it printed meet at track point 240 at t1=5/2, Alice at 0 and Betty at 50 after phase 2 (t2=2, satisfying 'Betty back at B exactly as Alice reaches A'), catch-up at t3=88/5, Alice's leg distances 250, 240, 2112 with 250+240=490, and TOTAL = 2602; the symbolic total 490 + 440*6a/(6a-5b) also printed 2602 for a=1, 20, 37 (independent of a), and the board's final arithmetic 2587200/1225 = 2112, 490+2112 = 2602 was confirmed.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "None blocking. The printed prompt matches the picture word for word (no missing clause). Every line of the teacher's board is legible and its arithmetic checks out (931/980 reduces by 49 to 19/20; 2587200/1225 = 2112). One modelling choice worth noting for the teacher: the picture/board assume the pair start by walking apart across the 50 m gap (first meeting after 440 m combined), which is the reading that makes the board consistent and yields the official key 2602; meeting across the 50 m arc first gives a different answer."
+}

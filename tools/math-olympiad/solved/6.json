@@ -1,0 +1,32 @@
+{
+ "idx": 6,
+ "ref": "decamp2026d2-q08",
+ "key": "D. 135",
+ "board_readable": true,
+ "board_method": "Teacher writes 'D' in the blank at the end of the question line. Then, to the right of the options, a large curly brace gathering three congruences, top to bottom: (1) 'N ≡ 0 (mod 5)', (2) 'N ≡ 0 (mod 9)', (3) 'N ≡ 3 (mod 11)'. Below the brace: '∴ 135'. So the road is: factor 495 = 5 x 9 x 11, find the remainder of the giant concatenation N modulo each of 5, 9 and 11 separately, then glue the three clues back together to get 135. Also visible: small tick/strike marks in front of the digits of options B (185) and D (135), as if the options were being screened off. The board shows only the three residues and the final 135 - it does NOT show how each residue was obtained, nor the gluing arithmetic.",
+ "steps": [
+  "495 = 45 x 11 = 5 x 9 x 11, and 5, 9, 11 share no common factor, so three small clues (remainder mod 5, mod 9, mod 11) are enough to pin down the remainder mod 495.",
+  "Clue 1 (mod 5): only the last digit matters when dividing by 5. Our number ends ...20242025, last digit 5, and 5 = 5 x 1, so remainder mod 5 is 0.",
+  "Clue 2 (mod 9): a number always leaves the same remainder as the sum of its own digits when divided by 9.",
+  "Instead of adding the digits of a 6993-digit monster, use the trick: adding the digits of 123456789101112...2025 is the same pile of digits as writing out 1, 2, 3, ..., 2025, so that digit-sum has the same remainder mod 9 as 1 + 2 + ... + 2025.",
+  "1 + 2 + ... + 2025 = 2025 x 2026 / 2 = 2025 x 1013 = 2051325.",
+  "2025 = 9 x 225, so 2025 x 1013 is a multiple of 9 - remainder mod 9 is 0.",
+  "Remainder 0 mod 5 AND 0 mod 9 with 5 and 9 coprime means N is a multiple of 5 x 9 = 45.",
+  "Now the filter trick: the remainder r = N - 495 x q is also a multiple of 45, because 495 = 45 x 11 is itself a multiple of 45 (multiple minus multiple = multiple).",
+  "So screen the four options with the two divisibility tests you know: last digit 0 or 5, and digit sum a multiple of 9.",
+  "A. 220: 2 + 2 + 0 = 4, not a multiple of 9 - out.",
+  "B. 185: 1 + 8 + 5 = 14, not a multiple of 9 - out.",
+  "C. 325: 3 + 2 + 5 = 10, not a multiple of 9 - out.",
+  "D. 135: 1 + 3 + 5 = 9 (a multiple of 9), ends in 5, and 135 = 45 x 3. Exactly one option survives the filter.",
+  "Check with Clue 3 (mod 11), because a filter is only a proof if the other clues agree: 100 = 9 x 11 + 1, so 100 leaves remainder 1 mod 11, so we may chop the number into 2-digit pieces FROM THE RIGHT and just add the pieces.",
+  "Chopping from the right, the pieces line up in four neat blocks: the tail 1000,1001,...,2025 splits into first-half|second-half pieces adding to 15020 + 49825 = 64845 = 11 x 5895, remainder 0.",
+  "The 10...99 block gives pieces that are just the numbers 10 to 99: (10 + 99) x 90 / 2 = 4905 = 11 x 445 + 10, remainder 10.",
+  "The 100...999 block cuts into pairs of consecutive numbers ab|c d|ef, and (10a+b)+(10c+d)+(10e+f) is always 1 more than a multiple of 11, so its 450 pairs leave 450 = 11 x 40 + 10, remainder 10; the leftover head 1|23|45|67|89 = 225 = 11 x 20 + 5, remainder 5.",
+  "5 + 10 + 10 + 0 = 25, and 25 - 22 = 3, so remainder mod 11 is 3 - and 135 = 11 x 12 + 3 gives the same 3, so all three clues agree with 135; so the answer is D. 135."
+ ],
+ "trap": "Answering B. 185 (or C. 325): a careless child sees the number ends in 5, says 'it is divisible by 5, so the remainder must end in 5 too' and grabs the first option ending in 5 - but 185 = 5 x 37 is not a multiple of 9 (1 + 8 + 5 = 14) and 325 is not either (3 + 2 + 5 = 10), so neither can be the remainder of a multiple of 45. A second real trap is E: if you work with the mis-typed ending ...20142015 instead of the paper's ...20242025 you get 225, which is not listed, so you wrongly pick 'None of above'.",
+ "verification": "Ran a python3 script that built the concatenation of 1..2025 as a string, converted it to an int and printed int % 495 = 135; it also printed digit sum 28179 = 9 x 3131 (mod 9 = 0), the 2-digit piece sums per block 225 / 4905 / 67275 / 64845 totalling 137250 = 11 x 12477 + 3 (mod 11 = 3, equal to direct N % 11 = 3), the multiples of 45 below 495 with mod 11 = 3 as [135], and confirmed the stored prompt's ending 2015 would give 225.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "The stored prompt is mis-typed: it reads '123456789101112…20142015' but the printed question in the picture clearly reads '123456789101112…20242025' (the concatenation runs up to 2025, matching the 2026 contest date). I solved the PAPER version, which gives 135 = key D and matches the board exactly. The mis-typed 2015 version gives 225, which is not among A-D and would force answer E - so the typo is not harmless and the stored prompt text should be corrected. Board is fully legible; note only that the board gives the three residues (mod 5 = 0, mod 9 = 0, mod 11 = 3) and the answer 135 without showing how each residue or the gluing was computed - my steps supply that missing work, and my mod-11 figure 3 matches the board's."
+}

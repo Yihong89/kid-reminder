@@ -1,0 +1,27 @@
+{
+ "idx": 24,
+ "ref": "decamp2026d5-q07",
+ "key": "A. 250 250/2001",
+ "board_readable": true,
+ "board_method": "Teacher first marks the answer 'A' in red at the top left, then rewrites every term using 'denominator + 1 = 4k²'. Line 1: '= 1/4 × [ (1×3+1)/(1×3) + (3×5+1)/(3×5) + ⋯ + (1999×2001+1)/(1999×2001) ]'. Line 2: '= 1/4 × [1000 + 1/2 ( 2/(1×3) + 2/(3×5) + ⋯ + 2/(1999×2001) )]' — each (d+1)/d is split into 1 + 1/d, the 1's add up to 1000, and the tail is written with a ×2 inside and ×1/2 outside. Line 3: '= 1/4 × [1000 + 1/2 (1 − 1/2001)]' — the 2/(odd×odd) terms telescope, cancelling interior terms. Line 4: '= 250 250/2001' (one crossed-out correction sits just before the final number). This lands on option A.",
+ "steps": [
+  "Spot the pattern: the k-th term is k²/((2k−1)(2k+1)) — for k=1 that is 1²/(1×3), for k=1000 it is 1000²/(1999×2001), so there are 1000 terms.",
+  "Truth check for k=1: 1²/(1×3) = 1/3, so any rewriting we invent must give back 1/3.",
+  "Use the difference of squares: (2k−1)(2k+1) = 4k² − 1, so denominator + 1 = 4k².",
+  "That means k² = (denominator + 1)/4, so each term = 1/4 × (denominator + 1)/denominator = 1/4 × (1 + 1/denominator).",
+  "Check the rewriting at k=1: 1/4 × (1 + 1/3) = 1/4 × 4/3 = 1/3 ✓, matching the truth check — allowed because we only multiplied and divided by equal quantities.",
+  "Take the 1/4 out in front of everything; inside, the 1's appear 1000 times giving 1000, plus a tail T = 1/(1×3) + 1/(3×5) + ⋯ + 1/(1999×2001), so sum = 1/4 × (1000 + T).",
+  "Split the tail apart (裂项, partial fractions): 1/((2k−1)(2k+1)) = 1/2 × (1/(2k−1) − 1/(2k+1)); this is legal because 1/(2k−1) − 1/(2k+1) = ((2k+1)−(2k−1))/((2k−1)(2k+1)) = 2/((2k−1)(2k+1)), and half of that is exactly our piece.",
+  "So T = 1/2 × [(1 − 1/3) + (1/3 − 1/5) + (1/5 − 1/7) + ⋯ + (1/1999 − 1/2001)] — a telescoping sum.",
+  "Interior terms cancel in pairs: −1/3 with +1/3, −1/5 with +1/5, and so on up to −1/1999 with +1/1999; only the first 1 and the last −1/2001 survive, leaving T = 1/2 × (1 − 1/2001).",
+  "Finish the tail: 1 − 1/2001 = 2000/2001, so T = 1/2 × 2000/2001 = 1000/2001.",
+  "Mini test with the first 2 terms: 1/3 + 4/15 = 5/15 + 4/15 = 9/15 = 3/5, and our formula gives 1/4 × (2 + 1/2 × (1 − 1/5)) = 1/4 × (2 + 2/5) = 1/4 × 12/5 = 3/5 ✓.",
+  "Put the tail back: sum = 1/4 × (1000 + 1000/2001) = 1/4 × 1000 + 1/4 × 1000/2001 = 250 + 250/2001.",
+  "so the answer is A. 250 250/2001"
+ ],
+ "trap": "Answering B (250): after the telescoping cancels the middle, a careless child treats the leftover 1 − 1/2001 as 'basically nothing' and drops it, but the leftover contributes 1/4 × 1000/2001 = 250/2001 which must be added. Answering C (250 2000/2001) comes from adding the raw leftover (1 − 1/2001) without the 1/2 from the partial-fraction split and without the outer 1/4.",
+ "verification": "Ran python3 with exact Fractions: sum of k²/((2k−1)(2k+1)) for k=1..1000 printed exactly 500500/2001 = 250 250/2001 (≈250.1249), the teacher's closed form 1/4×(1000 + 1/2×(1 − 1/2001)) equals it, and the general formula N/4 + (1/8)(1 − 1/(2N+1)) matched direct summation for N=1..5.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "Board fully legible; the minus sign inside (1 − 1/2001) on line 3 is a small dash, confirmed as a minus by the telescoping and by the final number. Stored prompt matches the printed picture word for word (the '4分' is only the mark allocation), so no missing clause."
+}

@@ -1,0 +1,32 @@
+{
+ "idx": 15,
+ "ref": "decamp2026d6-q24",
+ "key": "82",
+ "board_readable": true,
+ "board_method": "Teacher works in pink then red, straight down the divisibility rule for 11. Pink line (top right): '11 | ABCBA  =>  11 | 2A + C - 2B  =>  C ≡ 2(B-A) (mod 11)' — apply the 11 test (odd-position digit sum minus even-position digit sum) to the palindrome ABCBA, so the middle digit C is forced by A and B modulo 11. Red line 1: '① A & B : 9x10 = 90' — count the free choices first. Red line 2: '② C is remainder of 2(B-A) mod 11 => 1 way' — each (A,B) fixes exactly one C. Red block (right): 'exception: 2(B-A) ≡ 10 (mod 11)', then 'B-A ≡ 5 (mod 11) ≡ -6', then 'B-A = 5 : (6,1)(7,2)(8,3)(9,4)' and 'A-B = 6 : (6,0)(7,1)(8,2)(9,3)' with a brace marked '8' — the 8 pairs whose required C is 10, not a digit. Final line: '90 - 8 = 82'. Everything on the board is legible.",
+ "steps": [
+  "A five-digit palindrome reads the same both ways, so it must look like ABCBA: digit 1 = digit 5 = A, digit 2 = digit 4 = B, and C sits alone in the middle.",
+  "Pick A, B, C and the whole number is fixed, so we just count the legal triples (A,B,C).",
+  "A has 9 choices (1-9, because a number cannot start with 0); B has 10 choices (0-9); C has 10 choices (0-9) - but C will be controlled by the 11-rule, so we do not multiply by 10 yet.",
+  "Test for 11: a number is a multiple of 11 exactly when (odd-position digits) minus (even-position digits) is a multiple of 11, and 0 counts as a multiple.",
+  "For ABCBA the odd positions are A, C, A and the even positions are B, B, so the test becomes (A + C + A) - (B + B) = 2A + C - 2B, which must be a multiple of 11.",
+  "Rearrange it (move the B's across, an in-and-out move): C must be congruent to 2B - 2A = 2(B - A) modulo 11. In plain words: C is the remainder when 2(B-A) is divided by 11.",
+  "Count the free choices: A gives 9, B gives 10, so 9 x 10 = 90 pairs of (A, B).",
+  "For each pair the rule hands over exactly one answer for C, because dividing by 11 gives one and only one remainder.",
+  "A remainder mod 11 is one of 0,1,2,...,10. Nine of those are digits, but 10 is NOT a digit - so a pair is bad only when its remainder comes out as 10.",
+  "Use the complement: instead of counting the good ones one by one, count the bad pairs and subtract from 90.",
+  "Bad means 2(B - A) leaves remainder 10 on division by 11. Since 2 x 5 = 10, that happens when B - A leaves remainder 5 on division by 11.",
+  "B - A can only sit between -9 (A=9,B=0) and 8 (A=1,B=9), so inside that window the only numbers leaving remainder 5 are 5 and 5 - 11 = -6. Check: 2 x 5 = 10 and 2 x (-6) = -12 = -12 + 22 = 10, both leave remainder 10.",
+  "Case B - A = 5: (A,B) = (1,6), (2,7), (3,8), (4,9) - that is 4 bad pairs (B cannot pass 9).",
+  "Case B - A = -6, i.e. A - B = 6: (A,B) = (6,0), (7,1), (8,2), (9,3) - that is 4 more bad pairs (A cannot pass 9).",
+  "So there are 4 + 4 = 8 bad pairs, and every other pair gives a real digit C, hence a real palindrome.",
+  "Bad pairs out: 90 - 8 = 82 good palindromes.",
+  "Sanity check with a computer: among all 900 five-digit palindromes the ones divisible by 11 are 82, and the smallest is 10901 = 11 x 991.",
+  "so the answer is 82"
+ ],
+ "trap": "The careless answer is 90: the child counts A x B = 9 x 10 = 90, assumes the rule always hands over a legal middle digit, and forgets to subtract the 8 pairs whose required C is 10 (not a digit). A second trap is 900 - using the 9 x 10 x 10 = 900 palindromes and believing the 'every palindrome is a multiple of 11' shortcut; that shortcut only works for palindromes with an EVEN number of digits (like abccba), never for 5-digit ones like ABCBA.",
+ "verification": "Ran a python3 script that (a) looped over 10000-99999 keeping n where str(n)==str(n)[::-1] and n%11==0, printing 'total 5-digit palindromes: 900' and 'palindromes divisible by 11: 82', and (b) rebuilt the board's residue method, printing 'count via residue method: 82', the 8 exception pairs [(1,6),(2,7),(3,8),(4,9),(6,0),(7,1),(8,2),(9,3)] each with residue 10, and '90 - 8 = 82'. All three routes agree with the key 82.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "Prompt matches the picture word for word ('24 (4分) There are ____ five-digit numbers that are both palindromes (read the same forwards and backwards) and multiples of 11.') - no missing clause. Board is fully legible and its number 82 agrees with the key and with my exhaustive count. Only nit: on the board the first exception row 'B-A = 5 : (6,1)(7,2)(8,3)(9,4)' is written in (B,A) order while the second row 'A-B = 6 : (6,0)(7,1)(8,2)(9,3)' is in (A,B) order, so a child copying it literally may flip digits; in (A,B) order the first row is (1,6)(2,7)(3,8)(4,9). Both rows still contain 4 pairs, so the total 8 and the answer 82 are correct."
+}

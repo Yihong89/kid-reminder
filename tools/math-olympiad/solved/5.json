@@ -1,0 +1,32 @@
+{
+ "idx": 5,
+ "ref": "decamp2026d1-q21",
+ "key": "98175",
+ "board_readable": true,
+ "board_method": "Teacher's board (magenta pen), in this order. (1) Writes the unknown number as 'a b | c d 5' - one letter per digit slot with an underline under each slot and a dashed vertical cut between b and c; the last digit is fixed at 5 straight away, for the divisibility-by-5 rule. (2) To the right of the number: 'a = 9, b = 8.' - grab the two biggest digits first because the question asks for the largest number. (3) Top-right corner: '17 + 5 = 22', i.e. a + b + the final 5 = 9 + 8 + 5 = 22; under the '22' there is one small mark I cannot read. (4) Under the number: 'a+b+c+d+5 = 3k' - the digit-sum must be a multiple of 3. (5) Bottom line: '77 | (overline{cd5}) - (overline{ab})' - the 1001 trick: since 1001 = 7 x 11 x 13, cutting the number into blocks of three from the right (ab | cd5) and subtracting the blocks must give a multiple of 77 = 7 x 11. (6) Far right: 'c + d = 2, 5, 8, 11' - the allowed values of c + d, coming from 22 + (c + d) being a multiple of 3 (so c + d is 2 more than a multiple of 3), and with 9, 8, 5 already used the largest c + d can be is 7 + 6 = 13, so the list stops at 11. (7) Final line: 'try 98715' with a tick, i.e. the teacher's stated answer is 98715. So the road is: fix the units digit at 5, set a = 9 and b = 8 for largeness, use the digit-sum rule for 3, use the ab|cd5 block-subtraction for 7 and 11 together, then test the biggest remaining arrangement. Note the setup is right (my own re-run of exactly these conditions with a=9, b=8, units=5 leaves 98175 as the only survivor, and the teacher's list '2, 5, 8, 11' is exactly correct) - the tick on 'try 98715' is where the board goes wrong: for 98715 the block subtraction is 715 - 98 = 617, and 77 x 8 = 616, so 617 is NOT a multiple of 77; the tick should have gone on 98175, where 175 - 98 = 77.",
+ "steps": [
+  "Board road first: the teacher wrote the number as a b c d 5, because a multiple of 5 must end in 0 or 5, and a 5 keeps the digits larger.",
+  "Divisible by 3, 5, 7 and 11 all at once means divisible by 3 x 5 x 7 x 11, because no two of them share a factor (all four are prime), so their lowest common multiple is their product: 3 x 5 = 15, then 15 x 7 = 105, then 105 x 11 = 1155.",
+  "So the answer must be a multiple of 1155, and we only have to hunt among those multiples - this road never has to guess whether the number ends in 0 or in 5, so no candidate can slip through.",
+  "We want the largest, so start at the very top: 99999 / 1155 = 86 with remainder 669, so 1155 x 86 is the biggest 5-digit multiple.",
+  "Work it out in two easy parts: 1155 x 80 = 92400 and 1155 x 6 = 6930, and 92400 + 6930 = 99330.",
+  "Test 99330 for 5 distinct digits: the digit 9 appears twice and the digit 3 appears twice, so it fails - throw it away.",
+  "Climb down in jumps of 1155 (subtracting 1155 lands you exactly on the previous multiple, so no multiple gets skipped): 99330 - 1155 = 98175.",
+  "Digits of 98175 are 9, 8, 1, 7, 5 - all different, so the 5-distinct-digits rule passes.",
+  "Divisible by 5? A multiple of 5 must end in 0 or 5, and 98175 ends in 5. Pass.",
+  "Divisible by 3? Use the digit-sum test: 9 + 8 + 1 + 7 + 5 = 30, and 30 / 3 = 10, so yes. Pass.",
+  "Divisible by 7 and by 11 in one single move - use the 1001 trick: 1001 = 7 x 11 x 13, so 1000 = 77 x 13 - 1, which means every block of three digits counts with a minus sign when you alternate from the right.",
+  "Cut 98175 into blocks of three from the right: 98 | 175, then subtract: 175 - 98 = 77, and 77 = 7 x 11, so 98175 really is divisible by both 7 and 11. Pass.",
+  "Sanity-check with plain division: 98175 / 1155 = 85 exactly, no remainder.",
+  "Nothing bigger is left over: 99330 was the only multiple of 1155 between 98175 and 99999, and we already rejected it for repeated digits.",
+  "Now the answer printed on the paper, 98715: cut it the same way, 98 | 715, and 715 - 98 = 617; but 77 x 8 = 616 and 617 - 616 = 1, so 617 is not a multiple of 77.",
+  "Check that by dividing: 98715 / 7 leaves remainder 1 and 98715 / 11 leaves remainder 1, so 98715 is NOT divisible by 7 or by 11 - the printed key is wrong.",
+  "Why that mistake is so easy to make: 98715 is just the digits of 98175 lined up biggest-to-smallest; re-sorting keeps the digit-sum 30 and keeps the 5 at the end, so the 3-test and the 5-test still pass, but it wrecks the 7-and-11 test (of all 120 arrangements of the digits 9, 8, 7, 1, 5, only 98175 is divisible by 1155).",
+  "so the answer is 98175"
+ ],
+ "trap": "The careless answer is 98715 - which is exactly what the paper's key says. You get it by finding the right digits (9, 8, 1, 7, 5) and then lining them up biggest-to-smallest; the digit-sum stays 30 and it still ends in 5, so the 3-test and 5-test look fine, but the 1001 block test gives 715 - 98 = 617 = 77 x 8 + 1, so it is not divisible by 7 or 11 (remainder 1 on both). A second near-miss is 99330, the largest multiple of 1155, which a child happily writes down and forgets it has 9 twice and 3 twice, so it fails the 5-distinct-digits rule. A third: starting the search from 99xxx and never thinking about the last digit being 0 or 5 (the best ending-in-0 answer is 94710, well below 98175).",
+ "verification": "Ran a python3 script through bash that scanned all 90000 five-digit numbers for divisibility by 3, 5, 7 and 11 with 5 distinct digits: it printed 'lcm = 1155', 'exhaustive count: 24', 'MAX = 98175' (next largest 94710), the descending ladder '1155 x 86 = 99330 distinct: False' then '1155 x 85 = 98175 distinct: True', '98715 divisibility: {3: 0, 5: 0, 7: 1, 11: 1} /1155 = 85.46753246753246', '175 - 98 = 77' with '77 | 175-98 ? 0', '77 | 715-98 ? 1' with '77*8 = 616', 'largest ending 0: 94710  largest ending 5: 98175', the board's own digit road (a=9, b=8, units=5, c+d in {2,5,8,11}, 77 | cd5-ab) leaving the single survivor '(98175, c=1, d=7, c+d=8, cd5-ab=77)', the reachable c+d sums '[2, 5, 8, 11]' matching the board, and a permutation check 'permutations of 98715 divisible by 1155: [98175]'.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "板书看得清，只是他最后一步挑错了数：板上写 try 98715 并打勾，可 715 - 98 = 617，而 77 x 8 = 616，差 1，不能整除；同一位上取 c=1、d=7 才对，175 - 98 = 77 ✓。所以正确答案是 98175，卷子上印的 98715 是把 98175 的数字从大到小重排来的。"
+}

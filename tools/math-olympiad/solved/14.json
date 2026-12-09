@@ -1,0 +1,33 @@
+{
+ "idx": 14,
+ "ref": "decamp2026d6-q22",
+ "key": "17",
+ "board_readable": true,
+ "board_method": "Faithful transcription of the teacher's pink handwriting. Top right: six small squares drawn in a row (the 6 consecutive integers as boxes, say starting A so the last is A+5). The blank in the question is filled with '17'. Case ①: '125|A  or  125|A+5' (the multiple of 125 sits at one END of the block), then lists A = 120, 125, 245, 250, 370, 375, 495, 500, 745, 750, 870, 875 — annotated '12 ways' (the six multiples 125,250,375,500,750,875 at either end; 625 deliberately left out of this case). Case ②: '625 = (A+1) ~ (A+4) ⇒ 4 ways' (625 is strictly INSIDE the block, so it is the only multiple of 5 and supplies its 4 fives alone; starts A = 621,622,623,624). Case ③ checks the two blocks with 625 at an end: 'A = 625~630  →  5 fives 4 twos ✓' and 'A = 620~625  →  5 fives 6 twos ✗' (teacher wrote 6 twos; the real count is 2+1+4 = 7 twos, but the verdict ✗ is the same — either way min is 5, i.e. five zeros). Final line: '∴ 12 + 4 + 1 = 17'. Road taken: trailing zeros decided by pairing 2s with 5s, so hunt 5s by where the multiple of 125/625 sits (end, middle, or the special 625 at an end), count each case, add.",
+ "steps": [
+  "A trailing zero comes from a 10 = 2 × 5, so zeros at the end = the smaller of (total number of 2s, total number of 5s) in the product of the 6 numbers. We need that smaller number to be exactly 4.",
+  "Useful fact first: ANY 6 consecutive numbers have at least 4 twos — they always contain exactly 3 even numbers (each gives a 2) and one of them is a multiple of 4 (gives one more 2), so 1 + 1 + 2 = 4 twos guaranteed.",
+  "So the five-fives side is what we hunt: find all blocks with at least 4 fives, then fix the blocks where fives go over 4 and the twos do the deciding.",
+  "A block of 6 holds at most 2 multiples of 5, and two of them must be exactly 5 apart, so they sit at BOTH ends: A and A+5.",
+  "Case 1, two fives-rich ends: to reach 4 fives from the two ends one must be a multiple of 125 (3 fives) — two multiples of 25 can never be only 5 apart, so 2 + 2 fives is impossible.",
+  "Multiples of 125 below 1000: 125, 250, 375, 500, 625, 750, 875 — seven of them; put 625 aside as special for now.",
+  "For each of the other six, call it m: put it at an end (block starts A = m) or at the far end (A = m − 5). The other end then has just 1 five, so fives = 3 + 1 = 4 exactly.",
+  "4 fives and at least 4 twos (step 2) means exactly 4 zeros, so these all work: A = 120, 125, 245, 250, 370, 375, 495, 500, 745, 750, 870, 875 — that is 6 numbers × 2 ends = 12 ways.",
+  "Case 2, 625 alone inside (625 = 5×5×5×5 carries 4 fives itself): a block of 6 that contains 625 must start A = 620, 621, 622, 623, 624 or 625.",
+  "If 625 sits strictly inside (positions A+1 to A+4, so A = 621 to 624), the block skips 620 and 630, so no other multiple of 5 sneaks in: fives = 4 exactly, and any 6 numbers have ≥ 4 twos, so zeros = 4 ✓ — 4 more ways.",
+  "Now the two tricky blocks with 625 at an end. First A = 620, block 620–625: fives = 1 (from 620) + 4 (from 625) = 5.",
+  "Twos in 620–625: 620 = 4×155 gives 2, 622 gives 1, 624 = 16×39 gives 4, total 2 + 1 + 4 = 7 twos.",
+  "min(7 twos, 5 fives) = 5, so 620–625 ends in FIVE zeros ✗ — we must throw it out.",
+  "Second A = 625, block 625–630: fives = 4 (from 625) + 1 (from 630) = 5, but twos = 1 (from 626) + 2 (from 628) + 1 (from 630) = 4.",
+  "Here the TWOS run short first: min(4, 5) = 4, so 625–630 really does end in exactly 4 zeros ✓ — the sneaky one that many students throw away.",
+  "Nothing else can work: 4+ fives need a multiple of 125 in the block, and every place each of the 7 multiples can sit was just checked (end / middle / the 625 pair).",
+  "Add the cases: 12 + 4 + 1 = 17.",
+  "Computer check agrees: looping every start 1 to 994 prints exactly 17 blocks — starts 120, 125, 245, 250, 370, 375, 495, 500, 621, 622, 623, 624, 625, 745, 750, 870, 875.",
+  "so the answer is 17"
+ ],
+ "trap": "18 — the careless child treats 625 like every other multiple of 125, counts both of its end positions (620–625 and 625–630) as good, and gets 7 × 2 + 4 = 18; but 620–625 has 7 twos with 5 fives = 5 trailing zeros, so it must be dropped. The opposite slip gives 16: assuming fives are always the bottleneck and rejecting 625–630, which actually has only 4 twos.",
+ "verification": "Ran a python3 brute force over every start a = 1 to 994, summing v2 and v5 of the product a·(a+1)···(a+5) and testing min(v2,v5) == 4; it printed 'count of valid starting values a: 17' with valid a = [120, 125, 245, 250, 370, 375, 495, 500, 621, 622, 623, 624, 625, 745, 750, 870, 875] — exactly the teacher's 12 (case ①) + 4 (case ②) + 1 (case ③).",
+ "key_matched": true,
+ "confident": true,
+ "concern": "Board and key agree (12 + 4 + 1 = 17) and my independent case analysis plus brute force give the same 17 blocks. Two small honest notes: (1) in case ③ the teacher wrote '5 fives 6 twos' for the block 620–625, but the true two-count is 7 (620 gives 2, 622 gives 1, 624 gives 4) — the ✗ verdict is unchanged; (2) stored prompt text matches the printed picture word for word, no missing clause."
+}

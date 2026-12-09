@@ -1,0 +1,30 @@
+{
+ "idx": 39,
+ "ref": "decamp2026d5-q23",
+ "key": "2400",
+ "board_readable": true,
+ "board_method": "One line of pink handwriting after the blank, and it is fully legible: '36 × 25 × 16 ÷ ³P₃ = 2400'. The teacher's road: the first piece may go on any of the 36 squares; the second piece has 25 free squares (the 5 × 5 block left after crossing out the first piece's row and column); the third piece has 16 free squares (the 4 × 4 block left after crossing out two rows and two columns). Multiply those by the multiplication principle to get the count for pieces that are told apart, 36 × 25 × 16 = 14400, then divide by ³P₃, i.e. the 3 × 2 × 1 = 6 orders in which the three identical pieces could have been set down, giving 14400 ÷ 6 = 2400. No other working appears on the board.",
+ "steps": [
+  "Rule first: no two pieces may share a row or a column, so the 3 pieces must sit in 3 different rows AND 3 different columns.",
+  "Trick (pretend they are different): label the pieces red, blue and green while counting, then undo the extra counting at the end, because the real pieces are identical and cannot be told apart.",
+  "Red may go anywhere: 6 rows × 6 columns = 36 squares, so Red has 36 choices.",
+  "Blue must dodge Red's row and Red's column. Cross out that whole row and that whole column and what is left is a smaller 5 × 5 board.",
+  "5 × 5 = 25, so Blue has 25 choices. The long way gives the same: blocked = 6 + 6 - 1 = 11 (Red's own square is inside both the row and the column, so it was counted twice), and 36 - 11 = 25.",
+  "Green must dodge two rows and two columns (Red's and Blue's). Crossing out 2 rows and 2 columns of a 6 × 6 board leaves a 4 × 4 board.",
+  "4 × 4 = 16, so Green has 16 choices.",
+  "Multiplication principle - every Red choice can be paired with every Blue choice and every Green choice: 36 × 25 = 900, then 900 × 16 = 14400.",
+  "But that number treats the pieces as different colours. The same 3 squares were counted once for each order the 3 pieces could be put down: 3 × 2 × 1 = 6 orders (this is 3!, written ³P₃ on the board).",
+  "Undo the overcounting by dividing: 14400 ÷ 6 = 2400.",
+  "Now check with a completely different road (match rows to columns): choose which 3 of the 6 rows are used, which can be done 20 ways.",
+  "Choose which 3 of the 6 columns are used, also 20 ways, so 20 × 20 = 400 row-and-column sets.",
+  "Each chosen row must hold exactly one piece, so pair the 3 rows with the 3 columns: 3 × 2 × 1 = 6 different pairings.",
+  "400 × 6 = 2400 - the second road lands on the same number, so nothing was double counted or missed.",
+  "Computer check: a program tried all 7140 groups of 3 squares on the 36-square board and kept only the groups with 3 different rows and 3 different columns; it printed 2400.",
+  "so the answer is 2400"
+ ],
+ "trap": "The trap is stopping at 14400 = 36 × 25 × 16. That answer treats the three pieces as different colours, but they are identical, so every real layout was counted once per order of putting them down, 3 × 2 × 1 = 6 times - 14400 is exactly 6 times too big. A second common slip is crossing out only the row (not the column) when placing the next piece, which gives 36 × 30 × 24 ÷ 6 = 4320.",
+ "verification": "Ran a python3 script that brute-forced all C(36,3) = 7140 triples of squares on a 6x6 board keeping only triples with 3 distinct rows and 3 distinct columns; it printed 'brute force count: 2400', and in the same run printed 'roadA: 2400' for 36*25*16//3! (with 36*25 = 900, 900*16 = 14400, 14400//6 = 2400), 'roadB: 2400' for C(6,3)*C(6,3)*3! = 20*20*6, and the ordered coloured-piece count 14400 = 2400*6.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "No problem with the board: it is legible and its arithmetic closes (36 × 25 × 16 = 14400, ÷ 6 = 2400). One note for the child - ³P₃ is non-standard notation for the 3! = 6 orderings of three distinct objects. The printed question matches the stored prompt word for word; the picture only adds the label '23 (4分)', so no clause is missing. The teacher's road, my two independent roads (sequential placement with division by overcounting, and rows-times-columns matching) and the computer enumeration all give 2400, which is the key."
+}

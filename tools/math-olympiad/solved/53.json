@@ -1,0 +1,29 @@
+{
+ "idx": 53,
+ "ref": "decamp2026d5-q14",
+ "key": "168",
+ "board_readable": true,
+ "board_method": "The teacher's handwritten board (pink ink) shows exactly two lines. Line 1: '∠BFC = 1/2 × (180 - 48) = 66' — find the apex angle ∠BCF = 48° of triangle BCF (from the pentagon's 108° interior angle minus the equilateral triangle's 60°, done silently on the board), then halve 180 - 48 because BC = CF makes triangle BCF isosceles, giving base angle ∠BFC = 66°. Line 2: '∠BFE = 360 - 2×66 - 60 = 168' — go once around point F: the four angles ∠BFC + ∠CFD + ∠DFE + ∠BFE fill 360°; by left-right symmetry ∠DFE = ∠BFC = 66° (the '2×66') and ∠CFD = 60° is the equilateral triangle's angle, so ∠BFE = 360 - 132 - 60 = 168. Everything on the board is legible.",
+ "steps": [
+  "A regular pentagon's angles add up to (5 - 2) × 180 = 540°, so each angle is 540 ÷ 5 = 108°. In particular ∠BCD = 108°.",
+  "Triangle CDF is equilateral, so ∠FCD = ∠CDF = ∠CFD = 60°, and its three sides are equal: CF = CD = DF.",
+  "Look at point F. Four angles meet there: ∠BFC, ∠CFD, ∠DFE and ∠BFE. A full turn around a point is 360°, so ∠BFE = 360° - ∠BFC - ∠CFD - ∠DFE.",
+  "We already know ∠CFD = 60° (the equilateral triangle). So we only need ∠BFC; ∠DFE will come free by symmetry.",
+  "Key move (equal-side chain): in triangle BCF, side BC is a side of the pentagon and side CF is a side of the triangle. The triangle sits on the pentagon's side CD, so BC = CD and CD = CF.",
+  "Since BC = CF, triangle BCF is isosceles, so the angles opposite those equal sides are equal: ∠BFC = ∠FBC. That is why halving works later.",
+  "The angle between them is ∠BCF = ∠BCD - ∠FCD = 108 - 60 = 48° (angle subtraction: FC lies inside the pentagon's corner angle BCD, as the picture shows).",
+  "Triangle angles add to 180°, so the two equal base angles together are 180 - 48 = 132°.",
+  "Halve them equally: ∠BFC = 132 ÷ 2 = 66°. (The teacher wrote this as 1/2 × (180 - 48) = 66.)",
+  "Now flip the whole picture left-right: the line through A and the midpoint of CD is a symmetry axis, swapping B↔E and C↔D but fixing F. So triangle DEF is the mirror image of triangle CBF.",
+  "Mirror images keep their angles, so ∠DFE = ∠BFC = 66°.",
+  "Put the angles around F together: ∠BFE = 360 - 66 - 60 - 66.",
+  "Add the parts we subtract: 66 + 60 + 66 = 192.",
+  "Subtract: 360 - 192 = 168.",
+  "so the answer is 168"
+ ],
+ "trap": "A careless child answers 72°, assuming F is the centre of the pentagon and doing 360 ÷ 5 — but F is the apex of the equilateral triangle on CD, much lower than the centre, so the four angles around F are 66°, 60°, 66°, 168°, not five equal slices. Another slip: forgetting to halve at step 9 (using 132 instead of 66) or forgetting the 60° gap ∠CFD, which gives 360 - 132 - 132 = 96 or 360 - 66 - 66 = 228.",
+ "verification": "Ran a python3 coordinate-geometry script: built the regular pentagon with C=(0,0), D=(1,0) as drawn and the equilateral triangle's apex F inside at (0.5, 0.866); it printed interior angle BCD = 108.0, angle BCF = 48.0, angle BFC = 66.0, angle DFE = 66.0, angle CFD = 60.0, and angle BFE = 168.0 — matching the board and the key.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "The stored prompt matches the printed text word for word ('(4分) ABCDE is a regular pentagon, CDF is an equilateral triangle, ∠BFE is ___.°'). The only information carried by the figure, not the words, is that triangle CDF is drawn INSIDE the pentagon — with the triangle outside the answer would be 48°, so I solved the paper's inside version as drawn. Board, my own method and the key (168) all agree."
+}

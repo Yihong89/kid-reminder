@@ -1,0 +1,31 @@
+{
+ "idx": 26,
+ "ref": "decamp2026d7-q15",
+ "key": "8",
+ "board_readable": false,
+ "board_method": "Teacher's red handwriting, top to bottom. (1) A line clipped off the top edge of the photo - only the bottom tails of three or four red characters survive, unreadable. (2) '1s -> 1/4   2s -> 1/6 ...' : the part of the band the worm finishes in each second, after 1s it is 1/4 of the way, in the 2nd second it adds 1/6, and so on. (3) '1/4 + 1/6 + 1/7 + ... + 1/12 > 1  therefore 8s' : add those parts and stop at the denominator that pushes the total past 1, then read off 8 seconds. (4) Under the sum the teacher wrote the eight decimals of those fractions, 0.25  0.17  0.14  0.12  0.11  0.1  0.09  0.09, with an arrow from the last 0.09 back up to the 1/12, i.e. the decimals are the check that the eight terms add past 1 (their rounded sum is 1.07). Key road: track the FRACTION of the band, one term per second, denominators 4, 6, 7, 8, ... - no 5 - and stop when the running total passes 1.",
+ "steps": [
+  "Trick: track the FRACTION of the band the worm has finished, never the centimetres, because centimetres keep changing when the band is pulled.",
+  "Why a fraction is safe: the band is stretched EVENLY, so the worm gets carried along with the rubber and its share of the band does not change during a stretch.",
+  "While the worm crawls, its fraction grows by (distance crawled) / (band length right then), and it crawls 1 cm each second.",
+  "Second 1: band is 4 cm, so the worm adds 1/4 = 0.250000. Total fraction = 0.250000.",
+  "Now the band is pulled to 6 cm. The fraction stays 0.250000 - that is the whole point of using fractions.",
+  "Read the lengths in order: 4, then 6, then 7, then 8 cm. There is NO 5 cm, because it jumped straight from 4 to 6 after the first second.",
+  "Second 2: band 6 cm, add 1/6 = 0.166667, total 0.250000 + 0.166667 = 0.416667.",
+  "Second 3: band 7 cm, add 1/7 = 0.142857, total 0.416667 + 0.142857 = 0.559524.",
+  "Second 4: band 8 cm, add 1/8 = 0.125000, total 0.559524 + 0.125000 = 0.684524.",
+  "Second 5: band 9 cm, add 1/9 = 0.111111, total 0.684524 + 0.111111 = 0.795635.",
+  "Second 6: band 10 cm, add 1/10 = 0.100000, total 0.795635 + 0.100000 = 0.895635.",
+  "Second 7: band 11 cm, add 1/11 = 0.090909, total 0.895635 + 0.090909 = 0.986544 - still NOT 1, so at 7 seconds the worm has not arrived.",
+  "Second 8: band 12 cm, add 1/12 = 0.083333, total 0.986544 + 0.083333 = 1.069877, which is more than 1, so the worm touches the far end inside this second.",
+  "Check in centimetres: 0.986544 x 11 = 10.85 cm of the 11 cm band at 7 s, so about 0.15 cm is left.",
+  "Crawling that 0.15 cm on the 12 cm band takes 0.15 / 1 = 0.16 s, so t = 7 + 0.16 = 7.16 s exactly.",
+  "The question wants the smallest integer greater than or equal to t, and 7.16 sits between 7 and 8, so the smallest integer at least 7.16 is 8.",
+  "so the answer is 8"
+ ],
+ "trap": "The tempting wrong answer is 7: a child adds up to 1/11, sees 0.986544, rounds it to 1 and stops - but 0.986544 is still less than 1, the worm is about 0.15 cm short of the far end at 7 seconds, so t is really 7.16 and the ceiling is 8, not 7. Second most common: 4, from 4 cm / 1 cm per second, which forgets the stretching entirely. Third: putting a 1/5 term in (band 4, 5, 6, ...) even though the band jumps 4 straight to 6 after the first second.",
+ "verification": "Ran python3 twice with fractions.Fraction and a 0.0001 s event simulation in absolute cm (band length during second n is 4 if n=1 else n+4, even stretch applied at each second mark): the exact running totals were 1/4, 5/12, 47/84, 115/168, 401/504, 2257/2520, 27347/27720 (= 0.986544 < 1 at 7 s), 29657/27720 (= 1.069877 > 1 at 8 s), the exact crossing time printed as t = 16543/2310 = 7.16147 (simulation agreed: 7.1615), and ceil(t) printed 8, matching key 8.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "board_readable is false only because of the red line cut off at the very top edge of the photo - just the bottom tails of a few characters, with no readable numbers; every line that carries the actual solution (1s -> 1/4, 2s -> 1/6, the sum 1/4+1/6+1/7+...+1/12 > 1, the decimals 0.25 0.17 0.14 0.12 0.11 0.1 0.09 0.09 and 'therefore 8s') is legible, and it agrees exactly with my own method and with the key 8, so I am still confident. The teacher's decimals are rounded to 2 places (they sum to 1.07 against the exact 1.069877), which is fine here but would be unsafe if the total landed very close to 1 - my steps keep 6 decimal places. Step 3 of the task: I compared the stored prompt word by word with the printed picture and they match exactly (4 cm band, 1 cm/s, stretch to 6 cm after 1 second with the stretching time ignored, then 7 cm, then 8 cm, and so on, asking for the smallest integer greater than or equal to t); no missing clause. The wording is ambiguous about whether the crawl or the stretch comes first in each second; the teacher's first term 1/4 confirms the crawl-then-stretch reading, and that reading is what gives 8 (crawl-second-first would give denominators 6, 7, 8, ... and the answer 10)."
+}

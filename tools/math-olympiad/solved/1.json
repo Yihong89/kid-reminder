@@ -1,0 +1,31 @@
+{
+ "idx": 1,
+ "ref": "decamp2026d1-q05",
+ "key": "B. 7",
+ "board_readable": true,
+ "board_method": "Teacher's board (red ink on the printed question). 1) A big red 'B' is written at the top-left margin = the chosen option. 2) Top-right, a term-count: '(2015-2) / 3 = 2013 / 3 = 671'. 3) A small table of the last-digit cycle: header row 'n = 1  2  3  4' over the row '7^n (mod 10) = 7  9  3  1'. 4) The main line rewrites A with every exponent replaced by its remainder mod 4 (writing 4 instead of 0): A = 7^2+7^1+7^4+7^3 + 7^2+7^1+7^4+7^3 + ... + 7^3  7^2+7^1+7^4 = 9+7+1 = 7. Each run of four terms is underlined with a curly brace and tagged with a triangle (delta) mark, i.e. the teacher groups the sum into repeating blocks of 4 whose last digits 9+7+1+3 = 20 end in 0, throws those blocks away, and is left with exactly the three printed last terms 7^2018, 7^2021, 7^2024 (exponents 2018=4.504+2, 2021=4.505+1, 2024=4.506+0), whose digits 9+7+1=17 give last digit 7, matching the red 'B'. The '(2015-2)/3 = 671' line counts the gaps up to 2015, i.e. 672 terms = 4 x 168 exact blocks, which is why the leftovers are the three terms after 2015.",
+ "steps": [
+  "Only the last digit of A matters, so I throw away everything except last digits - adding and multiplying last digits always gives the right last digit.",
+  "Write the last digits of the powers of 7: 7^1 = 7 ends 7; 7^2 = 49 ends 9; 7^3 = 343 ends 3; 7^4 = 2401 ends 1.",
+  "Trick 1 - the last-digit cycle: because 7^4 = 2401 ends in 1, multiplying by 7^4 cannot change a last digit, so the four digits 7, 9, 3, 1 repeat forever.",
+  "So for any exponent I just divide by 4 and read the remainder: remainder 1 -> 7, remainder 2 -> 9, remainder 3 -> 3, remainder 0 -> 1.",
+  "The exponents here are 2, 5, 8, ..., 2024: each one is 3 bigger than the last.",
+  "Adding 3 to an exponent is the same as subtracting 1 mod 4 (since 3 = 4 - 1), so the remainders run BACKWARDS: 2, 1, 0, 3, then 2, 1, 0, 3 again.",
+  "That means the last digits arrive in the repeating block 9, 7, 1, 3.",
+  "Add one block: 9 + 7 + 1 + 3 = 20, which ends in 0. Trick 2 - grouping/complement: every complete block of 4 terms adds 0 to the last digit of A, so I can ignore whole blocks and keep only the leftovers.",
+  "Count the terms: from 2 to 2024 in jumps of 3, gaps = (2024 - 2) / 3 = 2022 / 3 = 674, so terms = 674 + 1 = 675 (the +1 counts the starting term).",
+  "Split into blocks: 675 = 4 x 168 + 3, so there are 168 whole blocks plus 3 leftover terms.",
+  "Find where the leftovers are: 4 x 168 = 672 terms, and the 672nd term is exponent 2 + 3 x 671 = 2 + 2013 = 2015. So the 3 leftovers are exactly the terms the paper prints at the end: 7^2018, 7^2021, 7^2024.",
+  "2018 / 4 = 504 remainder 2, so 7^2018 has the same last digit as 7^2 = 49, which is 9.",
+  "2021 / 4 = 505 remainder 1, so 7^2021 has the same last digit as 7^1 = 7, which is 7.",
+  "2024 / 4 = 506 remainder 0, so 7^2024 has the same last digit as 7^4 = 2401, which is 1.",
+  "Add the leftovers: 9 + 7 + 1 = 17, which ends in 7.",
+  "Sanity check the blocks too: 168 x 20 = 3360 ends in 0, and 3360 + 17 = 3377 also ends in 7 - same answer, so nothing was lost.",
+  "so the answer is B. 7"
+ ],
+ "trap": "The classic wrong answer is A. 0: a child who stops counting at 7^2015 gets 672 terms = exactly 4 x 168 blocks of 9+7+1+3 = 20, sees every block ends in 0, and concludes the whole sum ends in 0. But the question keeps three terms AFTER 2015 - 7^2018 + 7^2021 + 7^2024 - whose last digits 9 + 7 + 1 = 17 turn that 0 into a 7. Second trap: C. 9, from reading the cycle forwards (7, 9, 3, 1) and taking the leftover three digits as 7 + 9 + 3 = 19; the exponents step by 3, which walks the cycle backwards, so the block is 9, 7, 1, 3. Third trap: forgetting the +1 when counting terms gives 674 terms and last digit 6, which is not even on the list - so a solver landing on 6 should recount.",
+ "verification": "Ran a python3 script: sum(pow(7,e) for e in range(2,2025,3)) % 10 printed 7 (brute force), and it printed len(range(2,2025,3)) = 675 terms, 675 = 4*168 + 3, every one of the 168 blocks of 4 has digit-sum 20 (multiple of 10, 'blocks not ending in 0: []'), leftover exponents [2018, 2021, 2024] with last digits [9, 7, 1] summing to 17 -> last digit 7; it also printed the traps: stopping at 2015 gives 0 and a forward-read leftover gives 9.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "Stored prompt matches the printed picture word for word (same exponents 7^2 + 7^5 + 7^8 + ... + 7^2015 + 7^2021 + 7^2024 chain and the same options A-E), so no clause was missing and the paper version is what I solved. My cycle method, the teacher's board road (blocks of 4 killed off, leftovers 7^2018+7^2021+7^2024) and the key B. 7 all agree, and brute force confirms 7. Only illegibility note: in the board's final sum the middle of '9+7+1 = 17' is written squashed and I could not be 100% sure of the digit ORDER (it reads as '9+?+7 = 7'); the first digit 9, the final '= 7' and the red 'B' are clear, so the road and the total are unambiguous - I did not invent any board content beyond what is visible. Trivial wording note on the paper itself: option E reads 'None of above is correct' (missing 'the'), reproduced as printed."
+}

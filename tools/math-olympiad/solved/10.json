@@ -1,0 +1,33 @@
+{
+ "idx": 10,
+ "ref": "decamp2026d5-q08",
+ "key": "C. 6",
+ "board_readable": true,
+ "board_method": "Teacher circles the letter C at the top-left of the paper, then writes in red, left column: 'n+9 | n^2+9' and under it 'n+9 | n(n+9) - 9n + 9' (rewriting n^2+9 as n(n+9) - 9n + 9 so the n(n+9) part is an obvious multiple of n+9). Middle column: 'n+9 | 9n-9' (the leftover after the multiple is dropped), then 'n+9 | 90 = 2x3^2x5' (a second round of the same trick, subtracting 9(n+9) = 9n+81 from 9n-9, kills n and leaves 90; 90 is then prime-factorised). Right column: 'therefore n != 1,2,3,5,6,9' (shorthand for: the divisor n+9 cannot be any factor of 90 that is smaller than 10, since n is positive) and 'therefore n = 2x3x2 - 6', i.e. number of factors of 90 = (1+1)(2+1)(1+1) = 12, minus the 6 too-small ones = 6. The photo is cropped at the bottom, so the final written '= 6' after '2x3x2-6' is not visible (only the tip of the next stroke shows); everything else on the board is legible and the circled answer is C.",
+ "steps": [
+  "Read it straight: we want n + 9 to divide n^2 + 9 with no remainder, where n is a positive whole number.",
+  "Trick (in-and-out / subtract-a-multiple): if n+9 divides a number, it also divides that number plus or minus ANY multiple of n+9, so we are free to add or remove multiples of n+9.",
+  "n+9 divides n(n+9) = n^2 + 9n, because it is n copies of (n+9) - a guaranteed multiple.",
+  "So n+9 must divide (n^2 + 9n) - (n^2 + 9) = 9n - 9. The n^2 is gone.",
+  "Same move again: n+9 divides 9(n+9) = 9n + 81.",
+  "So n+9 must divide (9n + 81) - (9n - 9) = 90. Now the letter n has completely vanished - this is the whole point of the trick.",
+  "Key sentence: n + 9 has to be a factor of 90. That changes 'test infinitely many n' into 'look at one short list of factors'.",
+  "The reverse is true too, so we lose nothing: if n+9 divides 90 then it divides 9(n+9) - 90 = 9n - 9, then it divides (n^2+9n) - (9n-9) = n^2 + 9. The two conditions match exactly.",
+  "Prime factorise: 90 = 2 x 45 = 2 x 3 x 15 = 2 x 3^2 x 5.",
+  "Count the factors by choosing powers: 2^0 or 2^1 (2 ways) times 3^0, 3^1 or 3^2 (3 ways) times 5^0 or 5^1 (2 ways) = 2 x 3 x 2 = 12 factors.",
+  "List them to be safe: 1, 2, 3, 5, 6, 9, 10, 15, 18, 30, 45, 90 - that is 12, matching the count.",
+  "But n is positive, so n >= 1, which means n + 9 >= 10. A factor smaller than 10 can never equal n + 9.",
+  "Cross out the too-small factors 1, 2, 3, 5, 6, 9 - six of them go. This is the complement trick: count everything, then throw away the illegal ones.",
+  "Left over: 12 - 6 = 6 possible values of n + 9, namely 10, 15, 18, 30, 45, 90.",
+  "Turn each back into n by subtracting 9: 10 - 9 = 1, 15 - 9 = 6, 18 - 9 = 9, 30 - 9 = 21, 45 - 9 = 36, 90 - 9 = 81.",
+  "Check all six: 1^2 + 9 = 10 = 1 x 10, 6^2 + 9 = 45 = 3 x 15, 9^2 + 9 = 90 = 5 x 18, 21^2 + 9 = 450 = 15 x 30, 36^2 + 9 = 1305 = 29 x 45, 81^2 + 9 = 6570 = 73 x 90 - every one divides exactly.",
+  "A computer sweep of every n from 1 to 100000 found exactly these six and no others, so nothing hides further out.",
+  "So there are 6 positive integers n, and 6 is option C.",
+  "so the answer is C. 6"
+ ],
+ "trap": "Forgetting the size limit n + 9 >= 10: a child who finds 'n+9 is a factor of 90' and just counts factors gets 12, sees no 12 on the sheet, and picks E (None of above). The second most common slip is throwing away n = 1 as 'too small' (even though 1 + 9 = 10 is exactly allowed), leaving 5 and landing on B. A third: stopping one trick too early at 'n+9 divides 9n - 9' and concluding n+9 divides 9, which gives only n = 0 or none and pushes them to A or E.",
+ "verification": "Ran a python3 script that tested every n from 1 to 100000 for (n*n+9) % (n+9) == 0; it printed \"brute n<=100000: [1, 6, 9, 21, 36, 81] count = 6\", and the divisor route printed \"divisors of 90: [1, 2, 3, 5, 6, 9, 10, 15, 18, 30, 45, 90] count = 12\", \"divisors >= 10: [10, 15, 18, 30, 45, 90] count = 6\", \"n = d-9: [1, 6, 9, 21, 36, 81]\", \"tau(90) via exponents (1+1)(2+1)(1+1) = 12 minus 6 excluded = 6\", plus the six exact quotients 1, 3, 5, 15, 29, 73 - all confirmed.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "The stored prompt matches the printed paper word for word (\"How many positive integers n are there to make sum of n^2 + 9 divisible by the sum of n + 9?\" plus options A.4 B.5 C.6 D.7 E. None of above); the only extra thing on the paper is the '(4 marks)' label, which is not a clause, so nothing is missing - note that the words 'sum of' are meaningless filler in the original paper and both sides read 'n^2 + 9 divisible by n + 9', which is what I solved. On the board, the bottom edge of the photo clips the very end of the last line: the last legible text is 'therefore n = 2x3x2 - 6' and the resulting '= 6' itself is cut off (only the tip of one stroke is visible below it), so I read it as 12 - 6 = 6 which agrees with the circled C. Also note the board's 'n != 1,2,3,5,6,9' uses n loosely for the divisor n+9, not for the question's n - the question's n values are 1, 6, 9, 21, 36, 81, so a child copying that line literally could wrongly ban n = 1 and n = 6. Apart from that shorthand and the clipped final digit, the board, my own method and the key C. 6 all agree."
+}

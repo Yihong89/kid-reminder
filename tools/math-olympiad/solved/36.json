@@ -1,0 +1,32 @@
+{
+ "idx": 36,
+ "ref": "decamp2026d5-q09",
+ "key": "E. None of above",
+ "board_readable": true,
+ "board_method": "Teacher writes 'E' at the top left. Road: build the YEAR first from the digits, then make MMDD out of whatever digits are left over. Above a ruled magenta line the teacher lists the years 2025, 2040, 2041, 2042, 2045, each with a circled count at the left: 4, 2, 6, 4, 9. Next to the first three years they show one working sample date plus the list of months that work: '2025   1104   M: 01,04,10,11', '2040   1125   M: 11 12', '2041   1025   M: 01,02,05,10' (so 2025 -> 4 dates, 2040 -> 2 dates, 2041 -> 6 dates; 2042 gets 4 and 2045 gets 9 by the same month-by-month sweep). Below the line the teacher writes the mirror years 2050, 2051, 2052 and reuses the counts instead of recounting, because swapping the single 4 and single 5 between the year and the month-day block changes nothing. A brace to the left of the circled numbers is labelled 21, and at the bottom left comes the shortcut '21 x 2 + 4 = 46' with an arrow pointing up at the year list: take one year from each 4/5-twin pair (2 + 6 + 4 + 9 = 21), double it for the mirror years (21 x 2 = 42), then add the lone year's 4 dates -> 46. Final answer circled: E, since 46 is not among 32 / 36 / 38 / 40.",
+ "steps": [
+  "The stamp is year-month-day, so the 8 digits must fill YYYY MM DD: 4 digits for the year, 4 for month and day, each digit used exactly once.",
+  "Sort our digits so nothing gets lost: two 0s, two 1s, two 2s, one 4, one 5 (that is 2,0,2,4,1,1,0,5).",
+  "Every year we will ever write in this lifetime starts with 20, and we do own a 2 and a 0, so fix the first two digits as 2 and 0 and keep 0,1,1,2,4,5 to build the rest.",
+  "Andy lives until 05/11/2074 (2024 + 50 = 2074), and the question says AFTER today, so today 05/11/2024 itself does not count.",
+  "Years we can build with 20 plus two of the leftover digits, in order: 2025, 2040, 2041, 2042, 2045, 2050, 2051, 2052, 2054. Nothing past 2054 is possible, so the 2074 deadline never bites.",
+  "Year 2024 is also buildable, but its leftovers are 0,1,1,5 which only make 01/15, 05/11, 10/15, 11/05 - all on or before today - so 2024 gives 0 dates. That is why the list starts at 2025.",
+  "Rule for the last four digits: the first two must be a real month 01-12 and the last two a real day. A 4 or 5 sitting in the tens place of the day gives 40,41,42,50,51,52 which are too big, so those orders die.",
+  "2045 leaves 0,1,1,2. Real months from these: 01, 02, 10, 11, 12 (20 and 21 are not months). Days: 01/12, 01/21, 02/11, 10/12, 10/21, 11/02, 11/20, 12/01, 12/10 = 9 dates.",
+  "2041 leaves 0,1,2,5. Days that survive: 01/25, 02/15, 05/12, 05/21, 10/25, 12/05 = 6 dates (12/50, 10/52, 01/52 all fail the day test).",
+  "2040 leaves 1,1,2,5, and the only real months are 11 and 12: 11/25 and 12/15 = 2 dates.",
+  "2025 leaves 0,1,1,4: 01/14, 04/11, 10/14, 11/04 = 4 dates (day 41 and day 40 are too big).",
+  "2042 leaves 0,1,1,5: 01/15, 05/11, 10/15, 11/05 = 4 dates. The 11/05 here is fine - it is 18 years after today, not today.",
+  "Now the twin trick (symmetry), which saves half the work: swap the year's 4 with its 5 and the only thing that changes is month 04 turning into month 05 - both are real months - and the bad days 41,42,40 turn into 51,52,50, still too big. So the count is unchanged: 2050 = 2040 = 2, 2051 = 2041 = 6, 2052 = 2042 = 4.",
+  "2054 needs no counting at all: the year 2054 uses the same four digits 2,0,5,4 that 2045 uses, just shuffled, so it leaves the same 0,1,1,2 and gives the same 9 dates.",
+  "Add the first block: 4 + 2 + 6 + 4 + 9 = 25 dates (2025, 2040, 2041, 2042, 2045).",
+  "Add the twin block: 2 + 6 + 4 + 9 = 21 dates (2050, 2051, 2052, 2054).",
+  "Total: 25 + 21 = 46 dates. The board's shorter road says the same thing: 21 x 2 + 4 = 46 - double the four paired years (42) and add the lone year 2025's 4 dates.",
+  "46 is not 32, not 36, not 38, not 40, so the answer is E. None of above."
+ ],
+ "trap": "D. 40 - a child who drops one whole year, usually 2051 (it looks already used up because 2041 was listed just above it), loses exactly 6 dates: 46 - 6 = 40, and 40 is sitting there as option D. Second most common is C. 38: forget the last year 2054 (-9) but wrongly count today's own stamp 20241105 (+1), giving 46 - 9 + 1 = 38. Note that merely forgetting 'after today' or stopping at 2050 gives 47 or 27, which still land on E by luck.",
+ "verification": "Ran python3 /tmp/drill/check36.py: it loops over all 5040 distinct arrangements of 2,0,2,4,1,1,0,5, reads them as YYYYMMDD and validates each with datetime.date in (2024-11-05, 2074-11-05]; it printed 'total after today, within 50 years: 46' with per-year split 2025:4, 2040:2, 2041:6, 2042:4, 2045:9, 2050:2, 2051:6, 2052:4, 2054:9, and 'if today were included: 47'. A second script /tmp/drill/trap36.py confirmed the 4<->5 swap gives equal month-day counts for every leftover family and that dropping 2051 (or 2041) prints 40.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "Stored prompt matches the printed picture word for word (November 05, 2024 / 20241105 / another 50 years / digits 2,0,2,4,1,1,0,5 / options A-E), so no missing clause. The board is legible, but two loose spots, reported not invented away: (1) the brace labelled 21 spans five circled numbers 4,2,6,4,9 which sum to 25, so '21 x 2 + 4 = 46' is only self-consistent if 21 means 2+6+4+9 (the four years whose 4/5 twin year also falls after today) and the +4 is the lone year 2025 - equivalently the +4 could be 2042, both counts are 4, and the board never writes which one; (2) the year 2054 is not written anywhere on the board (the lower list reads 2050, 2051, 2052), so its 9 dates are folded into the doubling without being listed. Both readings still give 46, which my exhaustive check confirms, and the board's letter E agrees with the key, so board, my method and the key all point the same way."
+}

@@ -1,0 +1,31 @@
+{
+ "idx": 60,
+ "ref": "decamp2026d7-q08",
+ "key": "C. 51",
+ "board_readable": false,
+ "board_method": "Teacher marks the answer 'C' in pink. In blue on the figure she drops height segments h1 (from B), h2 (from E), h3 (toward C/D) and writes h2 = 1/2(h1 + h3), the midpoint-height fact because E is the midpoint of BC. In red she builds the shaded region as S_△ADE minus the blank S_△AOD, expanding via a line like '= 1/2(S_△AOD + S_△ABD + S_△AOD + S_△ODC)' then '= 1/2(S_△AOD + S_△ODC) + S_△AOD' with a cancellation cross under the first bracket (the exact triangle names inside these two red brackets are smudged/ambiguous). Final pink line, fully legible: '∴ S_shade = 1/2 × (30+72) = 51'. So her road is: midpoint halves the relevant height/area combination, so shaded area is exactly half the sum of the two given triangles.",
+ "steps": [
+  "Diagonals AC and BD meet at O, cutting quadrilateral ABCD into 4 triangles: AOB, BOC, COD, DOA.",
+  "We know △AOB = 30 and △COD = 72; call the unknowns △BOC = x and △DOA = y.",
+  "From the figure, the shaded part is triangle ADE with the blank triangle AOD (next to side AD) removed, so shaded = △ADE − △AOD.",
+  "Use the complement (in-and-out) idea: △ADE = whole quadrilateral − △ABE − △DCE.",
+  "E is the midpoint of BC, so BE = EC — each base is half of BC.",
+  "Triangles ABE and ABC share vertex A and have bases on the same line BC, so their heights from A are equal; same height but half the base means half the area.",
+  "So △ABE = 1/2 × △ABC = 1/2 × (30 + x).",
+  "Same trick from vertex D: △DCE = 1/2 × △DBC = 1/2 × (72 + x).",
+  "Whole quadrilateral = 30 + x + 72 + y (the four pieces around O).",
+  "So △ADE = (30 + x + 72 + y) − 1/2(30 + x) − 1/2(72 + x).",
+  "Halve each bracket: 1/2(30 + x) = 15 + x/2 and 1/2(72 + x) = 36 + x/2.",
+  "Then △ADE = 30 + x + 72 + y − 15 − x/2 − 36 − x/2 = 51 + y, because x − x/2 − x/2 = 0 — the unknown x cancels.",
+  "Now remove the blank piece: shaded = (51 + y) − y = 51 — the unknown y cancels too.",
+  "This is the cancellation trick: neither unknown area was ever needed; the shaded part is always exactly 1/2(30 + 72).",
+  "Check with coordinates: A(−6,0), B(0,10), C(12,0), D(0,−12) gives △AOB = 1/2×6×10 = 30 and △COD = 1/2×12×12 = 72, matching the given numbers.",
+  "Then E = ((0+12)/2, (10+0)/2) = (6,5), and the shoelace formula on the shaded corners (0,0),(−6,0),(6,5),(0,−12) gives 51.0.",
+  "so the answer is C. 51"
+ ],
+ "trap": "A careless child adds 30 + 72 = 102 straight away and picks A, forgetting the midpoint E makes the shaded area only half of that sum; another common slip is answering 72 (option B) by assuming the shaded part equals △COD by symmetry, which the figure does not support.",
+ "verification": "Ran a python3 exact-fraction shoelace script: with A(−6,0), B(0,10), C(12,0), D(0,−12), O(0,0), E(6,5) it printed [AOB]=30, [COD]=72, [ADE]=87, 51+[AOD]=87 (formula holds), shaded quadrilateral O-A-E-D area = 51.0; a second configuration A(−10,0), B(0,6), C(24,0), D(0,−6) also printed shaded = 51.0.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "The stored prompt matches the printed picture word for word; however the exact extent of the shaded part (quadrilateral A-E-D bounded by segments AE, ED and the diagonals back through O to A, i.e. triangle ADE minus blank triangle AOD) appears only in the figure, so I solved the paper version using the figure as definition. The board's two red middle lines are partially smudged — the exact triangle names inside the first bracket (reads S_△AOD + S_△ABD or S_△ABO) and the struck-through cancellation marks are not fully legible, so board_readable is set false; the blue midpoint-height relation h2 = 1/2(h1+h3) and the final pink line 'S_shade = 1/2 × (30+72) = 51' are clear and agree with my method and the key."
+}

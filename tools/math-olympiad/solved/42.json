@@ -1,0 +1,32 @@
+{
+ "idx": 42,
+ "ref": "decamp2026d6-q23",
+ "key": "1243",
+ "board_readable": true,
+ "board_method": "The teacher's board shows no working: in the blank after 'areas?' the teacher wrote '1243' in pink pen, and underneath wrote the note 'same as mock 2' (meaning this question is done the same way as mock paper 2). No arithmetic, grid labels, or intermediate counts appear on the board, so the child-facing steps below are my own reconstruction of the standard method this note points to (count all rectangles, then remove the ones covering shaded squares).",
+ "steps": [
+  "Count the grid on the paper carefully: there are 13 columns and 7 rows of small squares (the note '14 columns' actually counted the 14 vertical lines, not the squares).",
+  "Trick: EVERY rectangle is decided by just 4 boundary lines — a top line, a bottom line, a left line and a right line. So we count rectangles by counting ways to pick these lines.",
+  "A 7-row grid has 8 horizontal lines; a 13-column grid has 14 vertical lines.",
+  "Pick 2 horizontal lines out of 8: 8 * 7 / 2 = 28 ways (each pair is the top and bottom of exactly one rectangle).",
+  "Pick 2 vertical lines out of 14: 14 * 13 / 2 = 91 ways.",
+  "Total rectangles of every size = 28 * 91 = 2548.",
+  "Now use the COMPLEMENT method: count the 'bad' rectangles that cover at least one shaded square, then subtract from 2548.",
+  "A rectangle covers the shaded square in row r, column c exactly when its top line is one of the r lines above it, its bottom line one of the 8-r lines below, its left line one of the c lines to its left, and its right line one of the 14-c lines to its right, so the count is r*(8-r)*c*(14-c).",
+  "Shaded squares are at (row 3, col 5), (row 3, col 9), (row 5, col 7), so the three counts are 3*5*5*9 = 675, 3*5*9*5 = 675, and 5*3*7*7 = 735; total = 675 + 675 + 735 = 2085.",
+  "Stop — some rectangles got counted twice (the ones covering two shaded squares), so use inclusion-exclusion: subtract the double-counted ones.",
+  "Covering both (3,5) and (3,9): top 3 ways, bottom 5 ways, left of col 5 gives 5 ways, right of col 9 gives 5 ways: 3*5*5*5 = 375.",
+  "Covering both (3,5) and (5,7): top 3 ways, bottom (row 5 or below) 3 ways, left of col 5 gives 5 ways, right of col 7 gives 7 ways: 3*3*5*7 = 315.",
+  "Covering both (3,9) and (5,7): top 3, bottom 3, left of col 7 gives 7 ways, right of col 9 gives 5 ways: 3*3*7*5 = 315.",
+  "Subtract the pairs: 2085 - (375 + 315 + 315) = 2085 - 1005 = 1080.",
+  "But rectangles covering ALL THREE shaded squares were subtracted one time too many, so add them back once: top 3, bottom 3, left of col 5 gives 5, right of col 9 gives 5: 3*3*5*5 = 225, so bad rectangles = 1080 + 225 = 1305.",
+  "Clean rectangles without any shading = 2548 - 1305 = 1243.",
+  "A computer check that tests every one of the 2548 rectangles one by one also prints 1243, so the inclusion-exclusion answer is confirmed.",
+  "so the answer is 1243"
+ ],
+ "trap": "Two traps. (1) A child who believes the '14 columns' note instead of counting squares gets total 2940 and 1458 clean rectangles instead of 1243. (2) A child who forgets inclusion-exclusion and just subtracts the single-square counts gets 2548 - 2085 = 463 (too small, because rectangles covering two shaded squares were removed twice); stopping one step early and forgetting to add the triple back gives 2548 - 1080 = 1468 (too big).",
+ "verification": "Ran a python3 script (itertools.brute force over all C(8,2)*C(14,2)=2548 line-pair rectangles, plus the inclusion-exclusion formula) on the 13x7 grid with shaded cells (3,5),(3,9),(5,7); it printed 'total: 2548', 'bad (IE): 1305', 'good: 1243' and 'brute force unshaded rectangles: 1243'.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "The stored prompt's parenthetical says '14 columns x 7 rows' but the printed picture clearly shows 13 columns x 7 rows (14 vertical lines were mistaken for 14 columns). I solved the PAPER version (13 columns), and it gives exactly 1243, which matches the teacher's key, so the picture is correct and the parenthetical is wrong. Also, the board contains only the answer '1243' and the note 'same as mock 2' with no visible working, so the step-by-step method is my own reconstruction (complement + inclusion-exclusion), not a transcription of board arithmetic."
+}

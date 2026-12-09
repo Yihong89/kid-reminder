@@ -1,0 +1,27 @@
+{
+ "idx": 52,
+ "ref": "decamp2026d4-q05",
+ "key": "B. 18",
+ "board_readable": true,
+ "board_method": "Teacher's handwritten board (red ink), transcribed faithfully: (1) A big red 'B' at the top-left = the chosen option. (2) On the figure, above the line AC: '13' written between A and E (labelling the whole base AC = 13, the given), and '4' written above segment EC. (3) '4' written beside the vertical segment ED. (4) A red vertical segment drawn from a point on AC straight down to B, labelled '8', with the words 'height = 8' written to its left (that is the height of triangle ABC from B onto base AC). (5) At the bottom right the final computation as a fraction: '9 x 4' over '2', with an underline, then '= 18'. So the teacher's road is: get the height of ABC from the area (2*52/13 = 8); halve it at the midpoint D to get DE = 4; use the 45-degree right triangle DEC to get EC = DE = 4; get AE = 13 - 4 = 9; shaded = 9*4/2 = 18. Nothing on the board is illegible.",
+ "steps": [
+  "Look at the picture: the grey shaded shape is triangle AED - its base AE lies flat on AC, and DE is its height because the question says DE is perpendicular to AC.",
+  "Trick 1 (work backwards from the area formula): area = 1/2 x base x height, so height = 2 x area / base. This is just undoing the formula, nothing new.",
+  "Use AC = 13 as the base of the big triangle ABC: height from B down to AC = 2 x 52 / 13 = 104 / 13 = 8 cm. (This is the red 8 on the board.)",
+  "Trick 2 (midpoint halves the height): D is the midpoint of BC. B sits 8 cm away from line AC and C sits 0 cm away (it is ON the line), and distance to a straight line changes evenly as you slide along a straight segment, so halfway along BC is 8 / 2 = 4 cm away.",
+  "So DE = 4 cm.",
+  "Trick 3 (a 45-degree right triangle is half a square, so it is isosceles): in triangle DEC, angle DEC = 90 and angle C = 45, so angle EDC = 180 - 90 - 45 = 45.",
+  "Two equal angles means two equal sides, so EC = DE = 4 cm.",
+  "Now cut the base into two pieces: AE = AC - EC = 13 - 4 = 9 cm.",
+  "Shaded triangle AED = 1/2 x base x height = 1/2 x 9 x 4 = 36 / 2 = 18 cm^2.",
+  "CHECK with the complement method (add the other pieces up to the whole): triangles ABD and ABC share the height from A to line BC, and BD is half of BC, so ABD = 52 / 2 = 26 cm^2.",
+  "Triangle DEC = 1/2 x EC x DE = 1/2 x 4 x 4 = 16 / 2 = 8 cm^2.",
+  "The two cuts AD and DE chop ABC into exactly three pieces, so shaded = 52 - 26 - 8 = 52 - 34 = 18 cm^2 - the same number, so the answer stands.",
+  "so the answer is B. 18"
+ ],
+ "trap": "C. 20 - a careless child forgets that D is the MIDPOINT and uses the full height 8 as DE. Then EC = 8 too (45-degree rule), AE = 13 - 8 = 5, and 1/2 x 5 x 8 = 20, which is right there as option C. Second trap: getting the big height by 52 / 13 = 4 instead of 2 x 52 / 13 = 8 (forgetting to undo the 1/2), which gives DE = 2, AE = 13 - 2 = 11 and 1/2 x 11 x 2 = 11, so the child wrongly picks E (none of the above).",
+ "verification": "Ran a python3 script (exact Fractions + shoelace area + a scan of B's x-coordinate from 0.01 to 26.00 on both sides of AC) that forced area(ABC) = 52 with AC = 13 and angle C = 45: it printed solutions only at B = (5,-8) and its mirror (5,8), with D = (9,-4), E = (9,0), DE = 4, EC = 4, AE = 9, shaded(AED) = 18.0, pieces 18 + 26 + 8 = 52.0, angleC = 45.0 and angles summing to 180; of the options {16,18,20,22} only 18 evaluated True.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "The stored prompt matches the printed picture word for word (only the mark label '(4分)' and the figure itself are not in the text), so nothing was missing on Day 4's q05. One thing to flag: the words 'the shaded region' only identify a triangle because of the picture - the text alone never names it - so the child must read the figure to know the shaded shape is triangle AED, and I solved that paper version. Minor board note (not an illegibility): the teacher writes '13' over the part AE rather than centred over the whole AC, but the final line '9 x 4 / 2 = 18' fixes its meaning as AC = 13 with AE = 13 - 4 = 9, which is the same road I took."
+}

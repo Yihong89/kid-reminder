@@ -1,0 +1,31 @@
+{
+ "idx": 61,
+ "ref": "decamp2026d7-q23",
+ "key": "90/13",
+ "board_readable": true,
+ "board_method": "Teacher's red writing, in order. (1) Convert the given ratios to whole numbers: AD : DB = 3 : 2 and AE : EC = 2 : 1, and on the figure tick AB into 3+2 parts and AC into 2+1 parts, labelling triangle AOD '36' and AOE '20' (a small red label by D, presumably '24', is half-scratched). (2) Split the two known areas by the drawn segments OD and OE: S(AOE) = 20, S(OEC) = 10, S(AOD) = 3/5 x 60 = 36, S(BDO) = 2/5 x 60 = 24 (same-altitude pieces along the sides). (3) Corner triangle: S(ADE) = (2x3)/(5x3) x 180 = 6 x 12 = 72, i.e. (3/5)(2/3) of the whole triangle by the shared-angle rule. (4) Cevian ratio on line OB using the common base DE: OM/MB = S(ODE)/S(BDE) = (72 - 36 - 20)/(180 x 2/3 x 2/5) = 16/48 = 1/3. (5) Same on line OC: ON/NC = S(ODE)/S(DEC) = (72 - 36 - 20)/((3/5) x 180 x 1/3) = 16/36 = 4/9. (6) Shared angle at O: the line reads S(OMN)/S(OBC) = (OM/..) x (ON/..) = 4/(4x13) = 1/13 — the numbers used are the whole-segment ratios OM:OB = 1:4 and ON:OC = 4:13, product 1/4 x 4/13 = 1/13. (7) Final: S(OMN) = 1/13 x 90 = 90/13. A red note at the very top of the board is cut off by the image edge (looks like 'non-select - 5'); the worked solution itself is fully legible.",
+ "steps": [
+  "Whole triangle: [ABC] = 30 + 60 + 90 = 180, because the three triangles around inside point O tile ABC with no gaps and no overlap.",
+  "Read the figure: D is on AB, E is on AC, segment DE is drawn, and OB crosses DE at M while OC crosses DE at N. We want triangle OMN.",
+  "Turn the decimal into a ratio: AD = 1.5 DB means AD:DB = 1.5:1 = 3:2, so AD/AB = 3/5 and DB/AB = 2/5.",
+  "AE = 2 EC means AE:EC = 2:1, so AE/AC = 2/3 and EC/AC = 1/3.",
+  "Cut [OAB] = 60 by segment OD: triangles AOD and BDO have the same height from O, so their areas go like their bases on line AB: [AOD] = 3/5 x 60 = 36 and [BDO] = 2/5 x 60 = 24.",
+  "Cut [OAC] = 30 by segment OE the same way: [AOE] = 2/3 x 30 = 20 and [OEC] = 1/3 x 30 = 10.",
+  "Triangle ADE shares angle A with ABC, and its two sides along AB and AC are 3/5 and 2/3 of ABC's sides, so by the shared-angle area ratio [ADE] = 3/5 x 2/3 x 180 = 72.",
+  "O sits inside triangle ADE, so [ADE] = [AOD] + [AOE] + [ODE]; subtract to find the leftover piece: [ODE] = 72 - 36 - 20 = 16.",
+  "Key trick: triangles ODE and BDE share the base DE, so their areas go like their heights; and since line OB crosses DE at M, those heights go like OM:MB (similar right triangles).",
+  "[BDE]: triangles BDE and ADE share vertex E with bases DB and AD on line AB, so [BDE] = DB/AD x [ADE] = 2/3 x 72 = 48.",
+  "So OM:MB = 16:48 = 1:3, which means OM:OB = 1:(1+3) = 1:4, i.e. OM/OB = 1/4.",
+  "[DEC] in two hops: [DAC] = AD/AB x [ABC] = 3/5 x 180 = 108 (base AD vs AB, same height from C), then [DEC] = EC/AC x [DAC] = 1/3 x 108 = 36 (base EC vs AC, same height from D).",
+  "Same shared-base trick on the other side: [ODE] and [DEC] share base DE, so ON:NC = 16:36 = 4:9, which means ON/OC = 4/(4+9) = 4/13.",
+  "Triangles OMN and OBC have the same angle at O (M lies on OB, N lies on OC), and for a shared angle the area ratio is the product of the side ratios: [OMN]/[OBC] = (OM/OB) x (ON/OC) = 1/4 x 4/13 = 1/13.",
+  "So [OMN] = 1/13 x [OBC] = 1/13 x 90 = 90/13.",
+  "Computer check with exact fractions (lines intersected, shoelace formula, 496 random triangle shapes): [ODE] = 16, OM:MB = 1:3, ON:NC = 4:9 and [OMN] = 90/13 every time, exactly as on the teacher's board.",
+  "so the answer is 90/13"
+ ],
+ "trap": "The trap is using the split ratios as if they were whole-segment ratios: OM:MB = 1:3 gives OM/OB = 1/4, not 1/3, and ON:NC = 4:9 gives ON/OC = 4/13, not 4/9. A child who plugs 1/3 and 4/9 straight into the shared-angle formula gets 1/3 x 4/9 x 90 = 40/3 (~13.3) instead of 90/13 (~6.9). A second trap: forgetting the subtraction [ODE] = 72 - 36 - 20 = 16 and using [ADE] = 72 in its place.",
+ "verification": "Ran /tmp/drill/check61.py and /tmp/drill/check61b.py (Python 3, exact Fraction arithmetic: O from area-coordinates 90:30:60, D = A + 3/5(B-A), E = A + 2/3(C-A), line intersections, shoelace): printed [ABC] = 180, sub-areas 90/30/60, [ADE] = 72, [ODE] = 16, [BDE] = 48, [DEC] = 36, OM:MB = 1:3, ON:NC = 4:9, [OMN] = 90/13 (match: True), and 496/496 random triangle shapes all gave exactly 90/13 when [ABC] = 180.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "Stored prompt matches the printed text word for word, including the 'trianlge' typo which the pack already flags. However, the prompt never says in words what M and N are: the picture supplies the definition (OB meets DE at M, OC meets DE at N), so I solved that paper/figure version — it reproduces the key 90/13 exactly, confirming the reading. On the board, two minor items are not fully legible: a small red area label next to D in the figure (reads as 24) and a red note cut off at the very top edge of the image (looks like 'non-select - 5'); the worked solution itself is fully legible and every number in it was re-derived and confirmed by my own exact computation."
+}

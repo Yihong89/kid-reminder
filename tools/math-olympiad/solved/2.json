@@ -1,0 +1,30 @@
+{
+ "idx": 2,
+ "ref": "decamp2026d1-q11",
+ "key": "9",
+ "board_readable": true,
+ "board_method": "Teacher's board, in order. (1) The blank in the question is filled in by hand with 9. (2) Left column, a tally of how many digits each block of squares contributes, split by the number of digits in the square: '1^2~3^2 : 3' (the three 1-digit squares 1,4,9 give 3 digits); '4^2~9^2 : 12' (the six 2-digit squares 16...81 give 12 digits); '10^2~31^2 : 22x3 = 66' (the twenty-two 3-digit squares give 66 digits); '32^2~x^2 : (x-32+1)x4' for the 4-digit squares, with '54x4 = 216' written under it. (3) A big curly brace gathers the column into one equation: '81 + 4(x-31) = 300' (81 = 3 + 12 + 66 is every digit up to 31^2), then '4(x-31) = 219', then 'x-31 = 55' written with an approx sign (219/4 = 54.75, rounded up), then 'x = 86'. (4) Right-hand side: '86x86 = 7396' with a small triangle drawn under the product, presumably marking the digit reached. So the road is: count digits block by block until you get close to 300, solve for which square the 300th digit falls in, then read the digit off that square. Final answer on the board: 9.",
+ "steps": [
+  "Trick: sort the squares into blocks by how many digits each square has, because then every square in one block costs exactly the same number of digits.",
+  "1-digit squares: 1, 4, 9 (that is 1^2, 2^2, 3^2), so 3 squares x 1 digit = 3 digits.",
+  "2-digit squares: 4^2 = 16 up to 9^2 = 81, that is 9 - 4 + 1 = 6 squares, so 6 x 2 = 12 digits.",
+  "Running total after the 2-digit block: 3 + 12 = 15 digits.",
+  "3-digit squares start at 10^2 = 100 and stop at 31^2 = 961, because 32^2 = 1024 already has 4 digits.",
+  "Count them the careful way: 31 - 10 + 1 = 22 squares, so 22 x 3 = 66 digits.",
+  "Running total through 31^2: 15 + 66 = 81, so digit number 81 is the last digit of 961.",
+  "The 300th digit is further right, so keep going: 300 - 81 = 219 more digits to count, and now every square costs 4 digits.",
+  "Divide with remainder (this is the in-and-out step): 219 / 4 = 54 remainder 3, since 54 x 4 = 216 and 216 + 3 = 219.",
+  "Meaning: 54 whole 4-digit squares slide past, and then we step only 3 digits into the 55th square.",
+  "The 4-digit squares start at 32^2, so 54 of them are 32^2, 33^2, ..., 85^2 (check: 85 - 32 + 1 = 54).",
+  "Check the total: 81 + 54 x 4 = 81 + 216 = 297, so digit 297 is the last digit of 85^2 = 7225.",
+  "Digit 300 is NOT inside 85^2 - it is 3 digits into the very next square, 86^2.",
+  "Compute 86^2 the easy way: 86 x 86 = 86 x 80 + 86 x 6 = 6880 + 516 = 7396.",
+  "Lay its digits after place 297: place 298 = 7, place 299 = 3, place 300 = 9, place 301 = 6.",
+  "The 3rd digit of 7396 is 9, so the answer is 9."
+ ],
+ "trap": "The fencepost trap at the very last step: a careless child stops at '54 squares = 32^2 ... 85^2' and then reads a digit out of 85^2 = 7225 instead of the next square, writing 2 (or 5). But 81 + 216 = 297 only gets you to the END of 85^2, so 300 is 3 digits into 86^2 = 7396. A second common trap is counting the 3-digit block as 31 - 10 = 21 squares instead of 22; that gives 15 + 63 = 78, then 300 - 78 = 222 = 55 x 4 + 2, and the child lands on 87^2 = 7569 and writes 5. Off-by-one in either the block count or the final square changes the digit.",
+ "verification": "Ran a python3 script that (a) rebuilt each digit-length block with math.isqrt and (b) brute-force checked by joining str(i*i) for i = 1..399 into one string; it printed 'check 3 + 12 + 66 = 81', '219 = 54*4 + 3', '86^2 = 7396', '300th digit (1-based) = 9' and the surrounding digits '705672257396756977447', so digit 300 is the 9 inside ...7396..., matching the key.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "No missing clause: the printed picture matches the stored prompt word for word (the paper even has the typo 'wriiten' for 'written'; the count 149162536... and '300th digit' are identical, so the paper version and stored version have the same answer). Board is legible throughout; two small things worth flagging: the teacher writes 'x-31 = 55' with an approx sign because 219/4 = 54.75, so the exact remainder step (219 = 54 x 4 + 3, i.e. read the 3rd digit) is left implicit, and the small triangle under 7396 is drawn close to the '9' but its exact intent cannot be proved from the photo. My own method, the teacher's road and the key 9 all agree."
+}

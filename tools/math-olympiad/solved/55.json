@@ -1,0 +1,29 @@
+{
+ "idx": 55,
+ "ref": "decamp2026d6-q02",
+ "key": "A. 72°",
+ "board_readable": false,
+ "board_method": "Teacher circles the answer 'A' at the left of the question. The red working on the right reads, line by line: '∠1+∠2+∠3 = 180-108 = 72°'; then '∠BOC = 360-∠1-∠2-2×108°-∠3'; then '= 360-180-108 = 72°'; then '∠EOC = 108°'; then '∠BOC = 72°'. So her road is: first pin the sum ∠1+∠2+∠3 = 180-108 = 72 (108 being a regular pentagon interior angle), then get ∠BOC by subtracting ∠1, ∠2, ∠3 and two pentagon angles (2×108) from a full turn of 360, landing on 72; she also states ∠EOC = 108 and confirms ∠BOC = 72. What is NOT visible: where ∠1, ∠2, ∠3 are marked on the figure (the figure is cropped away below the top edge), and a magenta note at the very top of the image that is cut off and illegible. I do not invent what those say; the label mapping I use below (∠1=∠ABE, ∠2=∠BEA, ∠3=∠BAC) is my own inference that makes her first line exactly true via △ABE, not a claim about the board.",
+ "steps": [
+  "A regular pentagon's angles add to (5-2) x 180 = 540, so each interior angle = 540 ÷ 5 = 108°.",
+  "Both pentagons meet at vertex A: the left one has sides AB and AD with ∠DAB = 108°, the right one has sides AE and AC with ∠EAC = 108°.",
+  "The trick (the TURN trick): imagine spinning the whole picture about point A by 108°, the way that swings ray AB onto ray AD — allowed because ∠DAB is exactly 108°.",
+  "The spin lands B exactly on D, because AB = AD (they are sides of the same regular pentagon, so equal lengths).",
+  "The same 108° spin swings ray AE onto ray AC, because ∠EAC is also 108° — that is the magic of two regular pentagons: their corner angles match the turn.",
+  "The spin lands E exactly on C, because AE = AC (sides of the right pentagon).",
+  "So segment BE is carried exactly onto segment DC — line DC is line BE after a 108° turn. Sizes of the two pentagons never matter.",
+  "A line and the copy it turns into always cross at the turning angle, because direction changes by exactly the turn and sliding a line to the crossing point does not change the angle between two lines.",
+  "Here the crossing point is O, and since E turns into C, the turn from ray OE to ray OC measures the full turn: ∠EOC = 108° (the wide angle, matching the picture).",
+  "B, O, E lie on one straight line, so ∠BOC and ∠EOC are angles on a line and must add to 180°.",
+  "Therefore ∠BOC = 180° - 108° = 72°.",
+  "Check the teacher's road: in triangle ABE the angles add to 180°, and ∠BAE = ∠BAC + ∠CAE = ∠BAC + 108°, so ∠ABE + ∠BEA + ∠BAC = 180° - 108° = 72° — this is exactly her line '∠1+∠2+∠3 = 180-108 = 72°' with ∠1=∠ABE, ∠2=∠BEA, ∠3=∠BAC.",
+  "Her next line, ∠BOC = 360 - (∠1+∠2+∠3) - 2×108 = 360 - 72 - 216 = 72, gives the same 72°.",
+  "Computer check: 424 different pentagon sizes and gaps (with O inside both segments, as the paper draws it) all print ∠BOC = 72.0° — the answer never moves.",
+  "so the answer is A. 72°"
+ ],
+ "trap": "B. 108° — a careless child writes the pentagon's interior angle (or the wide angle ∠EOC at O) straight down instead of the angle ∠BOC actually asked for, forgetting that ∠BOC is the supplement on the straight line BE: 180° - 108° = 72°.",
+ "verification": "Ran a python3 sweep placing pentagons ABHFD and ACIGE sharing vertex A (ray AB=0°, AD=-108°, AC=θ, AE=θ+108°) over 424 combinations of gap angle θ (10°-66°) and side lengths (0.6-2.0): in every configuration where O lies strictly inside segments BE and CD it printed ∠BOC = 72.0° and ∠EOC = 108.0° (exception count: 0), and the -108° rotation about A mapped B→D and E→C exactly, matching key A.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "Two honesty notes. (1) board_readable=false: a magenta note cut off at the very top of the answer image is illegible, and the figure where ∠1/∠2/∠3 are labelled is cropped out, so I cannot quote how the teacher marked those angles — the legible red equations themselves are transcribed verbatim and their arithmetic checks out (180-108=72; 360-72-216=72; 360-180-108=72). (2) Printed paper vs stored prompt: I compared word by word and the stored prompt matches the paper exactly ('Two regular pentagons are connected by line BC, forming △ABC. Lines BE and CD intersect at point O. So the ∠BOC = ___°'), no missing clause; only the '(4分)' mark is dropped, which is not part of the maths. My independent rotation method and the teacher's final values (∠EOC=108°, ∠BOC=72°, choice A) and the key all agree, so confident=true."
+}

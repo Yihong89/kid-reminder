@@ -1,0 +1,28 @@
+{
+ "idx": 54,
+ "ref": "decamp2026d5-q21",
+ "key": "95",
+ "board_readable": true,
+ "board_method": "Teacher extends the two slanted sides containing A and B upward past the hexagon until they meet at an apex O above it (the top side of the hexagon then cuts off a small triangle ODE, where D and E are the hexagon's two top vertices). Tick marks on the extended slant lines show lengths 2 (apex to hexagon vertex), 2 (other side apex to vertex), and 1 (vertex down to midpoint B). Then four lines: (1) triangle ODE = 1/6 x 240 = 40 (the cap triangle is an equilateral triangle congruent to one of the 6 unit triangles of the hexagon); (2) triangle OAB = 40 x 9/4 = 90 (similar triangles OAB and ODE with side ratio 3:2, areas go as the square); (3) S_ABDE = 90 - 40 = 50 (trapezoid strip between AB and the top side = big triangle minus cap); (4) Shade = (240 - 50)/2 = 95 (remove the strip from the hexagon, then halve by the mirror symmetry across vertical line MC).",
+ "steps": [
+  "Trick for this problem: extend two sides to build a big triangle, then use similar triangles and symmetry.",
+  "Split the regular hexagon from its centre into 6 equilateral triangles: 240 / 6 = 40, so each unit triangle has area 40.",
+  "Extend the slanted side through A and the slanted side through B upward until they meet at a point O above the hexagon.",
+  "Call the hexagon's two top vertices D and E. Triangle ODE is an equilateral triangle with the SAME side length as the hexagon's side, so it equals one unit triangle: ODE = 40.",
+  "Read lengths along a slant line: O to a vertex is a full side = 2 parts, and from that vertex down to the midpoint A (or B) is half a side = 1 part, so OA = 3 parts when OD = 2 parts.",
+  "AB and DE are both horizontal (A and B sit at the same height by left-right symmetry), so AB is parallel to DE.",
+  "Because AB is parallel to DE, triangle OAB is similar to triangle ODE (they share the angle at O and matching angles at A/D and B/E).",
+  "Area trick for similar shapes: areas scale as the square of the side ratio, so OAB = ODE x (3/2)^2 = 40 x 9/4 = 90.",
+  "Now use the complement: the strip between AB and the top side (trapezoid ABDE) = big triangle minus cap = 90 - 40 = 50.",
+  "Peel that strip off the hexagon: the part of the hexagon below line AB is 240 - 50 = 190.",
+  "Line MC is a mirror line: M and C both lie on the vertical axis through the centre, so the piece below AB splits into two identical halves.",
+  "The shaded pentagon (A, M, C, bottom-left vertex, left vertex) is exactly the left half.",
+  "So shaded = 190 / 2 = 95.",
+  "so the answer is 95"
+ ],
+ "trap": "A careless child sees MC as a symmetry line and just halves the hexagon: 240 / 2 = 120. But the shaded region is NOT half the hexagon - the strip between AB and the top side is cut away, and that strip has area 50, so the honest half is (240 - 50) / 2 = 95. Another slip: using the length ratio 3/2 directly on areas (40 x 3/2 = 60 for OAB) instead of squaring it, which also gives a wrong final number.",
+ "verification": "Ran a python3 script (fractions + shoelace formula on the exact coordinates): hexagon = 6 sqrt3-units scaled to 240, triangle ODE printed 40, triangle OAB printed 90 (ratio OAB/ODE printed 9/4), trapezoid ABDE printed 50, teacher-road shaded printed 95, and a direct shoelace on the shaded pentagon A,M,C,(bottom-left),(left) printed 95; it also confirmed M.x == C.x (mirror line), all matching key 95.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "None significant. The stored prompt matches the printed picture word for word. The board's apex label is small handwriting but reads as O, consistent with the written formulas 'ODE' and 'OAB'; the tick marks 2/2/1 on the extended slant lines are length marks (full side 2, half side 1) and match the exact-coordinate check. All three - board, my own coordinate verification, and the key - agree on 95."
+}

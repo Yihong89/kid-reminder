@@ -1,0 +1,29 @@
+{
+ "idx": 49,
+ "ref": "decamp2026d2-q21",
+ "key": "165° / 165",
+ "board_readable": true,
+ "board_method": "Teacher adds the auxiliary midpoint: N on BC (drawn a touch below the line) with segment MN, which meets EC at F (right-angle mark placed at F). Written in blue, in order: (1) 'MN = NC = MD = DC' (some characters overwritten/struck over); (2) '∴ MNCD is diamond'; (3) '∴ 55 × 3 = 165°'; and '165°' is written on the answer blank. On the diagram the teacher labels: 35° at E between EM and EC (the given angle); 55 at M in the wedge between ME and MN; 55° at M in the wedge between MN and MC; 55 at C between CM and CD; equality tick marks on MD and DC; one further small hand label in the wedge between MC and MD at M. So the road is: midpoint N -> MN ∥ AB and MNCD a rhombus -> MN ⊥ EC at F -> right triangle MEF gives the 55° at M -> reflection/congruence gives ∠NMC = 55° -> parallel transfer gives ∠MCD = 55° -> isosceles triangle MDC gives the last wedge = 55° -> add three 55s: 55 × 3 = 165°.",
+ "steps": [
+  "Read off the equal lengths: AD = 2AB and M is the midpoint of AD, so AM = MD = half of AD = AB; in a parallelogram opposite sides are equal, so AB = CD too. Hence AM = MD = AB = CD.",
+  "Auxiliary line (the teacher's key move): mark N the midpoint of BC and draw MN. Midpoints invite this because a midpoint often creates a hidden parallelogram.",
+  "AM and BN are halves of the equal sides AD and BC, so AM = BN, and AD ∥ BC gives AM ∥ BN. A quadrilateral with one pair of sides both equal and parallel is a parallelogram, so AMNB is one: therefore MN ∥ AB and MN = AB.",
+  "Now look at MNCD: MN = AB, NC = half of BC = AB, CD = AB, DM = half of AD = AB — all four sides equal, so MNCD is a rhombus (the board says diamond).",
+  "Since MN ∥ AB and CE ⊥ AB, the line CE must also be ⊥ MN (a line perpendicular to one of two parallels is perpendicular to the other). Call the crossing point F, so ∠MFE = 90°.",
+  "Right-triangle angle sum: in triangle MEF the angles add to 180°, so ∠EMF = 180 − 90 − 35 = 55. That is ∠EMN = 55°.",
+  "Midpoint idea again: in triangle BEC, N is the midpoint of BC and NF ∥ BE (MN ∥ AB), so F is the midpoint of EC — a line through a midpoint parallel to a second side cuts the third side in half.",
+  "So MN crosses EC at its midpoint, at a right angle: MN is the perpendicular bisector of EC. Every point on a perpendicular bisector is equally far from both ends, so ME = MC.",
+  "Mirror trick: right triangles MFE and MFC share leg MF and have FE = FC, so they are congruent — the figure is mirrored across MN. Hence ∠FMC = ∠FME = 55, i.e. ∠NMC = 55°.",
+  "Parallel-line transfer: MN ∥ DC, and MC is a transversal, so alternate angles are equal: ∠MCD = ∠NMC = 55°.",
+  "Isosceles triangle: in triangle MDC we know MD = DC (step 1), so the angles opposite those equal sides match: ∠DMC = ∠MCD = 55°.",
+  "Add the three pieces that make up ∠DME: ∠DME = ∠EMN + ∠NMC + ∠CMD = 55 + 55 + 55 = 165.",
+  "Check with the teacher's shortcut line: 55 × 3 = 165 — the same number, because the rhombus plus the mirror made three identical 55° angles.",
+  "Sanity check: the leftover angle at M on straight line AD is ∠AME = 180 − 165 = 15, a perfectly possible positive angle, so nothing contradicts the figure.",
+  "so the answer is 165°"
+ ],
+ "trap": "A careless child writes 145° by treating the last wedge ∠CMD as the leftover 35° (just re-using the given angle) instead of the 55° that comes from the isosceles triangle MDC — that gives 55 + 55 + 35 = 145. Another slip is answering 55° (stopping at the first angle found) or 15° (reporting the supplement ∠AME).",
+ "verification": "Ran a python3 script placing B=(0,0), C=(2,0), A=(cosθ,sinθ) and bisecting on θ until ∠CEM = 35.000000: it printed θ = 70.0°, ∠DME = 165.0°, ∠EMN = ∠NMC = ∠CMD = ∠MCD = 55.0°, FE = FC = 0.93969262, ME = MC = 1.14715287, MN = NC = MD = DC = 1.0 — every line of the working confirmed.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "One small hand-drawn angle label on the teacher's diagram, in the wedge between MC and MD at M, is ambiguous in the handwriting (it could be read as 55 or 35); I did not rely on it — the explicit written line '55 × 3 = 165°' and my exact coordinate check settle that wedge at 55°. Also N is drawn a little below BC instead of exactly on it, clearly a sketching slip. Everything else on the board (the three written lines, the other labels, the answer 165°) is legible. The stored prompt matches the printed picture word for word (the picture only adds the '(4分)' mark), so no clause is missing."
+}

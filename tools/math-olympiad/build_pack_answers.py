@@ -17,6 +17,18 @@ ALL = json.load(open("/tmp/drill/packs.json"))
 MAP = json.load(open("/tmp/drill/module_map.json"))
 MOD_EN, MOD_PACK, META = MAP["mod_en"], MAP["mod_pack"], MAP["packs"]
 ORDER = ["geometry-ratios", "divisibility", "counting", "telescoping", "motion-games"]
+from kidlib import render
+import kid_answers
+# 染色/排列组合那 7 题早先已经写好并给过家长（kid_answers.ANSWERS，块语言就是 kidlib 的
+# render），这里直接接过来，免得同一道题在两处各写一版对不上。
+CODE2REF = {q["code"]: q["ref"] for q in json.load(open("/tmp/drill/seven.json"))}
+LEGACY = {}
+for a in kid_answers.ANSWERS:
+    ref = CODE2REF.get(a["code"])
+    if ref:
+        LEGACY[ref] = a["blocks"]
+print("  接手已有 worked answers:", sorted(LEGACY))
+
 ITEMS = json.load(open("/tmp/drill/items.json"))            # idx -> 题
 BYREF = {it["ref"]: it for it in ITEMS}
 
@@ -40,7 +52,7 @@ def key_only(d):
 
 def build(slug, items):
     meta = META[slug]
-    have = [i for i in items if i["ref"] in SOLVED]
+    have = [i for i in items if i["ref"] in SOLVED or i["ref"] in LEGACY]
     b = Book(footer="page")
     b.newpage()
     pg = b.pg
@@ -57,14 +69,26 @@ def build(slug, items):
             pg.insert_text((M, yy + j * 15), ln, fontname=BODY, fontsize=11.2, color=INK)
     y += 16 + 3 * 28 + 8
     rows = [["code", "paper", "what it is about", "answer"]]
+    LEGACY_KEY = {"decamp2026d4-q09": "D. 732", "decamp2026d5-q19": "42", "decamp2026d6-q09": "E. 322",
+                  "decamp2026d7-q20": "8", "decamp2026d2-q22": "43200", "decamp2026d4-q20": "12240",
+                  "decamp2026d7-q07": "D. 7008"}
     for it in sorted(items, key=lambda x: (x["day"], x["num"])):
         d = SOLVED.get(it["ref"])
-        rows.append([code_of(it), it["day"], MOD_EN[it["census_module"]],
-                     key_only(d) if d else "not worked yet"])
+        ans = key_only(d) if d else (LEGACY_KEY.get(it["ref"]) or "not worked yet")
+        rows.append([code_of(it), it["day"], MOD_EN[it["census_module"]], ans])
     b.y = y + 12
     b.table(rows, colw=[52, 46, 250, 156], size=9.6, lead=21)
 
     for it in sorted(have, key=lambda x: (x["day"], x["num"])):
+        if it["ref"] in LEGACY and it["ref"] not in SOLVED:
+            # 老内容的 blocks 里没有页眉（当年是 build_answers 另外调的），这里补一节
+            b.heading(code_of(it), MOD_EN[it["census_module"]],
+                      f'{it["day"]} - question {it["num"]}   ·   marks {it.get("marks") or "-"}')
+            # 老内容里的 ("photo","ans",...) 是占位，换成这题板书图的真路径
+            blocks = [("photo", os.path.join(IMGROOT, it["answer_image"]), blk[2])
+                      if blk[0] == "photo" and blk[1] == "ans" else blk for blk in LEGACY[it["ref"]]]
+            render(b, blocks)
+            continue
         d = SOLVED[it["ref"]]
         code = code_of(it)
         b.heading(code, MOD_EN[it["census_module"]], f'{it["day"]} - question {it["num"]}'

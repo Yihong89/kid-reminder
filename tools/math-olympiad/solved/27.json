@@ -1,0 +1,30 @@
+{
+ "idx": 27,
+ "ref": "decamp2026d1-q09",
+ "key": "C. 131",
+ "board_readable": true,
+ "board_method": "Teacher writes the score formula 'Score: 30 + 4x - y' with the constraint 'x + y <= 30' (x correct, y wrong). For two different answer-counts sharing one score she sets '30 + 4x1 - y1 = 30 + 4x2 - y2', 'Assume x2 > x1', cancels the 30 to get '4(x2 - x1) = y2 - y1', and takes the smallest swap 'x2 = x1 + 1, y2 = y1 + 4'. The heavier pair must still fit 30 questions: 'x1 + 1 + y1 + 4 <= 30', so 'x1 + y1 <= 25'. She then maximises the shared (B/C) score by taking y1 = 0, x1 = 25: 'Max = 30 + 4x - y = 30 + 4*25 = 130', and writes 'S_A = 131'. On the left she adds 'Construction: x = 26, y = 3' (30 + 4*26 - 3 = 131) to show A's score is attainable, and circles the letter 'C' at the top-left.",
+ "steps": [
+  "Let x = number correct and y = number wrong; you cannot answer more than 30 questions, so x + y <= 30.",
+  "Your score is then 30 + 4x - y: base 30, plus 4 for every correct, minus 1 for every wrong.",
+  "Key trick (the 4-for-1 swap): if two different (x, y) pairs give the same score, then 4x1 - y1 = 4x2 - y2, so 4(x2 - x1) = y2 - y1.",
+  "The smallest swap is 1 more correct paired with 4 more wrong: +1 correct adds 4 points, and 4 wrongs take away 4, so the score does not move.",
+  "B and C have the same score but different numbers correct, so their counts must differ by a swap: if B is (x, y), C is at least (x+1, y+4).",
+  "The heavier pair must still fit in 30 questions: (x+1) + (y+4) <= 30, which simplifies to x + y <= 25.",
+  "Now maximise the shared score 30 + 4x - y with x + y <= 25: wrong answers cost points, so set y = 0 and x = 25.",
+  "That gives the biggest score two different correct-counts can share: 30 + 4*25 - 0 = 30 + 100 = 130.",
+  "A scored exactly 1 more than B and C, so A <= 130 + 1 = 131. This is the ceiling.",
+  "Check 131 really works: score 131 means 4x - y = 131 - 30 = 101, so y = 4x - 101.",
+  "y >= 0 needs 4x >= 101, so x >= 25.25, meaning x >= 26; and x + y = x + 4x - 101 = 5x - 101 <= 30 gives 5x <= 131, so x <= 26.",
+  "x >= 26 and x <= 26 force x = 26, then y = 4*26 - 101 = 104 - 101 = 3. So the score 131 pins down the correct count to exactly one value - that is what 'only A could work out his correct count' demands.",
+  "Build B and C on 130: B answers 25 correct and 0 wrong, scoring 30 + 4*25 - 0 = 130; C answers 26 correct and 4 wrong, scoring 30 + 4*26 - 4 = 30 + 104 - 4 = 130.",
+  "B and C share 130 with different correct counts (25 versus 26), and A's 131 is exactly 130 + 1 - every condition is satisfied.",
+  "Why not 132 (option D)? Score 132 has one way, 26 correct and 2 wrong (30 + 104 - 2 = 132), but then B and C would need score 131, and 131 has only ONE way (26 correct, 3 wrong), so B and C could not have different correct counts.",
+  "so the answer is C. 131"
+ ],
+ "trap": "Choosing D (132): a child finds that 132 determines a unique correct count (26 correct, 2 wrong) and stops, forgetting B and C must then share 131 - which itself has only one representation (26 correct, 3 wrong), so B and C's correct counts would be equal, breaking the question. Second trap: choosing E, because the board's 'Max = 130' is B and C's maximum, not A's - A is one point above it, at 131, which is right there as option C.",
+ "verification": "Ran a python3 brute force over all (x, y) with x + y <= 30 grouping scores 30+4x-y by their representations: valid A scores printed as [119, 123, 127, 131] with maximum 131; score 131 has reps [(26, 3)] (unique), score 130 has reps [(25, 0), (26, 4)] (two different correct counts), score 132 has reps [(26, 2)], and the largest score with >=2 different correct-counts is 130.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "Board is fully legible; only caution for the child: the teacher's line 'Max = 30 + 4*25 = 130' is the maximum score B and C can share, NOT A's score - the teacher's next line 'S_A = 131' adds A's 1-point lead. My own max-bound argument, the exhaustive check and the key C. 131 all agree."
+}

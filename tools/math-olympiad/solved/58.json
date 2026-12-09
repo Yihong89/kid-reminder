@@ -1,0 +1,31 @@
+{
+ "idx": 58,
+ "ref": "decamp2026d6-q17",
+ "key": "13",
+ "board_readable": true,
+ "board_method": "Teacher marks the baseline in six segments r1,r1 | r2,r2 | r3,r3 (diameter of each semicircle = two matching ticks: small shaded bump radius r1, second shaded bump radius r2, white S3 semicircle radius r3; middle arc has radius r2+r3, outer arc radius r1+r2+r3). Then in red: S3 = pi*r3^2 = 36. S2 = pi*(r2+r3)^2 - pi*r3^2 - pi*r2^2 = 2*pi*r2*r3 = 36. S1 = pi*(r1+r2+r3)^2 - pi*(r2+r3)^2 - pi*r1^2, expanded to pi*(r1^2+r2^2+r3^2+2r1r2+2r2r3+2r1r3 - r2^2-r3^2-2r2r3-r1^2) = pi*(2r1r2+2r1r3) = 2*pi*(r1r2+r1r3) = 36 (the final factored line '= 2*pi*r1*(r2+r3)...' is clipped at the bottom edge of the photo but legible). From S2=S3 she writes r3 = 2*r2; from S1=S2 she writes r2 = 1.5*r1; hence r3:r2:r1 = 6:3:2. Setting r3=6u, r2=3u, r1=2u and pi*r3^2=36 gives pi*u^2=1, then Shade = pi*(9u^2+4u^2) = 13*u^2*pi = 13. (She works with circle areas pi*r^2 for every semicircle region - a consistent shortcut, since the answer is fixed by area RATIOS, so the factor 1/2 cancels.)",
+ "steps": [
+  "Name the three semicircles sitting on the line by their radii: a = the small shaded bump, b = the second shaded bump, c = the white semicircle marked S3 (each one's diameter covers two matching ticks on the line, like the teacher's r1,r1 | r2,r2 | r3,r3).",
+  "The middle arc sits over the b bump and the S3 semicircle, so its radius is b + c; the big outer arc covers everything, so its radius is a + b + c. A semicircle's area is (pi/2) times radius squared - we will use this three times.",
+  "S3 is just the semicircle of radius c: (pi/2)*c^2 = 36.",
+  "S2 is the middle semicircle with the S3 semicircle and the b bump taken out (complement: whole region minus the pieces you already know): (pi/2)*[(b+c)^2 - c^2 - b^2] = 36.",
+  "Expand: (b+c)^2 - c^2 - b^2 = 2bc, because the b^2 and c^2 inside (b+c)^2 cancel the -b^2 and -c^2. So S2 = (pi/2)*2bc = pi*b*c = 36.",
+  "Compare the two 36s: pi*b*c = 36 and (pi/2)*c^2 = 36, so pi*b*c = (pi/2)*c^2, divide both sides by pi*c to get b = c/2, i.e. c = 2b.",
+  "S1 is the big semicircle with the middle semicircle and the a bump taken out: (pi/2)*[(a+b+c)^2 - (b+c)^2 - a^2] = 36.",
+  "Expand the same way: (a+b+c)^2 - (b+c)^2 - a^2 = 2ab + 2ac, every square cancelling; so S1 = (pi/2)*(2ab+2ac) = pi*a*(b+c) = 36.",
+  "Now pi*a*(b+c) = 36 and pi*b*c = 36, so a*(b+c) = b*c. Put c = 2b: a*3b = 2b^2, so a = (2/3)*b.",
+  "Radii ratio: a : b : c = (2/3)b : b : 2b = 2 : 3 : 6 - this is exactly the teacher's r3 : r2 : r1 = 6 : 3 : 2.",
+  "Key trick (square-ratio): every semicircle area uses the same formula (pi/2)*r^2, and pi/2 never changes, so AREAS are in the ratio of the SQUARES of the radii.",
+  "Square the ratio: 2^2 : 3^2 : 6^2 = 4 : 9 : 36, so the small bump, the b bump and the S3 semicircle have areas in the ratio 4 : 9 : 36.",
+  "The S3 semicircle really is 36, and its ratio number is 36, so one share = 36 / 36 = 1.",
+  "So the small shaded bump = 4 shares = 4 and the second shaded bump = 9 shares = 9.",
+  "Shaded part = the two bumps = 4 + 9 = 13.",
+  "Sanity check with pi: c = 6u and (pi/2)*(6u)^2 = 36 give 18*pi*u^2 = 36, so pi*u^2 = 2; then shaded = (pi/2)*(2u)^2 + (pi/2)*(3u)^2 = (pi/2)*(4u^2 + 9u^2) = (13/2)*(pi*u^2) = (13/2)*2 = 13. It matches.",
+  "so the answer is 13"
+ ],
+ "trap": "A child who forgets to square the radii ratio treats 2 : 3 : 6 as if it were the AREA ratio: 36 / 6 = 6 per share, shaded = (2 + 3) * 6 = 30. Ratios of lengths must be SQUARED to become ratios of areas - 30 is the trap answer. Another slip: reporting 36 + 36 + 36 = 108, which is the three blank parts, not the shaded part.",
+ "verification": "Ran python3 with exact Fraction algebra plus a real-pi substitution check of (pi/2)c^2=36, pi*b*c=36, pi*a*(b+c)=36: it printed ratio a:b:c = 2:3:6, shaded = 36 * 13/36 = 13, and the numeric check line 'check S3=36.0000000000 S2=36.0000000000 S1=36.0000000000 shaded=13.0000000000'.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "Only the very last factorised line of the S1 derivation on the board ('= 2*pi*r1*(r2+r3)...') is clipped at the bottom edge of the photo; what is visible is fully legible and I did not invent anything beyond it. The teacher uses full-circle areas pi*r^2 for semicircle regions throughout - a consistent shortcut that cancels in the ratios, so her chain and answer agree with my (pi/2)r^2 computation. Printed prompt matches the picture word for word (the picture only adds the '(4 fen)' mark value, not question content)."
+}

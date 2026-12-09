@@ -1,0 +1,26 @@
+{
+ "idx": 51,
+ "ref": "decamp2026d3-q21",
+ "key": "5π / 5",
+ "board_readable": true,
+ "board_method": "The teacher's handwritten board reads, line by line: 'Total: Sector ABC + triangle BCP-prime − Sector PBP-prime − triangle ABP', then 'Shade = Sector ABC − Sector PBP-prime', then '= 1/4 × pi × (6^2 − 4^2) = 5 pi.' That is: express the whole bounded figure two ways (quarter sector of radius 6 plus triangle BCP', versus shaded strip plus quarter sector of radius 4 plus triangle ABP), cancel the two congruent triangles (rotation makes them equal), leaving shaded = sector(6) − sector(4) = 1/4 · pi · (36 − 16) = 5 pi. Only untranscribable part: a small red mark cut off at the top edge of the image (looks like a grading annotation such as 'a=17'), not part of the solution body.",
+ "steps": [
+  "When a shape rotates around point B, every point on it swings around B and each one turns through exactly the same 90°.",
+  "Point A is 6 away from B (AB = 6), so during a 90° turn A draws a quarter-circle arc of radius 6; the rotation carries A to C, so this is the big arc from A to C.",
+  "Point P is 4 away from B (PB = 4), so in the same 90° turn P draws a quarter-circle arc of radius 4, from P to P'.",
+  "Call the whole closed figure W: the piece bounded by segment BA, the big arc A to C, segment CP', and segment P'B.",
+  "Build W one way (chop-and-add): the quarter-disc (sector) of radius 6 from BA to BC, plus triangle BCP' that sticks out below line BC. So W = sector ABC + triangle BCP'. This works because segment CP' is a chord, which lies inside the circle of radius 6, so the two pieces meet exactly along BC.",
+  "Build W the other way (in-and-out): the shaded swept strip, plus the small quarter sector of radius 4 from BP to BP', plus triangle ABP. So W = shaded + sector PBP' + triangle ABP.",
+  "Key fact: triangle P'BC is triangle PAB itself after the rotation, and rotation never changes area, so area of triangle BCP' = area of triangle ABP.",
+  "Cancel those equal triangles from the two descriptions of W (this is the in-and-out trick: the triangle added on one side is subtracted on the other): shaded = sector ABC − sector PBP'.",
+  "Big sector = 90/360 × pi × 6^2 = 1/4 × 36pi = 9pi. The factor 1/4 is allowed because a 90° sector is exactly a quarter of a full 360° circle.",
+  "Small sector = 90/360 × pi × 4^2 = 1/4 × 16pi = 4pi, for the same quarter-circle reason.",
+  "Shaded = 9pi − 4pi = 5pi.",
+  "The blank sits in front of the symbol pi, so the number to write is 5, since 5 × pi = 5pi — so the answer is 5π / 5."
+ ],
+ "trap": "A careless child computes 6^2 − 4^2 = 36 − 16 = 20 and writes 20π, forgetting that a 90° sweep is only a QUARTER of the circle (the ×1/4). Another common slip is adding the sectors instead of subtracting the empty inner part, giving 9π + 4π = 13π.",
+ "verification": "Ran a python3/numpy program that rasterizes the true swept region on a 0.005-wide grid (segment from P=(1.3681, 3.7588) to A=(0,6) rotated clockwise 90° about B=(0,0)): it printed swept area 15.7076, i.e. 4.9999·pi, matching 5π = 15.708 up to grid error; it also printed the exact sector-difference coefficient 1/4·(36−16) = 5.0.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "Stored prompt matches the printed picture word for word (only the '(4 fen)' score label is in the image, not the prompt — harmless). Board solution body is fully legible and matches my method and the key; the only illegible mark is a small red annotation cut off at the very top edge of the board image (possibly a grader's mark like 'a=17'), which is not part of the solution. Rigor note for the annulus-strip picture: the sweep is exactly the region between the two quarter arcs because AP moves away from B monotonically along PA (angle BPA is obtuse in the diagram; my program confirmed distance from B strictly increases from 4 to 6 along PA)."
+}

@@ -1,0 +1,32 @@
+{
+ "idx": 7,
+ "ref": "decamp2026d3-q24",
+ "key": "9",
+ "board_readable": true,
+ "board_method": "Teacher's board (transcribed). On the printed line the blank is filled in magenta with '9'. Below it: 'Q24:' then the word 'Reminder:' (teacher's misspelling of 'Remainder'). Across the top in blue: 2 3 8 10 5 8 10 3 7 2 — the ten given numbers each reduced mod 11 (16->5, 19->8, 21->10, 25->3, 29->7, 46->2). Down the left edge in blue, the same list again (2,3,8,10,5,8,10,3,7,2) labelling the starting number of each row. In red, a staircase triangle: row i holds the running sums mod 11 of the consecutive blocks that start at the i-th reduced number. Row1: 2 5 2 1 6 3 2 5 1 3. Row2: 3 0 10 4 1 0 3 10 1. Row3: 8 7 1 9 8 0 7 9. Row4: 10 4 1 0 3 10 1. Row5: 5 2 1 4 0 2. Row6: 8 7 10 6 8. Row7: 10 2 9 0. Row8: 3 10 1. Row9: 7 9. Row10: 2. Every entry equal to 1 is circled in magenta: 2 circles in row 1, 2 in row 2, 1 in row 3, 2 in row 4, 1 in row 5, none in rows 6-7, 1 in row 8, none in rows 9-10; to the right of the triangle the teacher writes '9..'. So the road is: shrink everything mod 11 first, build all consecutive running sums, circle the ones, count the circles. I rebuilt this triangle in python and every cell matches the board, and the 9 circled ones land exactly on the 9 blocks found by brute force.",
+ "steps": [
+  "The sequence is 2, 3, 8, 10, 16, 19, 21, 25, 29, 46, and a 'way to select' means one block of neighbours (one number counts too).",
+  "Trick 1 - shrink first: only the remainder mod 11 matters, so swap each big number for its remainder: 16-11 = 5, 19-11 = 8, 21-11 = 10, 25-22 = 3, 29-22 = 7, 46-44 = 2.",
+  "New shorter working list: 2, 3, 8, 10, 5, 8, 10, 3, 7, 2. This is allowed because adding or removing 11s never changes a remainder.",
+  "Trick 2 - running totals: add the working list from the left, keeping only the remainder each time, and start with 0 for 'nothing taken yet'.",
+  "Running totals: 0, 2, 5, 2, 1, 6, 3, 2, 5, 1, 3 - check: 0+2=2, 2+3=5, 5+8=13 then 13-11=2, 2+10=12 then 12-11=1, 1+5=6, 6+8=14 then 14-11=3, 3+10=13 then 13-11=2, 2+3=5, 5+7=12 then 12-11=1, 1+2=3.",
+  "Now the difference idea: a block that runs just after running-total A up to running-total B has remainder B - A, so I want two running totals that differ by exactly 1 (mod 11).",
+  "So walk along the list and, for each running total r, count the EARLIER totals that are 1 less than r. (If r = 0 you look for 10, since 0 - 1 wraps round to 10.)",
+  "First four totals 0, 2, 5, 2 need 10, 1, 4, 1 among earlier ones - none are there, so +0, +0, +0, +0.",
+  "Total 1 (after 4 numbers) needs an earlier 0 - there is one: +1. That block is 2+3+8+10 = 23, and 23 = 2 x 11 + 1.",
+  "Total 6 needs an earlier 5 - there is one: +1. That block is 8+10+16 = 34, and 34 = 3 x 11 + 1.",
+  "Total 3 (after 6 numbers) needs an earlier 2 - two of them (after 1 number and after 3 numbers): +2. Blocks 3+8+10+16+19 = 56 = 5 x 11 + 1 and 10+16+19 = 45 = 4 x 11 + 1.",
+  "Total 2 (after 7 numbers) needs an earlier 1 - one: +1. Block 16+19+21 = 56 = 5 x 11 + 1.",
+  "Total 5 (after 8 numbers) needs an earlier 4 - none: +0.",
+  "Total 1 (after 9 numbers) needs an earlier 0 - one (the very start): +1. Block 2+3+8+10+16+19+21+25+29 = 133 = 12 x 11 + 1.",
+  "Total 3 (after 10 numbers) needs an earlier 2 - three of them (after 1, 3 and 7 numbers): +3. Blocks 3+...+46 = 177 = 16 x 11 + 1, 10+...+46 = 166 = 15 x 11 + 1, and 25+29+46 = 100 = 9 x 11 + 1.",
+  "Add the tally: 0+0+0+0+1+1+2+1+0+1+3 = 9.",
+  "CHECK with the teacher's triangle: write the running remainder of every block that starts at each number, then circle every 1. The rows hold 2, 2, 1, 2, 1, 0, 0, 1, 0, 0 circles, and 2+2+1+2+1+0+0+1+0+0 = 9 - same count.",
+  "Nine different blocks work, and each block is a different choice, so the answer is 9."
+ ],
+ "trap": "The classic slip is forgetting the difference idea and just circling running totals that are already 1 - only 2 qualify (after 4 and after 9 numbers) - so a careless child writes 2. Second slip: counting blocks whose sum is a multiple of 11 (remainder 0) instead of remainder 1, which gives 6. Third: leaving 46 unshrunk, so the last row of the triangle is wrong and the block 25+29+46 = 100 gets missed, giving 8.",
+ "verification": "python3 script over seq=[2,3,8,10,16,19,21,25,29,46] printed 'count via pairing = 9' from the prefix-residue tally and 'brute force count = 9' from a loop over all 55 consecutive blocks, then listed exactly the 9 winning blocks (1-4, 1-9, 2-6, 2-10, 3-5, 4-6, 4-10, 5-7, 8-10); a second script rebuilt the teacher's triangle and printed total circled: 9.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "Prompt matches the printed picture word for word (the picture just has a full stop instead of a comma before 'there are ___ ways to select'), so no missing clause. The board is legible; the only unreadable bit is a clipped bit of magenta writing at the very top edge, which belongs to the previous question's working and not to Q24, board_readable is true. Note the teacher wrote 'Reminder' for 'Remainder'. Board, my prefix-difference method and the key all give 9."
+}

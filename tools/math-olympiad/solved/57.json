@@ -1,0 +1,31 @@
+{
+ "idx": 57,
+ "ref": "decamp2026d6-q15",
+ "key": "700",
+ "board_readable": true,
+ "board_method": "Teacher overlays a magenta triangular grid on the figure and counts unit equilateral triangles. Above the question text is a small '80%' scribble (an annotation, not part of the working). Line 1: (24+3x6)u = (24+18)u = 42u — shaded area in units of one small triangle u: the big shaded hexagon = 24 triangles, and each of the 3 small shaded hexagons is labelled '6u' on the figure (= 6 triangles each). Line 2: Shade = 42 / ((11+12+4)x2) x 900 — the denominator counts every unit triangle in the whole big hexagon, written as (11+12+4)x2 (rows 7+9+11 above the midline doubled). Line 3: '= 42(struck to 14) / (27(struck to 9)x2) x 900(struck to 100) = 700' — cancelling 42/54 by 6 then 900 by 9. On the figure the magenta lines draw the 6-triangle 'star' through the big shaded hexagon, a horizontal midline across the whole hexagon, and mark each small shaded hexagon '6u'.",
+ "steps": [
+  "First, read the side lengths off the picture: measuring the print, the big hexagon is 282 px wide, the big shaded hexagon about 187 px, each small shaded one about 94 px — so the sides are in the ratio 3 : 2 : 1.",
+  "The big hexagon and all four shaded hexagons are REGULAR hexagons, so they are the same shape, just enlarged — math people call this similar.",
+  "Use the area-ratio trick: enlarging a shape by n multiplies base AND height by n, so its area grows by n x n = n^2. Square the side ratio: areas are in ratio 3^2 : 2^2 : 1^2 = 9 : 4 : 1.",
+  "So imagine the big hexagon cut into 9 equal area parts; the big shaded hexagon takes 4 of them and each small shaded hexagon takes 1.",
+  "The question says the big hexagon is 900, so 9 parts = 900.",
+  "One part = 900 / 9 = 100.",
+  "Big shaded hexagon = 4 parts = 4 x 100 = 400.",
+  "The three small shaded hexagons together = 3 parts = 3 x 100 = 300.",
+  "Shaded total = 400 + 300 = 700.",
+  "Now CHECK with the teacher's triangle-counting method: join the big hexagon's centre to its 6 corners — a regular hexagon splits into 6 equilateral triangles of side 3.",
+  "A side-3 equilateral triangle holds 1 + 3 + 5 = 9 tiny unit triangles (row by row), so the whole hexagon = 6 x 9 = 54 unit triangles — this matches the teacher's bottom number (11+12+4)x2 = 27x2 = 54.",
+  "The big shaded hexagon has side 2, so it = 6 x (1 + 3) = 6 x 4 = 24 unit triangles.",
+  "Each small shaded hexagon has side 1, so it = 6 x 1 = 6 unit triangles — exactly the '6u' labels on the board.",
+  "Shaded triangles = 24 + 3 x 6 = 24 + 18 = 42, the teacher's (24+3x6)u = 42u.",
+  "Shaded fraction of the whole = 42/54 = 7/9 (divide top and bottom by 6).",
+  "Shaded area = 7/9 x 900 = 7 x 100 = 700 — the same number the ratio method gave, so both roads agree.",
+  "so the answer is 700"
+ ],
+ "trap": "A careless child looks at the 6 big triangles the teacher drew as the star inside the big shaded hexagon and counts those as the units: 6 + 3x6 = 24 triangles, giving 24/54 x 900 = 400. The big triangle pieces are side-2 triangles, each secretly 4 unit triangles — that is exactly why the board writes 24, not 6. Second trap: using the side ratio without squaring (900/3 = 300 per 'part'), getting 2x300 + 3x300 = 1500.",
+ "verification": "Ran python3 with PIL on the printed figure: hexagon bbox 282x244 px (h/w = 0.865, a true regular flat-top hexagon), top edge exactly one side long, shaded blob widths 181 px vs 88 px and areas 21228 vs ~5080 px^2 (ratio 4.18 with line borders) — confirming sides 3:2:1 and areas 9:4:1; and python3 with Fractions printed: part = 100, big shaded = 400, 3 small = 300, total = 700; whole = 54 triangles, shaded = 42 -> 7/9 * 900 = 700.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "Printed question text matches the stored prompt word for word (the image also carries a '(4 fen)' mark label, irrelevant to the maths). The board is legible throughout except two minor spots: the middle addend in the teacher's denominator is messy — it reads as (11+12+4)x2, and the very next line '27x2' confirms it totals 27, so the working is unaffected (a tidy count would be 7+9+11 = 27); and the '80%' written above the question is an annotation, not part of the calculation (the true shaded fraction 42/54 is about 78%). Pixel measurement shows the small shaded hexagons' interiors about 44 px per side vs a unit of 47 px — the difference is just the black border eaten by my gray-fill detector, consistent with exactly 1 unit."
+}

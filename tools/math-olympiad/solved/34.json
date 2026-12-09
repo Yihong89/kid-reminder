@@ -1,0 +1,27 @@
+{
+ "idx": 34,
+ "ref": "decamp2026d4-q21",
+ "key": "10",
+ "board_readable": true,
+ "board_method": "Teacher writes the blank as 10, then sets up the equation 17x + 11y + 4z = 120 and writes 'minimize x+y+z = a'. She substitutes x = a - y - z to get 17a - (6y + 13z) = 120 (since 17(a-y-z)+11y+4z = 17a - 6y - 13z). Below that is a two-column check table: left column (candidate values of a) = 8, 9, 10; right column (what 6y+13z must equal, i.e. 17a - 120) = 16, 33, 50, with a stray '11' written at the head of that column. The rows a=8 (need 16) and a=9 (need 33) get no solution marks, while 50 gets a tick, meaning 6y+13z = 50 is achievable (y=4, z=2), and she finishes with 'therefore 10'. Extra red ink at the very top edge ('(3) Middle no A or B' and another half-cut line) belongs to the previous question, not this one.",
+ "steps": [
+  "Each dart scores 17, 11 or 4, and the total must be exactly 120. We want the fewest throws.",
+  "Trick - the complement ('start from all best throws'): suppose every one of n darts hits the 17 region. Then the score is 17n, and we will take points OUT to bring it down to 120.",
+  "First lower bound: a single dart gives at most 17, so n throws give at most 17n. 17 x 7 = 119 < 120, so 7 throws can never reach 120 - we need at least 8.",
+  "Swapping one 17-dart for an 11-dart takes out 17 - 11 = 6 points; swapping a 17-dart for a 4-dart takes out 17 - 4 = 13 points.",
+  "So if y darts land on 11 and z darts land on 4, the points taken out are 6y + 13z, and we need 6y + 13z = 17n - 120, with y + z <= n (this is the same equation the teacher wrote).",
+  "Test n = 8: 17 x 8 = 136, so we must take out 136 - 120 = 16. Try z = 0: 16 / 6 is not a whole number; z = 1: 16 - 13 = 3, and 3 / 6 is not a whole number; z = 2 already gives 26 > 16. No way - 8 throws fail.",
+  "Test n = 9: 17 x 9 = 153, so we must take out 153 - 120 = 33. z = 0: 33 / 6 no; z = 1: 33 - 13 = 20, 20 / 6 no; z = 2: 33 - 26 = 7, 7 / 6 no; z = 3 gives 39 > 33. No way - 9 throws fail.",
+  "Test n = 10: 17 x 10 = 170, so we must take out 170 - 120 = 50. z = 2: 50 - 26 = 24, and 24 / 6 = 4 exactly. So y = 4 darts score 11 and z = 2 darts score 4.",
+  "The remaining darts stay at 17: x = 10 - 4 - 2 = 4 darts.",
+  "Check the score: 4 x 17 = 68, 4 x 11 = 44, 2 x 4 = 8, and 68 + 44 + 8 = 120. Exactly right.",
+  "Check the count: 4 + 4 + 2 = 10 throws.",
+  "We proved 7 throws are too weak (119 < 120), and 8 and 9 throws cannot make the exact 120 - 17n gap using only steps of 6 and 13, so nothing under 10 works.",
+  "so the answer is 10"
+ ],
+ "trap": "Answering 8 throws: a careless child divides 120 / 17 = 7.06 and rounds up to 8, forgetting to check that the 16 points that must be removed from 136 cannot be made by any mix of 6s and 13s (6y + 13z = 16 has no whole-number solution). Answering 7 (17 x 7 = 119 < 120) is another careless version.",
+ "verification": "Ran a python3 brute force over all (x,y,z) with 17x+11y+4z=120: it printed 'minimum throws = 10', unique optimum (n,x,y,z)=(10,4,4,2), n=1..9 all 'impossible', n=10 works (4,4,2), and the complement check printed n=8 need 16 -> no solutions, n=9 need 33 -> no solutions, n=10 need 50 -> (y,z)=(4,2).",
+ "key_matched": true,
+ "confident": true,
+ "concern": "The stored prompt matches the printed picture word for word (17/11/4 points, total exactly 120, fewest throws), so the paper version was solved as stored. On the board, one stray '11' at the top of the right-hand column could not be attached to any row - every needed value 17a-120 for a=8,9,10 is 16/33/50, so the '11' looks like a slip or leftover stroke; the rest of the table (8->16, 9->33, 10->50 tick, 'therefore 10') is legible and matches my method and the key. The half-cut red line at the very top ('(3) Middle no A or B') belongs to the previous question and does not affect this solution."
+}

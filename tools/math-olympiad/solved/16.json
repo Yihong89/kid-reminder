@@ -1,0 +1,31 @@
+{
+ "idx": 16,
+ "ref": "decamp2026d7-q21",
+ "key": "40",
+ "board_readable": true,
+ "board_method": "Teacher's red board, in order. (1) On the pentagon figure the top circle is marked with the number 5 (the glyph is a scribbled '5' that nearly reads as a 'C'), with an arrow to the note '5 ways' = 5 choices for which circle holds the 5; the other circles get letters A (upper-left), B (lower-left), C (lower-right — this label is faint and looks blank in the image), D (upper-right). (2) '5 | A×B×C + B×C×D': of the five adjacent triples, the three containing the 5 are already multiples of 5, so only the two triples avoiding it (A-B-C and B-C-D around the ring) must be checked. (3) '5 | B×C×(A+D)': factor out the shared product B×C. (4) '5 | A+D': B and C are among 1–4, so B×C is not divisible by 5 and 5 must divide A+D — the two circles touching the 5-circle. (5) 'A+D = 1+4 or 2+3': the pairs summing to 5. (6) '5 × 4 × 1 × 2 × 1 = 40 ways' (small arrows under the 4 and the 2): 5 choices for the 5-circle, 4 ordered ways to put a pair summing to 5 on its two neighbours, 1 forced partner, 2 orders for the remaining pair, 1 left. Result written: 40 ways.",
+ "steps": [
+  "The five circles form a ring (a pentagon), so an 'adjacent three' is three circles in a row along the ring — there are 5 such triples, one starting from each circle.",
+  "Among 1, 2, 3, 4, 5 only the number 5 itself is a multiple of 5, so ANY product that includes the 5 is automatically a multiple of 5.",
+  "So first choose which circle holds the 5: that is 5 choices (multiplication principle, step 1).",
+  "Put the 5 on the top circle for now, and the 3 triples that pass through the top circle are already multiples of 5 — they cause no trouble at all.",
+  "Only the 2 triples that avoid the top circle are left: (upper-left)(lower-left)(lower-right) and (lower-left)(lower-right)(upper-right).",
+  "Call those numbers a, b, c and b, c, d, so the demand is: 5 divides abc + bcd.",
+  "Pull out the common factor (factoring, like 6×7 + 6×8 = 6×(7+8)): abc + bcd = bc × (a + d).",
+  "b and c are chosen from 1, 2, 3, 4, so neither is a multiple of 5, and their product bc is not either — so all the work falls on (a + d): we need 5 | (a + d).",
+  "Notice a and d are exactly the two circles that touch the circle holding the 5: the rule is 'the two neighbours of the 5 must add to a multiple of 5'.",
+  "a + d is a sum of two different numbers from {1,2,3,4}; the smallest sum is 1+2 = 3 and the largest is 3+4 = 7, so the only multiple of 5 reachable is exactly 5.",
+  "Pairs that make 5: 1 + 4 and 2 + 3 (the make-five complement pairs).",
+  "Place them on the left and right neighbour circles in order: (1,4), (4,1), (2,3), (3,2) — that is 4 ways.",
+  "The two numbers left over go into the two remaining circles (lower-left and lower-right) in 2 ways (swap or not).",
+  "Nothing else can break the condition: every triple containing the 5 is a multiple of 5 no matter how the other numbers are arranged, so we are done counting.",
+  "Multiply the steps: 5 (where the 5 goes) × 4 (neighbour pair, order matters) × 2 (swap the leftover pair) = 20 × 2 = 40.",
+  "A computer checked all 5 × 4 × 3 × 2 × 1 = 120 arrangements and found exactly 40 good ones, with 8 good ones for each of the 5 positions of the 5 — matching our count perfectly.",
+  "so the answer is 40"
+ ],
+ "trap": "A careless child gets 20: they put the 5 somewhere (×5), pick the neighbour pair {1,4} or {2,3} (×2) and swap the leftover pair (×2) to get 5×2×2 = 20, forgetting that the two neighbours sit in a LEFT circle and a RIGHT circle, so (1,4) and (4,1) are different fillings — the pair must be counted in order (×4, not ×2). Another common slip is fixing the 5 on top and answering 8, forgetting to multiply by the 5 possible homes for the 5.",
+ "verification": "Ran a python3 brute force over all 120 permutations on the pentagon cycle (sum of the 5 adjacent triple products mod 5 == 0): it printed 'brute force valid arrangements: 40', 'valid arrangements per position of 5: {0: 8, 1: 8, 2: 8, 3: 8, 4: 8}', confirmed every valid arrangement has the 5's neighbours summing to 5, and 5*4*1*2*1 = 40.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "Two small legibility notes on the board, neither affecting the math: the top-circle glyph is a scribbled '5' that nearly looks like a 'C', and the lower-right circle's letter 'C' is so faint it looks blank in the image — the equations A×B×C + B×C×D with shared factor B×C only make sense with the letters in that layout, and the count 5×4×1×2×1 = 40 confirms it. The stored prompt matches the printed picture word for word; the picture adds the pentagon figure of five connected circles that the prompt's 'five circles below' refers to, and 'adjacent three' means three circles in a row along the ring."
+}

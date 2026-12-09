@@ -1,0 +1,30 @@
+{
+ "idx": 59,
+ "ref": "decamp2026d7-q04",
+ "key": "D. 2/3 π",
+ "board_readable": true,
+ "board_method": "Teacher marks the answer with a red 'D' at the left of the question stem, then writes in red: '1/6 × π × 2² = 2/3 π'. On the figure, the teacher adds red diagonal hatching to the curved region bounded on the left by the vertical chord AC, below by segment CO₂, and on the right by the arc from A down to O₂ (the part of the 60° sector of ⊙O₁ that lies right of AB). The route: recognise each circle passes through the other's centre so both radii = O₁O₂ = 2, triangle O₁AO₂ is equilateral so the sector angle at O₁ is 60°; move the lower shaded bulge (piece under O₁C, between chord O₁B and arc O₁B of ⊙O₂) up by equal-area cut-and-paste so the shaded shape becomes the 60° sector at O₁; area = 1/6 × π × 2² = 2/3 π, answer D.",
+ "steps": [
+  "The figure shows circle O₂ passes through centre O₁, and circle O₁ passes through centre O₂, so each radius equals O₁O₂ = 2.",
+  "A lies on both circles, so O₁A = 2 and O₂A = 2; with O₁O₂ = 2 all three sides of triangle O₁AO₂ are 2, so it is equilateral and angle AO₁O₂ = 60°.",
+  "AB is the common chord, so AB is perpendicular to O₁O₂ at C, and B is the mirror of A across the line of centres; angle BO₁O₂ = 60° too.",
+  "Use Pythagoras in right triangle O₁AC: O₁A = 2 (hypotenuse), O₁C = 2 ÷ 2 = 1, so AC = √(2² − 1²) = √(4 − 1) = √3.",
+  "So AB = 2 × √3 = 2√3, and the distance from O₁ to the chord AB is O₁C = 1.",
+  "Cut the shaded shape along chord O₁B: the upper part has only straight edges and is exactly triangle O₁AB.",
+  "Triangle O₁AB area = ½ × base × height = ½ × 2√3 × 1 = √3.",
+  "The lower part is the bulge between chord O₁B and arc O₁B — a circular segment of circle O₂ (segment = sector − triangle trick).",
+  "Chord O₁B = 2, which equals circle O₂'s radius, so triangle O₁O₂B is equilateral and the bulge's central angle at O₂ is 60°.",
+  "Sector O₁O₂B = 60/360 × π × 2² = 1/6 × 4π = 2π/3.",
+  "Equilateral triangle O₁O₂B with side 2 = (√3 ÷ 4) × 2² = √3.",
+  "So the bulge = sector − triangle = 2π/3 − √3.",
+  "Total shaded = triangle + bulge = √3 + (2π/3 − √3) = 2π/3 — the √3 goes in and out and cancels (in-and-out / complement trick).",
+  "Teacher's shortcut: slide that lower bulge up (equal-area move, since chord O₁B and chord O₁A are equal chords 2 of equal circles); it fills the slice next to triangle O₁AC to make the 60° sector at O₁.",
+  "Sector check: 1/6 × π × 2² = 4π/6 = 2π/3, the same number the board writes.",
+  "so the answer is D. 2/3 π"
+ ],
+ "trap": "B (4/3 π): a careless child uses the whole 120° sector of the lens (angle AO₁B, giving 120/360 × π × 2² = 4π/3) instead of cutting the shaded shape into a triangle plus a 60° segment, or forgets that only half the lens-ish region is shaded. Another near-miss is answering 2π/3 − √3 by keeping only the bulge and forgetting triangle O₁AB.",
+ "verification": "Ran python3 /tmp/drill/check59.py: Green's-theorem exact area of the region bounded by chord O₁A, chord AB and arc BO₁ of ⊙O₂ printed 2.0943951024 (= 2π/3, diff −4.4e−16); decomposition printed triangle √3 = 1.732051 + segment 2π/3 − √3 = 0.362344 → 2.094395; a 2,000,000-point Monte-Carlo of the same region printed 2.0911 (within sampling noise of 2.0944); option D matches.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "None blocking. The stored prompt matches the printed paper word for word; its awkward translation 'the circumferences of ⊙O₂ and ⊙O₁ also intersect at O₁ and O₂ respectively' means, as the paper's figure shows, that O₁ lies on ⊙O₂ and O₂ lies on ⊙O₁ (each circle passes through the other's centre) — no clause is missing. The teacher's board is fully legible and its 1/6 × π × 2² = 2/3 π agrees with my independent exact computation and the key."
+}
