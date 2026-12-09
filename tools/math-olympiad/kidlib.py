@@ -183,7 +183,12 @@ class Book:
         h = 34
         self.pg.draw_rect(fitz.Rect(M, y, W - M, y + h), color=(0.62, 0.79, 0.66), fill=MINT, width=1.1, radius=0.12)
         self.pg.insert_text((M + 12, y + 22), "answer", fontname=BOLD, fontsize=10.5, color=GREEN)
-        self.pg.insert_text((M + 78, y + 23), text, fontname=BOLD, fontsize=14, color=INK)
+        # long answers must never be clipped by the panel edge - shrink until it fits
+        size = 14.0
+        avail = (W - M) - (M + 78) - 12
+        while size > 9 and fitz.get_text_length(text, fontname=BOLD, fontsize=size) > avail:
+            size -= 0.25
+        self.pg.insert_text((M + 78, y + 9 + size, ), text, fontname=BOLD, fontsize=size, color=INK)
         self.y = y + h + 12
 
     def caption(self, text):

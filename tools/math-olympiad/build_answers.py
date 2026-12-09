@@ -37,12 +37,16 @@ for a in ANSWERS:
 b.y = y + 8
 b.table(rows, colw=[42, 300, 162], size=10.2, lead=19)
 y = b.y + 12
-pg.draw_rect(fitz.Rect(M, y, W - M, y + 74), color=(0.86, 0.66, 0.62), fill=(0.995, 0.94, 0.92), width=1.0,
+NOTE = ("That question's rule has two halves: every 2 x 2 block must keep a blank square AND a coloured square. "
+        "Read only the first half and you land on 417 or 416, both of which are printed as options. Read both and "
+        "you land on 322, which is not on the list - so the answer is E, exactly as your teacher's board says. "
+        "Pages 6 and 7 work it out twice.")
+lines = wrap(NOTE, BODY, 10.6, W - 2 * M - 24)
+boxh = 40 + 15 * len(lines) + 8
+pg.draw_rect(fitz.Rect(M, y, W - M, y + boxh), color=(0.86, 0.66, 0.62), fill=(0.995, 0.94, 0.92), width=1.0,
              radius=0.05)
-pg.insert_text((M + 12, y + 20), "One thing to raise with your teacher", fontname=BOLD, fontsize=11, color=CORAL)
-for j, ln in enumerate(wrap("On C3 your board's total is 322 and this booklet's total is 416 (before removing the "
-                            "empty board). Page 5 shows both tables side by side and the exact gap of 95 between "
-                            "them. It is a friendly five-minute conversation, not a challenge.", BODY, 10.6, W - 2 * M - 24)):
+pg.insert_text((M + 12, y + 20), "One thing worth noticing on C3", fontname=BOLD, fontsize=11, color=CORAL)
+for j, ln in enumerate(lines):
     pg.insert_text((M + 12, y + 40 + j * 15), ln, fontname=BODY, fontsize=10.6, color=INK)
 
 # ---------------------------------------------------------------- answer pages
