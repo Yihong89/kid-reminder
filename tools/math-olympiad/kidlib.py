@@ -109,11 +109,13 @@ class Book:
     def heading(self, num, title, sub=None):
         """section opener: big number badge + title; starts a fresh page"""
         self.newpage()
-        r = fitz.Rect(M, self.y, M + 34, self.y + 34)
+        # 徽章宽度跟着文字走：题号有 "D1Q5" 这种四个字符的，固定 34 宽会把字挤出蓝框
+        bw = max(34, fitz.get_text_length(num, fontname=BOLD, fontsize=17) + 18)
+        r = fitz.Rect(M, self.y, M + bw, self.y + 34)
         self.pg.draw_rect(r, color=BLUE, fill=BLUE, width=0, radius=0.18)
-        self.pg.insert_text((r.x0 + (34 - fitz.get_text_length(num, fontname=BOLD, fontsize=17)) / 2, self.y + 24),
+        self.pg.insert_text((r.x0 + (bw - fitz.get_text_length(num, fontname=BOLD, fontsize=17)) / 2, self.y + 24),
                            num, fontname=BOLD, fontsize=17, color=(1, 1, 1))
-        self.pg.insert_text((M + 44, self.y + 15), title, fontname=BOLD, fontsize=17, color=BLUE)
+        self.pg.insert_text((M + bw + 10, self.y + 15), title, fontname=BOLD, fontsize=17, color=BLUE)
         self.y += 40
         if sub:
             self.y = self._line(sub, ITAL, 11.5, FGREY, 6)

@@ -116,6 +116,7 @@ const EPAPER_IMAGES_DIR = path.join(__dirname, "epaper-images");
 // <卷名>-q05.png / <卷名>-q05-ans.png，放在这里。跟 science-images/ 一样只读：
 // 上传走离线工具，服务器只提供 GET，所以没有要加固的写路径。
 const MATH_IMAGES_DIR = path.join(__dirname, "math-images");
+const DRILLS_DIR = path.join(__dirname, "drills");       // 错题分册 + 索引页
 const DICTATION_AUDIO_DIR = path.join(__dirname, "dictation-audio");
 const ENGLISH_AUDIO_DIR = path.join(__dirname, "english-audio");
 const CUSTOM_DICTATION_AUDIO_DIR = path.join(__dirname, "custom-dictation-audio");
@@ -128,6 +129,7 @@ fs.mkdirSync(CUSTOM_DICTATION_AUDIO_DIR, { recursive: true });
 fs.mkdirSync(SCIENCE_IMAGES_DIR, { recursive: true });
 fs.mkdirSync(EPAPER_IMAGES_DIR, { recursive: true });
 fs.mkdirSync(MATH_IMAGES_DIR, { recursive: true });
+fs.mkdirSync(DRILLS_DIR, { recursive: true });
 
 // ---------------------------------------------------------------- TTS (dsh-sister's Qwen3-TTS, loopback-only)
 // Reuses the existing dsh-sister-tts service (Qwen3-TTS-VoiceDesign on MLX) rather than
@@ -5581,6 +5583,35 @@ const server = http.createServer(async (req, res) => {
       if (ext === "pdf") head["Content-Disposition"] = `inline; filename="${file}"`;
       res.writeHead(200, head);
       return res.end(data);
+    }
+
+
+    // --- 错题分册下载站（tools/math-olympiad 生成，见 drills/index.html）----
+    // 家长要的是"手机上点开就能下载打印"，所以这里只做最朴素的静态托管：
+    // 目录锁死在 drills/，扩展名白名单，PDF 用 inline 让浏览器直接预览。
+    if (method === "GET" && (pathname === "/drills" || pathname === "/drills/" || pathname.startsWith("/drills/"))) {
+      let file = pathname.replace(/^\/drills\/?/, "") || "index.html";
+      if (!/^[\w./-]+$/.test(file) || file.includes("..")) {
+        return sendJSON(400, { error: "bad file name" });
+      }
+      let full = path.join(DRILLS_DIR, file);
+      if (!full.startsWith(DRILLS_DIR) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
+        full = path.join(DRILLS_DIR, path.basename(file));
+      }
+      const MIME2 = { html: "text/html; charset=utf-8", pdf: "application/pdf", png: "image/png",
+                      css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8",
+                      json: "application/json; charset=utf-8" };
+      const m2 = /^([\w.-]+)\.(html|pdf|png|css|js|json)$/i.exec(path.basename(full));
+      if (!full.startsWith(DRILLS_DIR) || !m2 || !fs.existsSync(full)) {
+        return sendJSON(404, { error: "file not found", hint: "GET /drills/ 是索引页" });
+      }
+      const data2 = fs.readFileSync(full);
+      const ext2 = m2[2].toLowerCase();
+      const head2 = { "Content-Type": MIME2[ext2], "Content-Length": data2.length };
+      if (ext2 === "pdf") head2["Content-Disposition"] = `inline; filename="${path.basename(full)}"`;
+      else head2["Cache-Control"] = "no-cache";
+      res.writeHead(200, head2);
+      return res.end(data2);
     }
 
     // 一道题进库前的统一校验 + 归一。PATCH 时把当前行的值补进来再验，

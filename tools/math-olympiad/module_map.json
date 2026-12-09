@@ -1,0 +1,93 @@
+{
+ "mod_en": {
+  "三视图数面": "Counting cubes from three views",
+  "不定方程": "Whole-number equations",
+  "不等式极值": "Inequalities and extremes",
+  "乘法原理与去重": "Product rule, removing double counts",
+  "余数分类枚举": "List by remainder class",
+  "同余方程组": "Remainder systems",
+  "周期与余数": "Cycles and remainders",
+  "图形计数": "Counting figures",
+  "圆与割补": "Circles, cut and paste",
+  "多次相遇": "Meeting again and again",
+  "容斥": "Inclusion-exclusion",
+  "抽屉与最不利": "Pigeonhole, worst case",
+  "排列组合与插空": "Permutations and the gap method",
+  "操作与博弈": "Games and operations",
+  "数位与数字谜": "Digits and number puzzles",
+  "数列与平均数": "Sequences and averages",
+  "数阵图": "Number arrays",
+  "整除特征": "Divisibility tests",
+  "斐波那契与递推": "Fibonacci and recurrence",
+  "旋转与扇形": "Rotation and sectors",
+  "枚举与插空": "Systematic listing and gaps",
+  "染色计数": "Colouring and counting",
+  "比例与分数应用": "Fractions and ratio word problems",
+  "比例面积": "Area ratios",
+  "裂项与巧算": "Cancelling sums",
+  "角度计算": "Angle chasing",
+  "质数与因数": "Primes and factors",
+  "轴对称与最短路径": "Reflection and shortest path",
+  "辅助线": "Auxiliary lines",
+  "阶乘与末尾零": "Factorials and trailing zeros"
+ },
+ "mod_pack": {
+  "比例面积": "geometry-ratios",
+  "圆与割补": "geometry-ratios",
+  "辅助线": "geometry-ratios",
+  "旋转与扇形": "geometry-ratios",
+  "角度计算": "geometry-ratios",
+  "轴对称与最短路径": "geometry-ratios",
+  "整除特征": "divisibility",
+  "周期与余数": "divisibility",
+  "质数与因数": "divisibility",
+  "同余方程组": "divisibility",
+  "阶乘与末尾零": "divisibility",
+  "数位与数字谜": "divisibility",
+  "裂项与巧算": "telescoping",
+  "数列与平均数": "telescoping",
+  "不等式极值": "telescoping",
+  "比例与分数应用": "telescoping",
+  "多次相遇": "motion-games",
+  "操作与博弈": "motion-games",
+  "数阵图": "motion-games",
+  "三视图数面": "motion-games",
+  "图形计数": "counting",
+  "染色计数": "counting",
+  "排列组合与插空": "counting",
+  "枚举与插空": "counting",
+  "余数分类枚举": "counting",
+  "不定方程": "counting",
+  "乘法原理与去重": "counting",
+  "斐波那契与递推": "counting",
+  "容斥": "counting",
+  "抽屉与最不利": "counting"
+ },
+ "packs": {
+  "geometry-ratios": {
+   "cn": "几何 · 比例面积·圆·角度",
+   "en": "Area ratios and figure geometry",
+   "blurb": "Cut the figure into equal parts and share by ratio - these need a line you draw yourself."
+  },
+  "divisibility": {
+   "cn": "数论 · 整除·余数·周期",
+   "en": "Divisibility, remainders and cycles",
+   "blurb": "Last digits, the tests for 3 / 9 / 11, sorting cases by remainder."
+  },
+  "counting": {
+   "cn": "计数 · 枚举·插空·染色",
+   "en": "Counting, listing, gaps and colouring",
+   "blurb": "Order, list, subtract the doubles - includes the colouring and gap-method packs."
+  },
+  "telescoping": {
+   "cn": "代数巧算 · 裂项·数列·极值",
+   "en": "Algebra tricks: cancelling sums, sequences, extremes",
+   "blurb": "Fractions that eat each other, sequences, and the largest-possible questions."
+  },
+  "motion-games": {
+   "cn": "行程·操作·数阵",
+   "en": "Motion, games and array puzzles",
+   "blurb": "Meeting twice on a track, taking turns, filling a number array."
+  }
+ }
+}
