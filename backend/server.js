@@ -65,7 +65,8 @@
 //   GET  /api/math/sessions               -> 练习历史 (?status=)                    [X-Admin-Pin]
 //   GET  /api/math/sessions/:id           -> 一次练习的详情                        [X-Admin-Pin]
 //   DELETE /api/math/sessions/:id         -> 删掉一次练习记录                      [X-Admin-Pin]
-//   GET  /math-images/<file>              -> 题目/答案裁图（题面从卷子 PDF 裁，见 tools/math-olympiad）
+//   GET  /math-images/<file>              -> 题目/答案裁图（题面从卷子 PDF 裁，见 tools/math-olympiad）；
+//                                            同名路由也放行 .pdf，家长在手机上直接打开练习册打印
 //
 // Env vars: PORT (default 2021), ADMIN_PIN (default 1234), DB_PATH,
 //           TTS_SERVICE_URL (default http://127.0.0.1:3091), TTS_INSTRUCT (voice style),
@@ -5562,16 +5563,23 @@ const server = http.createServer(async (req, res) => {
     if (method === "GET" && pathname.startsWith("/math-images/")) {
       const file = path.basename(pathname);
       const full = path.join(MATH_IMAGES_DIR, file);
-      if (!full.startsWith(MATH_IMAGES_DIR) || !/^[\w.-]+\.(png|jpg|jpeg|webp|gif)$/i.test(file) || !fs.existsSync(full)) {
-        return sendJSON(404, { error: "image not found" });
+      // PDFs ride the same route so a parent can open a printed drill pack on the
+      // phone and print / AirDrop / save it from the browser's own file viewer.
+      const MIME = { png: "image/png", webp: "image/webp", gif: "image/gif", jpg: "image/jpeg",
+                     jpeg: "image/jpeg", pdf: "application/pdf" };
+      const m = /^[\w.-]+\.(png|jpg|jpeg|webp|gif|pdf)$/i.exec(file);
+      if (!full.startsWith(MATH_IMAGES_DIR) || !m || !fs.existsSync(full)) {
+        return sendJSON(404, { error: "file not found" });
       }
       const data = fs.readFileSync(full);
-      const ext = path.extname(file).toLowerCase();
-      res.writeHead(200, {
-        "Content-Type": ext === ".png" ? "image/png" : ext === ".webp" ? "image/webp" : ext === ".gif" ? "image/gif" : "image/jpeg",
+      const ext = m[1].toLowerCase();
+      const head = {
+        "Content-Type": MIME[ext],
         "Content-Length": data.length,
         "Cache-Control": "public, max-age=86400",
-      });
+      };
+      if (ext === "pdf") head["Content-Disposition"] = `inline; filename="${file}"`;
+      res.writeHead(200, head);
       return res.end(data);
     }
 
