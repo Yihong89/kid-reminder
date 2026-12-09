@@ -477,6 +477,12 @@ def main():
     ap.add_argument("--by-badge", dest="by_badge", action="store_true",
                     help="按绿色题号圆点切题（题与题之间的空白比题内部还小的卷子必须用这个），"
                          "一道题跨页时自动把两段拼成一张")
+    ap.add_argument("--matched", dest="matched", action="store_true",
+                   help="两份版面对得上、只是解答【末尾多出页】时强制走老路子（Day 3、Day 7 这种）。"
+                        "不加的话页数不等就自动按题号配对，那会把多出那页直接忽略掉 —— "
+                        "多出来的页要靠 --sol-extra 交代（有字的 q几=页码，空白夹页 none=页码），"
+                        "按题号配对的模式不认它。"
+                        "跟 --pair-by-number 互斥。")
     ap.add_argument("--pair-by-number", dest="pair_by_number", action="store_true",
                     help="两份 PDF 排版不同（空白卷页数比解答卷多、或题号 y 对不上）时按题号序号配对："
                          "题面图按空白卷圆点裁，答案图按解答卷自己的圆点裁")
@@ -508,6 +514,7 @@ def main():
     # 也不许靠猜 —— 猜错就是把上一题的表接到下一题的答案后面。
     sol_extra = {}
     sol_extra_rng = {}          # 题号 -> (页内 y0, y1)；只有带 y 区间的才有
+    sol_blank = set()           # --sol-extra none=9 ：多出来的页是【整张空白】（扫描件夹页）
     for part in (args.sol_extra or "").split(","):
         part = part.strip()
         if part:
@@ -518,6 +525,9 @@ def main():
                 v, rr = v.split(":", 1)
                 a, b = rr.split("-")
                 rng = (float(a), float(b))
+            if k.strip().lower() in ("none", "blank"):
+                sol_blank.add(int(v) - 1)      # 空白夹页不接给任何题，硬塞会给答案图拖一张白尾巴
+                continue
             num = int(k.strip().lstrip("qQ"))
             sol_extra[num] = int(v) - 1
             if rng:
@@ -527,7 +537,13 @@ def main():
         # （空白卷每题留的作答空间大，分页落在不同题号上）。这时拿空白卷的题号 y 去
         # 解答卷上量答案窗口，全是错的。唯一还成立的对应关系是【题号序号】：两边都按
         # 顺序印 1..25 个圆点，第 k 个圆点就是第 k 题，所以各量各的、再按序号配对。
-        paired = args.pair_by_number or sol.page_count != doc.page_count
+        if args.matched and args.pair_by_number:
+            sys.exit("--matched 和 --pair-by-number 是两条相反的路，不能同时给："
+                     "前者是『版面对得上、解答末尾多几张纸』，后者是『两本排版根本不一样』")
+        paired = args.pair_by_number or (sol.page_count != doc.page_count and not args.matched)
+        if args.matched and sol.page_count < doc.page_count:
+            sys.exit(f"--matched 说版面对得上，可解答只有 {sol.page_count} 页、学生版 {doc.page_count} 页 —— "
+                     f"解答比学生版还少页，对不上的不是『多几页』，是排版不一样，用 --pair-by-number")
         named = set(v for q, v in sol_extra.items() if q not in sol_extra_rng)
         if paired:
             # 具体配对挪到下面 blocks 算出来之后（这里还没有题号可对）
@@ -541,9 +557,22 @@ def main():
                 if not 0 <= y0 < y1 <= sol[pg].rect.height:
                     sys.exit(f"--sol-extra q{q} 的 y 区间 {y0}-{y1} 不在第 {pg + 1} 页里"
                              f"（该页高 {sol[pg].rect.height:.1f}pt）")
-            if set(extra) != named:
+            # 空白夹页（none=9）也算【已交代】，但机器要替家长验一遍它真是空白的 ——
+            # 随手写个 none 就把有字的页丢掉，丢的是孩子缺的那半页解法，没人发现得了。
+            for i2 in extra:
+                if i2 not in sol_blank:
+                    continue
+                pm = sol[i2].get_pixmap(dpi=90)
+                a = np.frombuffer(pm.samples, dtype=np.uint8).reshape(pm.height, pm.width, pm.n)[:, :, :3].astype(int)
+                ink = int(((a.max(axis=2) - a.min(axis=2)) > 25).sum() + (a.sum(axis=2) < 520).sum())
+                if ink > 60:
+                    sys.exit(f"--sol-extra none={i2 + 1} 说第 {i2 + 1} 页是空白，可它上有 {ink}px 笔迹/印刷体 —— "
+                             f"那是有内容的页，得写成 q几={i2 + 1} 归给某题，别用 none 把它丢了")
+                print(f"  解答第 {i2 + 1} 页确认整张空白（{ink}px）→ 不接给任何题 ✅")
+            if set(extra) != named | sol_blank:
                 sys.exit(f"解答多出第 {[i2 + 1 for i2 in extra]} 页，--sol-extra 说的是 {sorted(v + 1 for v in named)}，"
-                         f"两边对不上：多出来的页每一页都得指名归给哪一题（页顶老师写了「Q 几:」），"
+                         f"两边对不上：多出来的页每一页都得交代 —— 有字的写成 q几=页码 归给某题"
+                         f"（页顶老师写了「Q 几:」），整张空白的夹页写成 none=页码。"
                          f"没商量的余地，别让它悄悄掉")
             # 共用的那些页要逐页核对题号对得上，防止多出来的页插在【中间】——插中间的话
             # 后面每一页都错位一格，裁出来的答案全是别的题的。

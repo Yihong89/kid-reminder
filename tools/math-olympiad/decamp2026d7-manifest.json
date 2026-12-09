@@ -1,0 +1,224 @@
+{
+  "prefix": "decamp2026d7",
+  "blank_pdf": "blank.pdf",
+  "sol_pdf": "sol.pdf",
+  "first_number": 1,
+  "questions": {
+    "4": {
+      "number": 4,
+      "page": 2,
+      "image": "decamp2026d7-q04.png",
+      "px": [
+        1294,
+        739
+      ],
+      "answer_image": "decamp2026d7-q04-ans.png",
+      "answer_px": [
+        1322,
+        737
+      ]
+    },
+    "7": {
+      "number": 7,
+      "page": 3,
+      "image": "decamp2026d7-q07.png",
+      "px": [
+        1337,
+        674
+      ],
+      "answer_image": "decamp2026d7-q07-ans.png",
+      "answer_px": [
+        1512,
+        686
+      ]
+    },
+    "8": {
+      "number": 8,
+      "page": 3,
+      "image": "decamp2026d7-q08.png",
+      "px": [
+        1338,
+        715
+      ],
+      "spansPages": [
+        [
+          3,
+          705.2,
+          837.9
+        ],
+        [
+          4,
+          70.5,
+          271.0
+        ]
+      ],
+      "answer_image": "decamp2026d7-q08-ans.png",
+      "answer_px": [
+        1542,
+        725
+      ]
+    },
+    "9": {
+      "number": 9,
+      "page": 4,
+      "image": "decamp2026d7-q09.png",
+      "px": [
+        1272,
+        339
+      ],
+      "answer_image": "decamp2026d7-q09-ans.png",
+      "answer_px": [
+        1282,
+        419
+      ]
+    },
+    "15": {
+      "number": 15,
+      "page": 5,
+      "image": "decamp2026d7-q15.png",
+      "px": [
+        1348,
+        424
+      ],
+      "answer_image": "decamp2026d7-q15-ans.png",
+      "answer_px": [
+        1358,
+        547
+      ]
+    },
+    "18": {
+      "number": 18,
+      "page": 5,
+      "image": "decamp2026d7-q18.png",
+      "px": [
+        1338,
+        613
+      ],
+      "spansPages": [
+        [
+          5,
+          745.0,
+          837.9
+        ],
+        [
+          6,
+          60.0,
+          269.0
+        ]
+      ],
+      "answer_image": "decamp2026d7-q18-ans.png",
+      "answer_px": [
+        1348,
+        687
+      ]
+    },
+    "19": {
+      "number": 19,
+      "page": 6,
+      "image": "decamp2026d7-q19.png",
+      "px": [
+        1313,
+        601
+      ],
+      "answer_image": "decamp2026d7-q19-ans.png",
+      "answer_px": [
+        1365,
+        676
+      ]
+    },
+    "20": {
+      "number": 20,
+      "page": 6,
+      "image": "decamp2026d7-q20.png",
+      "px": [
+        1337,
+        807
+      ],
+      "spansPages": [
+        [
+          6,
+          519.9,
+          837.9
+        ],
+        [
+          7,
+          57.4,
+          241.7
+        ]
+      ],
+      "answer_image": "decamp2026d7-q20-ans.png",
+      "answer_px": [
+        1347,
+        787
+      ]
+    },
+    "21": {
+      "number": 21,
+      "page": 7,
+      "image": "decamp2026d7-q21.png",
+      "px": [
+        1351,
+        527
+      ],
+      "answer_image": "decamp2026d7-q21-ans.png",
+      "answer_px": [
+        1426,
+        593
+      ]
+    },
+    "22": {
+      "number": 22,
+      "page": 7,
+      "image": "decamp2026d7-q22.png",
+      "px": [
+        1327,
+        217
+      ],
+      "answer_image": "decamp2026d7-q22-ans.png",
+      "answer_px": [
+        1440,
+        315
+      ]
+    },
+    "23": {
+      "number": 23,
+      "page": 7,
+      "image": "decamp2026d7-q23.png",
+      "px": [
+        1282,
+        600
+      ],
+      "spansPages": [
+        [
+          7,
+          566.9,
+          837.9
+        ],
+        [
+          8,
+          56.0,
+          65.5
+        ]
+      ],
+      "answer_image": "decamp2026d7-q23-ans.png",
+      "answer_px": [
+        1476,
+        735
+      ]
+    },
+    "25": {
+      "number": 25,
+      "page": 8,
+      "image": "decamp2026d7-q25.png",
+      "px": [
+        1275,
+        281
+      ],
+      "answer_image": "decamp2026d7-q25-ans.png",
+      "answer_px": [
+        1510,
+        446
+      ]
+    }
+  }
+}
