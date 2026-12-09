@@ -85,9 +85,19 @@ Q = [
        "The question asks for at least one square coloured, so drop the all-blank one:   417 - 1 = 416 -> D.",
        "Read the options: 417 (C) is the classic trap for forgetting the blank board, 416 (D) is the answer itself "
        "- which is a hint about what the setter had in mind.",
-       "DIFFERENCE WORTH ASKING ABOUT: the teacher's board builds a transfer table over the middle column and "
-       "totals 322, so he ticked E. My inclusion-exclusion above gives 416, and 416 is sitting there as option D. "
-       "The app keeps the teacher's key (E) until he says otherwise.",
+       "DIFFERENCE WORTH ASKING ABOUT, with a third opinion: the teacher's table runs over the 8 patterns of the "
+       "middle column and gives 5, 6, 8, 6, 6, 8, 6, 5; he squares those and adds to 322, so he ticked E. Six of "
+       "the eight entries are right. The three columns holding at most one coloured square are not: when the middle "
+       "column has 0 or 1 coloured square, no 2 x 2 can be completed inside that column pair, so the column beside "
+       "it may be ANY of the 8 patterns - the entries for WWB, BWW and WWW should be 8, 8, 8, not 6, 6, 5.",
+       "     fixing those three cells: 25+36+64+36+64+64+64+64 = 417, and the shortfall is exactly",
+       "     (64-36) + (64-36) + (64-25) = 28 + 28 + 39 = 95 = 417 - 322, to the unit.",
+       "DeepSeek, asked the same question as a pure fill-in-the-blank with no options shown, answered 416 four times "
+       "in a row (deepseek-chat at temperature 0 and at 0.7, deepseek-reasoner twice), by this same inclusion-"
+       "exclusion. As a control, re-reading 'any 2 x 2 sub-grid' as 'any 2 rows crossed with any 2 columns' brings "
+       "both DeepSeek and a straight 512-case enumeration out at 333 - so none of this is guesswork, and 322 is not "
+       "the answer to any reading of the sentence. ",
+       "Worth asking him to recheck the WWB, BWW and WWW columns - the app keeps his key (E) until he says otherwise.",
       ]),
  dict(tag="C4", src="DEC Camp Day 7 - Q20 (fill in the blank)",
       img="decamp2026d7-q20.png", key="8", mine="8", ok=True, opts=None,
