@@ -1,0 +1,32 @@
+{
+ "idx": 47,
+ "ref": "decamp2026d1-q20",
+ "key": "9",
+ "board_readable": true,
+ "board_method": "Teacher's board, in order. On the figure she draws, in magenta dashed ink, the segment from B through a point she labels O up to F, and writes a small '3' under the diameter between A and D, marking that each of BE, EA, AD, DC is 3. In green, to the right of the figure, the whole solution: 'Diff = S(triangle IFC) = S(triangle FDC)'. Under it, in magenta, the arithmetic: '3 x 6 / 2 = 9'. Her road: (1) the blue and red regions sit in four parallel strips cut by the 45-degree lines EG, AH, DI, CF; (2) instead of measuring any strip, she notices that triangle IFC and triangle DFC stand on the SAME base FC and their top vertices I and D both lie on the line ID, which is parallel to FC, so the two triangles have equal area and one may be swapped for the other; (3) after that swap every blue strip cancels a red strip, and the leftovers are exactly triangle IFC, which she replaces by the easier triangle FDC; (4) FDC has base DC = 3 on the flat side and its top F is the very highest point of the semicircle, 6 above the flat side, so the area is 3 x 6 / 2 = 9. Nothing is cut off and every symbol is legible.",
+ "steps": [
+  "The flat side of the semicircle is the diameter, so BC = 6 + 6 = 12. The paper says BE = EA = AD = DC, four equal pieces, so each one is 12 / 4 = 3.",
+  "There are four slanted lines - EG, AH, DI and CF. The paper gives angle BEG = 45 degrees and says the others are parallel to it, so all four lean at exactly the same 45 degrees. (Note: the paper prints 'DH' but the line in the figure starts at A, so it is AH - the figure is the boss.)",
+  "Blue and red lie in the strips between these parallel lines: red is the strip at the far left plus the middle strip, blue is the second strip plus the strip next to the right end.",
+  "Do NOT try to measure those strips. Each one is closed off by a curved arc, and an arc area needs pi and angles and a lot of work. The teacher does something much cleverer.",
+  "Here is the trick to hunt for: two triangles that stand on the SAME base, whose top vertices sit on a line parallel to that base, have the SAME area - because area = base x height / 2, and a parallel line keeps the height fixed.",
+  "Look at triangle IFC and triangle DFC. They share the base FC. Their top vertices are I and D, and both lie on the line ID, and that line is one of the 45-degree lines, so it is parallel to FC.",
+  "So area(triangle IFC) = area(triangle DFC). Allowed, not guessed: same base FC, and equal heights because parallel lines never get closer or further apart.",
+  "Now swap the hard triangle for the easy one. The teacher writes it in one line: Diff = area(triangle IFC) = area(triangle FDC).",
+  "Why is that legal for the whole blue-minus-red question? Every strip that appears in blue also appears in red with the same piece of arc and the same two parallel lines around it, so when you subtract, strip cancels strip. Do the swap and the only shape that has nothing to cancel with is triangle IFC - which we just made into FDC.",
+  "So the whole messy picture shrinks to one plain triangle with corners F, D and C.",
+  "Take DC as the base. DC = 3, from the very first step.",
+  "Now the height from F down to the flat side. Look at triangle ACF: A is the centre, so AC and AF are both radii, both 6 - two equal sides mean two equal angles at the base. The line CF leans at 45 degrees, so angle ACF = 45 degrees, so angle AFC = 45 degrees too.",
+  "Two angles of 45 take 45 + 45 = 90 of the 180 in a triangle, so the third angle CAF = 180 - 90 = 90 degrees. A right angle at the centre means AF points straight up. F is the highest point of the semicircle.",
+  "AF = 6 and it points straight up, so the height from F to the flat side is exactly 6.",
+  "Area = base x height / 2 = 3 x 6 / 2 = 18 / 2 = 9.",
+  "Blue is the bigger colour, so the difference between blue and red is 9.",
+  "Double-checked by computer: the four strips were added up by integrating them height by height - red came to 18.637 and blue to 27.637 - and 27.637 - 18.637 = 9.000, and a coordinate calculation gives triangle IFC = 9.000 and triangle FDC = 9.000, so the swap really is exact.",
+  "so the answer is 9"
+ ],
+ "trap": "Two traps. (1) Trying to compute each coloured strip one by one: each needs a circular segment (a sector minus a triangle) and pi, and the arithmetic takes ten minutes where the swap takes one line - and it is the strip arithmetic that runs out of paper. (2) Measuring the figure with a ruler: the picture is not drawn to scale, so a measured length gives a wrong base; the only lengths you may trust are the ones the words give (radius 6, so each quarter is 3). A third slip is answering -9 or saying red is bigger: blue wins here, and the paper asks for the (positive) difference.",
+ "verification": "python3 through bash: exact coordinates B(-6,0), E(-3,0), A(0,0), D(3,0), C(6,0) with the 45-degree lines x+y = -6, -3, 0, 3, 6; intersections with x^2+y^2=36 gave G(-5.46863,2.46863), H(-4.24264,4.24264), I(-2.46863,5.46863), F(0.00000,6.00000), all at distance 6.000000000 from A; shoelace printed S(IFC) = 9.000000000 and S(FDC) = 9.000000000 with slope(ID) = slope(FC) = -1.000000000 confirming the parallel swap; a separate height-by-height integration of the four strips printed red = 18.637167, blue = 27.637167, blue - red = 9.000000.",
+ "key_matched": true,
+ "confident": true,
+ "concern": "The paper's own text has a typo: it prints 'EG // DI // DH // CF', but the figure has only four slanted lines and the third one runs from A to H, not D to H - so it should read EG // AH // DI // CF. I followed the figure. I also took each coloured region to be bounded by its two neighbouring slanted lines, the flat side, and the arc; that is what the figure shows, and it is forced once you notice the line through B at 45 degrees leaves the upper half-disc at B itself, so the left red region is bounded by the arc, not by a chord - a ruler laid from B to G would cut off a thin white sliver that the shading keeps. The teacher's board jumps straight to 'Diff = S(IFC) = S(FDC)' without showing which strip cancels which; step 10 states the cancellation in words, and the computer check in the last step proves the result, so nothing rests on my reading of his shorthand."
+}

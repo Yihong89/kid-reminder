@@ -1,0 +1,31 @@
+{
+  "idx": 50,
+  "ref": "decamp2026d3-q10",
+  "key": "D. 837",
+  "board_readable": true,
+  "board_method": "Teacher's board, in order: AO/OE = 6/1; CO/DO = 3/4; S△COF = 3/4 × S△DOF = 3/4 × 124 = 93; OF/OG = 93/54 = 31/18; then in green S△ABC = 7/2 S△AOC = 7/2 × 18/49 × S△AFC, continued in blue = 7/2 × 18/49 × 3 × S△DFC = 7/2 × 18/49 × 3 × 217 = 837. On the figure she writes the side ratios as bare pen numerals rather than as a BF:FC label - '2' then '1' down side AB for AD:DB, and '2' then '1' under BC for BE:EC - and tags the dissected regions with units: '8u' in the A-D-centre region, '6u' in the A-G-centre region, '4u' just below D at the left edge of the shaded triangle DOF, '2u' just above BC between F and E, '1u' just above BC between E and C; the two grey shaded triangles are the given DOF (=124) and COG (=54). She over-inks two extra cevians, a red one from B through the centre point out to G and a blue one from A down to F. The chosen answer 'D' is written large in pink in the top-left margin; a stray pink dash sits at the far right edge past C, and there is a blue descender stroke right after '837'. Nothing on the board is cut off and every expression is legible; note only that the printed question says D, E, F, G are 'on one side' of the triangle while the figure places D on AB, G on AC and F, E on BC, and the fraction 18/49 is written with a heavy slash through it on its second and third occurrences (reads as 18 over 49, matching the arithmetic that follows). Road taken: same-height triangles, so areas go as bases - she turns the segment ratios into area ratios and chains DOF -> COF -> AFC -> DFC -> ABC, never computing a height.",
+  "steps": [
+    "first hunt for pairs of triangles that share one height: two triangles standing on the same line with a common top have areas that go like their bases - every step below uses only that",
+    "the side ratios AD:DB = 2:1 and BE:EC = 2:1 alone decide where O sits on AE and CD; fix them with masses A=1, B=2, C=4",
+    "check the masses: at D on AB, mass A : mass B = 1 : 2 matches AD:DB = 2:1 (the heavier end sits closer), and at E on BC, mass B : mass C = 2 : 4 matches BE:EC = 2:1",
+    "O balances mass 1 at A against mass 2+4=6 at E, so AO:OE = 6:1 - this is the 6/1 on the board",
+    "O balances mass 1+2=3 at D against mass 4 at C, so CO:DO = 3:4 - this is the 3/4 on the board",
+    "triangles DOF and COF share the same height from F (their bases DO and OC lie on line DC), so their areas go as their bases - that is why you may multiply by 3/4: S(COF) = 3/4 x 124 = 93",
+    "glue the two pieces back together: S(DFC) = 124 + 93 = 217",
+    "triangles COF and COG share base CO, and F, O, G lie on one straight line through O, so their heights go as OF and OG: OF:OG = 93:54 = 31:18",
+    "along the whole line FG that means OG:GF = 18 : (31+18) = 18:49",
+    "G sits on side AC, so line FG cuts triangle AFC into AFG + GFC, and triangle AOC into AOG + GOC",
+    "share heights onto line FG - from A for (AOG vs AFG) and from C for (GOC vs GFC) - so the whole pieces keep the base ratio: S(AOC) = 18/49 x S(AFC)",
+    "D is only 1/3 as high as A above BC (BD = BA/3, heights from a slanted side scale with the side), so with shared base FC: S(AFC) = 3 x S(DFC) = 3 x 217 = 651",
+    "climb back to ABC: with vertex C and bases on line AE, AO:OE = 6:1 means AO is 6/7 of AE, so S(AOC) = 6/7 x S(AEC)",
+    "with vertex A and bases on line BC, EC is 1/3 of BC, so S(AEC) = 1/3 x S(ABC); together S(ABC) = 7/2 x S(AOC) - the green 7/2 on the board",
+    "chain it all: S(ABC) = 7/2 x 18/49 x 3 x 217; since 217 = 7 x 31 the 49 cancels to 31/7, the 7s cancel, 18/2 = 9, leaving 9 x 3 x 31 = 837",
+    "double-check by putting the figure on coordinates with fractions (B=(0,0), C=(9,0), A=(9/2,3) and again A=(4,5)): 6:1, 3:4, 31:18, 18/49, 7/2 and the final area 837 all come out exactly the same",
+    "so the answer is D. 837"
+  ],
+  "trap": "A careless child who guesses F is the midpoint of BE (BF=3) instead of solving BF:FC = 2:7 from COG=54 scales up 124/(12/7) and gets 976.5 (option E) instead of 837.",
+  "verification": "Program printed: mass points AO:OE = 6 and CO:DO = 3/4, Menelaus AO:OE = 6 and CO:DO = 3/4; exact-fraction coordinates for A=(9/2,3) and for A=(4,5) both gave AO:OE=6, CO:DO=3/4, S(COF)/S(DOF)=3/4, OF:OG=31/18, S(AOC)/S(AFC)=18/49, S(AFC)/S(DFC)=3, S(ABC)/S(AOC)=7/2, and scaling DOF to 124 gave COG=54 and ABC=837; chain 7/2*18/49*3*217 = 837; MATCH against key 837.",
+  "key_matched": true,
+  "confident": true,
+  "concern": "The picture never prints a ratio for FG or a position for F; F was solved from the two given areas (BF:FC came out exactly 2:7, independent of A). The text says D, E, F, G are on one side but the figure shows D on AB, E and F on BC, G on AC; the printed ratios AD:DB = BE:EC = 2:1 match the stored prompt exactly, so nothing had to be overridden."
+}

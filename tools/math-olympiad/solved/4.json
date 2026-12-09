@@ -7,7 +7,7 @@
  "steps": [
   "Use the divisibility rule for 11: a number is a multiple of 11 exactly when (sum of digits in positions 1,3,5) minus (sum of digits in positions 2,4,6) is 0 or a multiple of 11.",
   "The six-digit number uses each of 1, 3, 4, 5, 7, 8 exactly once, so odd-sum + even-sum = 1+3+4+5+7+8 = 28.",
-  "odd-sum = (28 + difference) / 2 must be a whole number, so the difference must be EVEN - that is why the difference cannot be 11 (or 33, etc.).",
+  "odd-sum = (28 + difference) / 2 must be a whole number, so the difference has to be an EVEN number - that rules out 11, 33 and every other odd value straight away.",
   "The difference also cannot be 22: the biggest possible odd-sum is 8+7+5 = 20 and the smallest even-sum is 1+3+4 = 8, and 20 - 8 = 12, which is less than 22.",
   "So the only option left is difference = 0, which forces odd-sum = even-sum = 28 / 2 = 14.",
   "Now split {1,3,4,5,7,8} into two groups of three that each add to 14: 1+5+8 = 14 and 3+4+7 = 14. (Complement trick: pick one triple, the leftover must be the other - and the computer check confirms these are the ONLY two triples adding to 14.)",
