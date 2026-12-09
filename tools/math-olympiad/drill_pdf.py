@@ -3,7 +3,9 @@
 """Build the colouring & counting drill PDF (English): questions first, then worked
 solutions (exam-style shortcuts, no computer enumeration) with the teacher's own
 handwritten answer cropped from the solution paper under each one."""
-import fitz, os, textwrap
+import fitz, os, textwrap, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from principles import PRIN
 
 IM = os.path.expanduser("~/kidreminder/math-images")
 import PIL.Image
@@ -223,6 +225,8 @@ for t in [
   "listing every case on earth, because that cannot be done in an exam hall.",
   "Under each of my solutions is the teacher's actual handwriting from the solution paper, so you can compare the "
   "route, not just the number.",
+  "Pages 16 onwards are the principles these seven questions are built on, each with a small practice question. "
+  "Read that part before doing the questions a second time.",
   "I got 6 of the 7 the same as the teacher. On C3 (Day 6 Q9) my count is 416, which is option D, while the "
   "teacher's table totals 322 and he ticked E. My working is on page 11 - worth showing him.",
   "Two habits worth fixing, straight from these seven: (1) always ask whether a dimension can equal 1 before you "
@@ -266,5 +270,47 @@ for i, q in enumerate(Q, 1):
     else:
         put(pg, y + 8, "(the teacher's handwriting runs over the page break - see the answer crop in the app)", fontname=BODY, fontsize=9)
     pg.insert_text((M, H - M + 10), f"Page {i+8}  -  answer {q['tag']}", fontname=BODY, fontsize=8.5, color=(0.5,0.5,0.5))
+
+# ---------------- Part III: the principles ----------------
+def newsec_page():
+    p = doc.new_page(width=W, height=H)
+    p.draw_line((M, M - 12), (W - M, M - 12), color=(0.8, 0.8, 0.8), width=0.7)
+    p.insert_text((M, M - 22), "Part III  -  What you actually have to know", fontname=BOLD, fontsize=9, color=(0.4, 0.4, 0.4))
+    return p, M + 16
+
+pg = doc.new_page(width=W, height=H)
+y = M + 6
+y = put(pg, y, "Part III  -  What you actually have to know", fontname=BOLD, fontsize=19)
+y = put(pg, y + 4, "Ten principles behind the seven questions: the recipe, the trap it defends against, and a small "
+                   "practice question with its answer.", fontname=BODY, fontsize=11)
+y += 10
+pg.draw_line((M, y), (W - M, y), color=(0.85, 0.85, 0.85)); y += 18
+for t in ["Read it in order. Sections 1 and 3 are used by almost every question in this pack; 2, 4 and 5 are the three "
+          "colouring ideas, and C1, C3 and C4 each turn on one of them.",
+          "Do the Drill line at the end of each section on paper before moving on. If the drill does not come out, "
+          "re-read the section instead of skipping ahead.",
+          "Every number here was recomputed by hand, then the whole part was proof-read by DeepSeek (deepseek-chat and "
+          "deepseek-reasoner). One of its corrections was wrong and is left wrong on purpose - see the caution at the "
+          "end of section 4. Never accept a checker, human or machine, without re-deriving the step yourself.",
+          "Section 10 is the exam checklist: learn it as six questions to ask yourself, not as a paragraph to read."]:
+    y = put(pg, y, "-  " + t, fontname=BODY, fontsize=10.5); y += 3
+pg.insert_text((M, H - M + 10), "Page 16  -  Part III opens here", fontname=BODY, fontsize=8.5, color=(0.5, 0.5, 0.5))
+
+pg, y = newsec_page()
+for sec in PRIN:
+    if y + 30 > H - M - 60:
+        pg, y = newsec_page()
+    pg.draw_rect(fitz.Rect(M, y - 3, W - M, y + 17), color=(0.8, 0.8, 0.8), fill=(0.955, 0.96, 0.985), width=0.7)
+    pg.insert_text((M + 6, y + 10), sec["head"], fontname=BOLD, fontsize=11.5)
+    y += 26
+    for t in sec["body"]:
+        lead = 13.0
+        ind = (len(t) - len(t.lstrip())) * 3.4
+        nlines = len(wrap(t.strip(), BODY, 10.2, W - 2 * M - ind))
+        if y + nlines * lead > H - M - 14:
+            pg, y = newsec_page()
+        y = put(pg, y, t, fontname=BODY, fontsize=10.2, lead=lead)
+        y += 3.5
+    y += 4
 doc.save(OUT)
 print("saved", OUT, doc.page_count, "pages")
