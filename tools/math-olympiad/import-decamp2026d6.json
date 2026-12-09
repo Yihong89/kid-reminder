@@ -8,7 +8,13 @@
       "difficulty": 4,
       "marks": 4,
       "prompt": "As shown in the figure, there is a 4 × 4 cube (each row, column, and diagonal is filled with four numbers whose sums are equal). If eight of the numbers are known, then a + b + f + h is equal to ?（方格：第一行 3, 13, h, 0；第二行 8, a, 5, 11；第三行 c, d, 9, b；第四行 15, e, g, f）",
-      "options": ["A. 37", "B. 38", "C. 39", "D. 40", "E. None of above is correct"],
+      "options": [
+        "A. 37",
+        "B. 38",
+        "C. 39",
+        "D. 40",
+        "E. None of above is correct"
+      ],
       "correctAnswer": "C",
       "explanation": "老师板书（左栏红笔写 C）：5+f+g = 3+13+0 ⇒ g = 2；15+5+0 = 13+a+e = b+c+9 ⇒ a+e = 7, b+c = 11；sum of line = 20+d；23+3+c = 20+d ⇒ c = d−6；8+5+a+11 = 20+d ⇒ a = d−4（这一行旁边写了 Sum = 39）；3+a+9+f = 20+d ⇒ f = 12；15+12+2 = 13+a+d ⇒ a+d = 16 ⇒ d = 10, a = 6。右上的方格里把 h、d、b 和 2 四格圈了出来。",
       "image": "decamp2026d6-q01.png",
@@ -22,7 +28,13 @@
       "difficulty": 4,
       "marks": 4,
       "prompt": "Two regular pentagons are connected by line BC, forming △ABC. Lines BE and CD intersect at point O. So the ∠BOC = ____ °.",
-      "options": ["A. 72°", "B. 108°", "C. 62°", "D. 78°", "E. None of above is correct"],
+      "options": [
+        "A. 72°",
+        "B. 108°",
+        "C. 62°",
+        "D. 78°",
+        "E. None of above is correct"
+      ],
       "correctAnswer": "A",
       "explanation": "老师板书（左栏红笔写 A）：∠1+∠2+∠3 = 180−108 = 72°；∠BOC = 360 − ∠1 − ∠2 − 2×108° − ∠3 = … = 72°。上面还有几行推角：∠AED = ∠D、∠FBC = 180 − (36 + …)、∠EDC + ∠DCB、∠ECB = 108°、∠DBC = 72°。",
       "image": "decamp2026d6-q02.png",
@@ -36,7 +48,13 @@
       "difficulty": 4,
       "marks": 4,
       "prompt": "Evaluate: 2/(20×6) + 3/(30×7) + ⋯ + 10/(156×14) + 11/(182×15) = ",
-      "options": ["A. 37/420", "B. 31/140", "C. 1", "D. 1/2730", "E. None of above is correct"],
+      "options": [
+        "A. 37/420",
+        "B. 31/140",
+        "C. 1",
+        "D. 1/2730",
+        "E. None of above is correct"
+      ],
       "correctAnswer": "A",
       "explanation": "老师板书（左栏红笔写 A）：把分母改写后逐项拆成 (n−2)，2/(4×5×6) + 3/(5×6×7) + ⋯ + 11/(13×14×15) = (4−2)/(4×5×6) + (5−2)/(5×6×7) + ⋯ + (13−2)/(13×14×15)；右边一路：(1/5×6 + 1/6×7 + ⋯ + 1/14×15) − (2/(5×6) + ⋯ + 2/(14×15)) = (1/5 − 1/15) − (1/(4×5×6) − 1/(13×14×15))，最后一行 = 37/420。注意：解答卷 p2 页顶还有一行 =2²×3³×7，那是下一题 Q4 在分解 756，跟本题无关，答案图里已经不带。",
       "image": "decamp2026d6-q03.png",
@@ -50,7 +68,13 @@
       "difficulty": 4,
       "marks": 4,
       "prompt": "A rectangle paper is divided into 6 squares, the side length of the four smallest squares is 14cm. If we cut a figure of hamlet from the paper as shown below (the shaded region), find its area.",
-      "options": ["A. 840", "B. 980", "C. 994", "D. 1008", "E. None of above"],
+      "options": [
+        "A. 840",
+        "B. 980",
+        "C. 994",
+        "D. 1008",
+        "E. None of above"
+      ],
       "correctAnswer": "C",
       "explanation": "老师板书（左栏红笔写 C）：Total = 142×56；Shade = 4×(1/2)×14² + (1/4)×28 + (2/7)×2×16² + 2×(1/4)×14² = 994。图旁标了 14 cm 和 28，图上还写了 bdf 14²、6×22/7 = 22/7 n² 几处小注。",
       "image": "decamp2026d6-q05.png",
@@ -64,7 +88,13 @@
       "difficulty": 4,
       "marks": 4,
       "prompt": "Jason and Burn play a game of throwing stones on a line graph with 5 vertices. The rules of the game are as follows: Jason gives a certain number of stones, and Burn can distribute all the stones to the vertices of the graph as he wishes (the number of stones at each vertex can be 0), and selects one of the vertex as the \"Goal\". After that, Jason can make several moves. Each time, he can choose a vertex with at least 2 stones, take away 2 stones, and put 1 stone on one vertex adjacent to it. If Jason can make there at least 1 stone at the \"Goal\" after several moves, then Jason wins. How many stones should Jason give at least at the beginning to ensure that he wins?（线形图五个顶点 A—B—C—D—E）",
-      "options": ["A. 13", "B. 15", "C. 16", "D. 18", "E. None of above"],
+      "options": [
+        "A. 13",
+        "B. 15",
+        "C. 16",
+        "D. 18",
+        "E. None of above"
+      ],
       "correctAnswer": "C",
       "explanation": "老师板书（左栏红笔写 C）：在五个顶点的线形图上，B、C、D 三个点下面分别写了 8、4、2（往两端折半的权重），题干上方还标了 n、K 几个字母。过程就这三行数，没有再往下展开。",
       "image": "decamp2026d6-q08.png",
@@ -77,8 +107,14 @@
       "topic": "计数",
       "difficulty": 4,
       "marks": 4,
-      "prompt": "Color some squares in a 3 × 3 grid table, with at least one square colored, and ensure that in any 2 × 2 sub-grid table, there is at least one square that is not colored. There are ____ different ways to color the squares.",
-      "options": ["A. 64", "B. 428", "C. 417", "D. 416", "E. None of above is correct"],
+      "prompt": "Color some squares in a 3 × 3 grid table, with at least one square colored, and ensure that in any 2 × 2 sub-grid table, there is at least one square that is not colored and at least one square colored. There are ____ different ways to color the squares.",
+      "options": [
+        "A. 64",
+        "B. 428",
+        "C. 417",
+        "D. 416",
+        "E. None of above is correct"
+      ],
       "correctAnswer": "E",
       "explanation": "老师板书（左栏红笔写 E）：按中间一列的三种格子（1、2、3）列表枚举，八种列模式 BBB / BBW / BWB / WBB / WWB / WBW / BWW / WWW，第二行 5、6、8、6、6、8、6、5，第三行 33、39、50、39、39、50、39、33，右下 Sum = 322。左下三条转移规则：BBB,BBW,WBB → BBB；WWW,WWB,BWW → WWW；BBW,BBB → BBW。322 不在 A–D（64 / 428 / 417 / 416）里，所以选 E。",
       "image": "decamp2026d6-q09.png",
@@ -92,7 +128,13 @@
       "difficulty": 4,
       "marks": 4,
       "prompt": "Everyone plays poker, and after each game, the cards are shuffled. We know that a deck of poker cards has 54 cards in total. Now a standard shuffle is defined as: the left hand first takes the top 27 cards, and then the right hand inserts the remaining 27 cards from the bottom one by one into the top of the left hand's 27 cards. We number these 54 poker cards from top to bottom in order: the top card is labeled 1, the next card is labeled 2, and so on until the last card is labeled 54. So after the first shuffle, these cards change from 1, 2, 3, ⋯, 54 to 28, 1, 29, 2, 30, 3, ⋯, 54, 27. How many shuffles are needed at least for the 54 cards to return to their original order?",
-      "options": ["A. 18", "B. 20", "C. 27", "D. 54", "E. None of above is correct"],
+      "options": [
+        "A. 18",
+        "B. 20",
+        "C. 27",
+        "D. 54",
+        "E. None of above is correct"
+      ],
       "correctAnswer": "B",
       "explanation": "老师板书（左栏红笔写 B）：写了 previously / after 两栏的映射：n → 2n (1≤n≤27)，n → 4n−55 (28≤n≤54)；下面 aₙ → position of a after n-th；右边一圈同余式：aₙ ≡ 2ⁿ·a (mod 53)、a_{n+2} ≡ 2·aₙ (mod 53)、2⁵² ≡ 1 (mod 53)，最后收成 a ≡ 2ⁿ ≡ 1 (mod 53)。",
       "image": "decamp2026d6-q10.png",
