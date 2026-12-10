@@ -128,7 +128,14 @@ SCRIPT = r"""
   function md(t) {
     var s = esc(t);
     s = s.replace(/\$([^$]+)\$/g, "$1");
-    s = s.replace(/\\d ?iv/g, "÷").replace(/\\t ?imes/g, "×").replace(/\\p ?m/g, "+/-");
+    // 顺序要紧：\pmod 必须先换，否则被 \p -> +/- 那条咬成 "+/-od" ✓
+    // \ge 和 \geq 两种写法模型都会用，只认一个就漏。
+    s = s.replace(/\\pmod\s*\{?([^{}\s]+)\}?/g, "(mod $1)");
+    s = s.replace(/\\equiv/g, "≡").replace(/\\neq/g, "≠").replace(/\\leq?(?![a-zA-Z])/g, "≤")
+         .replace(/\\geq?(?![a-zA-Z])/g, "≥").replace(/\\cdot/g, "·").replace(/\\approx/g, "≈")
+         .replace(/\\d ?iv(?![a-zA-Z])/g, "÷").replace(/\\t ?imes(?![a-zA-Z])/g, "×")
+         .replace(/\\pm(?![a-zA-Z])/g, "+/-")
+         .replace(/\\text\{([^{}]*)\}/g, "$1").replace(/\\[a-zA-Z]+/g, " ");
     s = s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, "($1)/($2)");
     s = s.replace(/\\sqrt\s*\{([^{}]*)\}/g, "sqrt($1)").replace(/\\sqrt/g, "sqrt");
     s = s.replace(/\^\(([^()]*)\)/g, "^$1");

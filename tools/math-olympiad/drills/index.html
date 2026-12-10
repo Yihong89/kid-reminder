@@ -182,7 +182,7 @@ details { margin-top:11px; font-size:13px; color:#5b6b7f; }
     <details><summary>装了哪些题（6 题）</summary><div class="nums"><span class="n">D1Q23</span> <span class="n">D2Q9</span> <span class="n">D2Q19</span> <span class="n">D5Q10</span> <span class="n">D6Q1</span> <span class="n">D6Q8</span></div></details>
   </section>
 <p class="foot">数据源：decamp2026-census.csv（逐题对错，老师板书定模块）+ kidreminder.db（题面与答案裁图）。<br>
-本页与 PDF 由 tools/math-olympiad 生成，2026-12-10 10:24</p>
+本页与 PDF 由 tools/math-olympiad 生成，2026-12-10 10:25</p>
 
 <script>
 (function () {
@@ -216,7 +216,14 @@ details { margin-top:11px; font-size:13px; color:#5b6b7f; }
   function md(t) {
     var s = esc(t);
     s = s.replace(/\$([^$]+)\$/g, "$1");
-    s = s.replace(/\\d ?iv/g, "÷").replace(/\\t ?imes/g, "×").replace(/\\p ?m/g, "+/-");
+    // 顺序要紧：\pmod 必须先换，否则被 \p -> +/- 那条咬成 "+/-od" ✓
+    // \ge 和 \geq 两种写法模型都会用，只认一个就漏。
+    s = s.replace(/\\pmod\s*\{?([^{}\s]+)\}?/g, "(mod $1)");
+    s = s.replace(/\\equiv/g, "≡").replace(/\\neq/g, "≠").replace(/\\leq?(?![a-zA-Z])/g, "≤")
+         .replace(/\\geq?(?![a-zA-Z])/g, "≥").replace(/\\cdot/g, "·").replace(/\\approx/g, "≈")
+         .replace(/\\d ?iv(?![a-zA-Z])/g, "÷").replace(/\\t ?imes(?![a-zA-Z])/g, "×")
+         .replace(/\\pm(?![a-zA-Z])/g, "+/-")
+         .replace(/\\text\{([^{}]*)\}/g, "$1").replace(/\\[a-zA-Z]+/g, " ");
     s = s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, "($1)/($2)");
     s = s.replace(/\\sqrt\s*\{([^{}]*)\}/g, "sqrt($1)").replace(/\\sqrt/g, "sqrt");
     s = s.replace(/\^\(([^()]*)\)/g, "^$1");
