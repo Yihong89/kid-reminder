@@ -1,0 +1,118 @@
+[
+ {
+  "code": "C1",
+  "id": 28,
+  "ref": "decamp2026d4-q09",
+  "type": "mcq",
+  "topic": "计数",
+  "prompt": "Four colours are used to colour the six triangles in the diagram, two adjacent triangles are required to be different colours, then there are a total of ( ) different methods of colouring.",
+  "options": [
+   "A. 84",
+   "B. 240",
+   "C. 324",
+   "D. 732",
+   "E. None of above is correct"
+  ],
+  "key": "D. 732",
+  "image": "decamp2026d4-q09.png",
+  "answer_image": "decamp2026d4-q09-ans.png",
+  "marks": 4,
+  "source": "2026 DEC Camp Day 4"
+ },
+ {
+  "code": "C2",
+  "id": 39,
+  "ref": "decamp2026d5-q19",
+  "type": "fill_blank",
+  "topic": "几何",
+  "prompt": "The length, width, and height of a rectangular solid are all positive integers. The surface is painted red, and it is partitioned into small cubes with an edge length of 1. It is found that 12 small cubes have two red faces. Then the maximum volume of the original rectangular solid is ____ .",
+  "options": null,
+  "key": "42",
+  "image": "decamp2026d5-q19.png",
+  "answer_image": "decamp2026d5-q19-ans.png",
+  "marks": 4,
+  "source": "2026 DEC Camp Day 5"
+ },
+ {
+  "code": "C3",
+  "id": 50,
+  "ref": "decamp2026d6-q09",
+  "type": "mcq",
+  "topic": "计数",
+  "prompt": "Color some squares in a 3 × 3 grid table, with at least one square colored, and ensure that in any 2 × 2 sub-grid table, there is at least one square that is not colored. There are ____ different ways to color the squares.",
+  "options": [
+   "A. 64",
+   "B. 428",
+   "C. 417",
+   "D. 416",
+   "E. None of above is correct"
+  ],
+  "key": "E. None of above is correct",
+  "image": "decamp2026d6-q09.png",
+  "answer_image": "decamp2026d6-q09-ans.png",
+  "marks": 4,
+  "source": "2026 DEC Camp Day 6"
+ },
+ {
+  "code": "C4",
+  "id": 64,
+  "ref": "decamp2026d7-q20",
+  "type": "fill_blank",
+  "topic": "计数",
+  "prompt": "Each small square in the figure below is filled with a number from 1 to 4. The following requirements must be met: any two small squares with a common side or common vertex must have different numbers, and the sum of numbers in any two small squares with a common side must be a prime number. Find the number of different ways to fill the squares. ____",
+  "options": null,
+  "key": "8",
+  "image": "decamp2026d7-q20.png",
+  "answer_image": "decamp2026d7-q20-ans.png",
+  "marks": 4,
+  "source": "2026 DEC Camp Day 7"
+ },
+ {
+  "code": "P1",
+  "id": 17,
+  "ref": "decamp2026d2-q22",
+  "type": "fill_blank",
+  "topic": "计数",
+  "prompt": "3 girls and 6 boys stand in a line, with the requirement that there must be at least 2 boys between every 2 girls. How many different ways are there to arrange them?",
+  "options": null,
+  "key": "43200",
+  "image": "decamp2026d2-q22.png",
+  "answer_image": "decamp2026d2-q22-ans.png",
+  "marks": 4,
+  "source": "2026 DEC Camp Day 2"
+ },
+ {
+  "code": "P2",
+  "id": 29,
+  "ref": "decamp2026d4-q20",
+  "type": "fill_blank",
+  "topic": "计数",
+  "prompt": "There are 8 people, A, B, C, D, E, F, G, and H standing in a line. A cannot stand in the 3 leftmost positions, B cannot stand in the 3 rightmost positions, and C cannot stand at either end of the line. How many different ways are there to arrange them?",
+  "options": null,
+  "key": "12240",
+  "image": "decamp2026d4-q20.png",
+  "answer_image": "decamp2026d4-q20-ans.png",
+  "marks": 4,
+  "source": "2026 DEC Camp Day 4"
+ },
+ {
+  "code": "P3",
+  "id": 58,
+  "ref": "decamp2026d7-q07",
+  "type": "mcq",
+  "topic": "计数",
+  "prompt": "Real Madrid is playing in the UEFA Champions League. Currently, there are 11 players on the field playing the game, and there are also 7 substitute players off the field. According to the rules of the game, players from the substitutes can be chosen to swap with those on the field, but no more than 3 players can be substituted, and players who have been substituted off cannot return to the field. If the entire game is very peaceful and no player is sent off, how many different combinations of the 11 players on the field could there be by the end of the match?",
+  "options": [
+   "A. 1232",
+   "B. 1233",
+   "C. 7007",
+   "D. 7008",
+   "E. None of above is correct"
+  ],
+  "key": "D. 7008",
+  "image": "decamp2026d7-q07.png",
+  "answer_image": "decamp2026d7-q07-ans.png",
+  "marks": 4,
+  "source": "2026 DEC Camp Day 7"
+ }
+]

@@ -121,7 +121,7 @@ details {{ margin-top:11px; font-size:13px; color:#5b6b7f; }}
 .foot {{ color:#7c8a9c; font-size:12px; margin-top:22px; }}
 </style></head><body><div class="wrap">
 <h1>错题分册 · 2026 DEC Camp</h1>
-<p class="sub">卷子上真做错的 {len(wrong)} 题，按模块装订成册。每个模块两本：题目册（两题一页，高图独占一页，留了草稿区）和答案册（照老师板书那条路，把跳掉的步骤补齐）。</p>
+<p class="sub">卷子上真做错的 {len(wrong)} 题，按模块装订成册。每个模块两本：题目册（两题一页，高图独占一页，留了草稿区）和答案册一题一页：题目原图、老师那条路压成一行、五行算式（推理类的给整句）、大号答案、底下附老师板书原图。</p>
 
 <div class="top">
   <div class="big">175 题里错了 <b>{len(wrong)}</b> 题（{rate}%），越往后错得越多 —— 第 21–25 题错 66%，第 1–5 题只错 23%。</div>
