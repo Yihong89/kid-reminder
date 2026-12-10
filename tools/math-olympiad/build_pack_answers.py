@@ -1,4 +1,8 @@
 # -*- coding: utf-8 -*-
+# DEPRECATED（2026-12-10）：这本是文字优先的旧版，会把在架的
+# ~/kidreminder/drills/<slug>-answers.pdf 盖回不含 Day 8 的旧内容。
+# 现在在架的那本由 build_viz.py 生成（图优先，和网页同源）。
+# 要改答案册就改 build_viz.py / route.py，不要跑这个。
 """按模块生成答案册：每题 = 老师板书那条路 + 补齐的分步 + 陷阱 + 程序校验 + 板书原图。
 
 分步文字来自 /tmp/drill/solved/<idx>.json（每题一个 agent 读题图与板书写出并用程序对过），

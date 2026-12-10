@@ -7,7 +7,7 @@
 - 剩下的竖向空间全部画成带横线的草稿区 —— 答案单独成册，题目册必须能直接写；
 - 册子里只出现英文，模块中文名只在 Census 里用，这里一律换成英文说法。
 """
-import os, sys, json
+import os, sys, json, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fitz
 from kidlib import Book, M, W, H, BODY, BOLD, ITAL, INK, BLUE, CORAL, GREEN, FGREY, SKY, SIZE
@@ -29,8 +29,10 @@ BLURB = {
                        "you have to draw yourself - the paper never draws it for you.",
     "divisibility": "Last digits, the tests for 3 / 9 / 11, and sorting cases by remainder. This is where the "
                     "marks quietly disappear.",
-    "counting": "Order things, list them, subtract the doubles. Includes the four colouring questions and the "
-                "three gap-method ones you already had a pack for.",
+    # 数字不写死：原先这里写 "the four colouring questions"，Day 8 之后染色只剩 3 道，
+    # 册子还在说 4 道，孩子数一遍就觉得册子在编。具体数量交给下面的 tally 现算。
+    "counting": "Order things, list them, subtract the doubles - the trap here is counting one"
+                " shape twice, or forgetting that a rotation gives the same solid.",
     "telescoping": "Fractions that eat each other, sequences, and the 'largest possible' questions. Few "
                    "questions, but each one is a pattern worth memorising.",
     "motion-games": "Meeting twice on a track, taking turns until someone wins, and filling a number array. "
@@ -82,10 +84,15 @@ def build(slug, items):
     y = M + 2
     pg.insert_text((M, y + 18), meta["en"], fontname=BOLD, fontsize=21, color=BLUE)
     y += 38
-    pg.insert_text((M, y + 12), f'{len(items)} questions you got wrong, from DEC Camp Days 1 to 7',
+    days = sorted({int(x["day"].split()[1]) for x in items})
+    dr = f"Days {days[0]} to {days[-1]}" if len(days) > 1 else f"Day {days[0]}"
+    pg.insert_text((M, y + 12), f'{len(items)} questions you got wrong, from DEC Camp {dr}',
                    fontname=ITAL, fontsize=12.5, color=FGREY)
     y += 32
-    for i, t in enumerate([BLURB[slug],
+    tally = collections.Counter(MOD_EN.get(x["census_module"], x["census_module"]) for x in items)
+    cnt = "   ".join(f"{c} x {m}" for m, c in sorted(tally.items(), key=lambda kv: (-kv[1], kv[0])))
+    # 册子里只准英文：这里取的是 MOD_EN 的英文名，中文模块词不能漏进英文册子
+    for i, t in enumerate([BLURB[slug], cnt,
                            "Ten minutes each. If it will not move, write the one line you are stuck on and move on.",
                            "The answers booklet follows the teacher's own board for every question, with the "
                            "skipped steps written out."]):

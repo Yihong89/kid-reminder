@@ -29,7 +29,9 @@
   "质数与因数": "Primes and factors",
   "轴对称与最短路径": "Reflection and shortest path",
   "辅助线": "Auxiliary lines",
-  "阶乘与末尾零": "Factorials and trailing zeros"
+  "阶乘与末尾零": "Factorials and trailing zeros",
+  "定义新运算": "New operations",
+  "分数与小数": "Fractions and decimals"
  },
  "mod_pack": {
   "比例面积": "geometry-ratios",
@@ -61,7 +63,9 @@
   "乘法原理与去重": "counting",
   "斐波那契与递推": "counting",
   "容斥": "counting",
-  "抽屉与最不利": "counting"
+  "抽屉与最不利": "counting",
+  "定义新运算": "telescoping",
+  "分数与小数": "divisibility"
  },
  "packs": {
   "geometry-ratios": {

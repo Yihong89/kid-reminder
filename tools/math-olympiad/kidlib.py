@@ -39,6 +39,64 @@ def lines_of(text, font, size, width):
     return [("", ind)] + [("x", ind) for _ in ws[1:]], ws
 
 
+def clip(s, n, mark=" ..."):
+    """按词边界截断。原先各处用 s[:80] 这种硬切，行尾会剩 "reading the" 这种半截话，
+    孩子读起来像印坏了。这里退到最近一个空格，再加省略号。"""
+    s = " ".join(str(s).split())
+    if len(s) <= n:
+        return s
+    head = s[:n]
+    # 先找标点：行尾停在 "so the" 这种冠词上，看着就像印刷坏了，
+    # 所以宁可在上一个逗号/句号收口，读者拿到的是一个完整的短句。
+    for sep in (". ", "; ", ", ", " — "):
+        k = head.rfind(sep)
+        if k >= int(n * 0.55):
+            return tidy(head[:k + len(sep.rstrip())], "") + mark
+    cut = head.rsplit(" ", 1)[0]
+    if len(cut) < int(n * 0.5):      # 整段没有空格（超长单词/算式），才允许按字符切
+        cut = s[:n - 1]
+    # 收尾前把行尾悬空的冠词介词退掉（和 fit_text 同一套，两处不会说法不一致）
+    return tidy(cut, "") + mark
+
+
+MARK = " ..."   # base-14 字体没有「…」这个字形，量宽度时会退化成极慢的逐字回退，
+                # 一整本册子量能卡住十分钟；所以截断标记一律用 ASCII 三点。
+FUNCTION = set("""a an the of to in on at by for with and or but if so as that this which who whom whose
+    then than there here it its is are was were be been being do does did have has had from into over under
+    while when where how all any some such very more most other another each every both either neither""".split())
+
+
+def tidy(s, mark=" ..."):
+    """截断之后收拾行尾：把悬在行尾的冠词介词连词一路退掉，
+    家长看到的最后一词总是有内容的，不是 'so the'、'reading the' 这种半截话。"""
+    s = str(s).rstrip()
+    words = s.split(" ")
+    while words and words[-1].strip(".,;:!?\"'()’").lower() in FUNCTION:
+        words.pop()
+    s = " ".join(words).rstrip(" ,;:")
+    return (s + mark) if s else mark.strip()
+
+
+def fit_text(s, avail, fontname=None, fontsize=9.2, mark=" ..."):
+    """把一句话压进 avail 磅宽：整词整词地退，最后只收尾一次省略号。
+    原先各站点写的是 while 太宽: tidy(t[:-2])——tidy 每次都会补上 " ..."，
+    删两个补四个，串越改越长（实测 249 字符涨到 8246），量宽量到天荒地老。"""
+    fontname = fontname or BODY
+    s = " ".join(str(s).split())
+    if fitz.get_text_length(s, fontname=fontname, fontsize=fontsize) <= avail:
+        return s
+    words = s.split(" ")
+    for k in range(len(words) - 1, 0, -1):
+        head = " ".join(words[:k])
+        if fitz.get_text_length(head + mark, fontname=fontname, fontsize=fontsize) <= avail:
+            return tidy(head, "") + mark
+    # 一个词都塞不下：按字符退，保证一定有出口
+    for k in range(len(s), 3, -1):
+        if fitz.get_text_length(s[:k] + mark, fontname=fontname, fontsize=fontsize) <= avail:
+            return s[:k] + mark
+    return mark
+
+
 class Book:
     """blocks: (kind, payload...) - see render()"""
 
@@ -108,10 +166,11 @@ class Book:
 
     def heading(self, num, title, sub=None):
         """section opener: big number badge + title; starts a fresh page"""
-        self.newpage()
-        # 题头存下来：板书被挤到下一页时，那一页顶部要写明是哪道题，
-        # 否则家长翻开只看到一张手写图，对不上号。
-        self.header = f"{num}  \u00b7  {title}" + (f"  \u00b7  {sub}" if sub else "")
+        # 题头先算好再开页：newpage() 会把 self.header 画到页顶，原先在这里
+        # 先 newpage 再赋值，结果每一页顶栏显示的都是上一道题（家长翻到板书页
+        # 对不上号）。顺序反过来，续页沿用的也才是本题。
+        hdr = f"{num}  \u00b7  {title}" + (f"  \u00b7  {sub}" if sub else "")
+        self.newpage(header=hdr)
         # 徽章宽度跟着文字走：题号有 "D1Q5" 这种四个字符的，固定 34 宽会把字挤出蓝框
         bw = max(34, fitz.get_text_length(num, fontname=BOLD, fontsize=17) + 18)
         r = fitz.Rect(M, self.y, M + bw, self.y + 34)

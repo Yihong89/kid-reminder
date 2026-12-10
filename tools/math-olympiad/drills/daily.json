@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-10",
- "count": 68,
+ "count": 80,
  "items": [
   {
    "ref": "decamp2026d1-q05",
@@ -144,27 +144,25 @@
   {
    "ref": "decamp2026d1-q11",
    "code": "D1Q11",
-   "mode": "eq",
+   "mode": "prose",
    "lines": [
     {
-     "eq": "9 - 4 + 1 = 6",
-     "why": null
+     "text": "Trick: sort the squares into blocks by how many digits each square has, because then every square in one block costs exactly the same number of digits."
     },
     {
-     "eq": "3 + 12 = 15",
-     "why": null
+     "text": "1-digit squares: 1, 4, 9 (that is 1^2, 2^2, 3^2), so 3 squares x 1 digit = 3 digits."
     },
     {
-     "eq": "81 + 54 x 4 = 81 + 216 = 297",
-     "why": null
+     "text": "2-digit squares: 4^2 = 16 up to 9^2 = 81, that is 9 - 4 + 1 = 6 squares, so 6 x 2 = 12 digits."
     },
     {
-     "eq": "86 x 86 = 86 x 80 + 86 x 6 = 6880 + 516 = 7396",
-     "why": null
+     "text": "Running total after the 2-digit block: 3 + 12 = 15 digits."
     },
     {
-     "eq": "300 = 9",
-     "why": null
+     "text": "3-digit squares start at 10^2 = 100 and stop at 31^2 = 961, because 32^2 = 1024 already has 4 digits."
+    },
+    {
+     "text": "Count them the careful way: 31 - 10 + 1 = 22 squares, so 22 x 3 = 66 digits."
     }
    ],
    "rule": "",
@@ -483,10 +481,10 @@
      "text": "Meeting rule (the idea we use every time): when two people walk towards each other and meet, their two distances added together exactly fill the whole road, so (speed1 + speed2) x minutes = S."
     },
     {
-     "text": "Alice meets Bob after 3 min, so 3 x (V_A + V_B) = S, which means V_A + V_B = S/3."
+     "text": "Alice meets Bob after 3 min, so 3 x (VA + VB) = S, which means VA + VB = S/3."
     },
     {
-     "text": "'Another 2 minutes' is added to the 3 min already walked, so Carol is met 3 + 2 = 5 min after the start (not after 2 min): 5 x (V_A + V_C) = S, so V_A + V_C = S/5."
+     "text": "'Another 2 minutes' is added to the 3 min already walked, so Carol is met 3 + 2 = 5 min after the start (not after 2 min): 5 x (VA + VC) = S, so VA + VC = S/5."
     },
     {
      "text": "Half-speed trick: if Alice and Bob both go half as fast, their closing speed is halved, so the same road S takes twice as long: 2 x 3 = 6 min to meet."
@@ -2873,6 +2871,498 @@
    "image": "decamp2026d7-q25.png",
    "answer_image": "decamp2026d7-q25-ans.png",
    "prompt": "Six musicians gather at a music festival. In each scheduled concert, some musicians perform, while others attend as audience members. To ensure that each musician can watch the performance of any other musician at least once, how many concerts at least need to be arranged? ____",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d8-q07",
+   "code": "D8Q07",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "Let S be the distance from the base to the top, which the teacher calls one lap of the mountain in her two-line diagram."
+    },
+    {
+     "text": "Going down is 3 times as fast as going up, so one metre down uses only the time of 1/3 metre up, and her whole trick is to re-write every down-leg as climbing metres."
+    },
+    {
+     "text": "By the final moment A has climbed 1 lap and come down 1 lap, and that whole down lap costs only the time of 1/3 of a climbing lap, so A's trip counts as 1 + 1/3 = 4/3 laps, which she writes as 4/3 S."
+    },
+    {
+     "text": "By that same moment B has climbed 1 lap and come down half a lap, because the problem says B is exactly halfway down, and half a down lap costs the time of 1/2 x 1/3 = 1/6 lap, which is the little 1/6 lap note she draws under the 1/2."
+    },
+    {
+     "text": "So B's trip counts as 1 + 1/6 = 7/6 laps, which is her 7/6 S."
+    },
+    {
+     "text": "Both start together and both stop at the same instant, so equal clocks mean their speeds are in the ratio of these counted laps, and that is her line A:B = 4/3 S : 7/6 S."
+    }
+   ],
+   "rule": "",
+   "trap": "Treating a down-leg metre as if it were a climbing metre when you build the ratio: writing A's distance as S + 150 instead of S + 150 / 3 = S + 50 gives S = 2250, and counting the trips as raw 2 laps against 1.5 laps gives 4:3 instead of …",
+   "key": "A. 1550",
+   "day": "Day 8",
+   "num": 7,
+   "marks": 4,
+   "module_en": "Meeting again and again",
+   "module_cn": "多次相遇",
+   "pack": "motion-games",
+   "image": "decamp2026d8-q07.png",
+   "answer_image": "decamp2026d8-q07-ans.png",
+   "prompt": "A and B simultaneously start climbing a mountain from the base. After reaching the mountain top, they immediately turn back and descend along the same path. It is known that their descending speeds are both 3 times their ascending speeds. A and B meet at a point 150 meters from the mountain top. When A returns to the base, B has just reached exactly halfway down the mountain. Find the distance from the base to the mountain top in meters.",
+   "options": [
+    "A. 1550",
+    "B. 1600",
+    "C. 1650",
+    "D. 1700",
+    "E. None of above is correct"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d8-q09",
+   "code": "D8Q09",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "2 + 2 = 4 cm",
+     "why": null
+    },
+    {
+     "eq": "18 + 16 + 14 = 48",
+     "why": null
+    },
+    {
+     "eq": "12.56 + 192 = 204.56",
+     "why": null
+    },
+    {
+     "eq": "12.56 + 72 + 64 + 56 + 16 = 220.56",
+     "why": null
+    },
+    {
+     "eq": "180 - 120 = 60 degrees",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "The trap is using the radius 2 where the band width and the fan radius must be the diameter 4, and reading the printed 120 degrees as the swing angle when the plate actually turns through 180 - 120 = 60 degrees.",
+   "key": "D. 228.07",
+   "day": "Day 8",
+   "num": 9,
+   "marks": 4,
+   "module_en": "Circles, cut and paste",
+   "module_cn": "圆与割补",
+   "pack": "geometry-ratios",
+   "image": "decamp2026d8-q09.png",
+   "answer_image": "decamp2026d8-q09-ans.png",
+   "prompt": "As shown in the figure, a circular plate of radius 2 cm is rolled from a position 1 in the plane along the line segments AB, BC, and CD to a position 2, if the lengths of AB, BC, and CD are 20 cm, what is the area of the front side of the plate that is rolled over in cm²? (π = 3.14)",
+   "options": [
+    "A. 192",
+    "B. 204.56",
+    "C. 212.93",
+    "D. 228.07",
+    "E. None of above is correct"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d8-q11",
+   "code": "D8Q11",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "(5 x 2 + 4) / (5 + 2) = 14 / 7 = 2",
+     "why": null
+    },
+    {
+     "eq": "(20 x 2 + 4) / (20 + 2) = 44 / 22 = 2",
+     "why": null
+    },
+    {
+     "eq": "(2017 x 2 + 4) / (2017 + 2) = 4038 / 2019 = 2",
+     "why": null
+    },
+    {
+     "eq": "6 / 4 = 3 / 2 = 1.5",
+     "why": null
+    },
+    {
+     "eq": "3 / 2 = 1.5",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "The classic slip is grinding the chain left to right as written and losing the collapse - the fractions explode (about 5000 digits on top by the time you reach right operand 4), so you burn the whole period and still get nothing.",
+   "key": "1.5",
+   "day": "Day 8",
+   "num": 11,
+   "marks": 4,
+   "module_en": "New operations",
+   "module_cn": "定义新运算",
+   "pack": "telescoping",
+   "image": "decamp2026d8-q11.png",
+   "answer_image": "decamp2026d8-q11-ans.png",
+   "prompt": "We define a new sign that: m⊕n = (mn+4) ÷ (m+2), so what's the value of 2017⊕2016⊕2015⊕…⊕1",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d8-q12",
+   "code": "D8Q12",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "6 - 3 + 1 = 4",
+     "why": null
+    },
+    {
+     "eq": "6 - 2 + 1 = 5",
+     "why": null
+    },
+    {
+     "eq": "4 x 5 = 20",
+     "why": null
+    },
+    {
+     "eq": "4 x 5 x 2 x 2 = 20 x 4 = 80",
+     "why": null
+    },
+    {
+     "eq": "20 + 20 + 20 + 20 = 80",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "The main slip is counting only the pointing-up T drawn in the figure and answering 20, forgetting the other three pointing directions.",
+   "key": "80",
+   "day": "Day 8",
+   "num": 12,
+   "marks": 4,
+   "module_en": "Counting figures",
+   "module_cn": "图形计数",
+   "pack": "counting",
+   "image": "decamp2026d8-q12.png",
+   "answer_image": "decamp2026d8-q12-ans.png",
+   "prompt": "How many different ways are there to take out a \"T\" shape made of four small squares from a 6×6 grid, as shown in the figure?",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d8-q15",
+   "code": "D8Q15",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "OA = 12",
+     "why": null
+    },
+    {
+     "eq": "24 x 24 / 2 = 576 / 2 = 288",
+     "why": null
+    },
+    {
+     "eq": "(907.46 + 288) / 2 = 1195.46 / 2 = 597.73",
+     "why": null
+    },
+    {
+     "eq": "OA = 12 I slid",
+     "why": "So the maximum shaded area is 597.73 square cm"
+    }
+   ],
+   "rule": "",
+   "trap": "The trap is halving only the circle and then adding the whole rectangle, which gives 907.46 / 2 + 288 = 741.73 instead of (907.46 + 288) / 2 = 597.73 - the divide by 2 must cover the whole bracket.",
+   "key": "597.73",
+   "day": "Day 8",
+   "num": 15,
+   "marks": 4,
+   "module_en": "Circles, cut and paste",
+   "module_cn": "圆与割补",
+   "pack": "geometry-ratios",
+   "image": "decamp2026d8-q15.png",
+   "answer_image": "decamp2026d8-q15-ans.png",
+   "prompt": "Given that two chords of the circle are perpendicular, and the radius of circle is 17, OA = 12, then the maximum area of shaded is ______ (take π as 3.14)",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d8-q17",
+   "code": "D8Q17",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "Set up: the grid has 8 squares, 2 rows of 4, and we must write 1, 2, 3, 4, 5, 6, 7, 8 in it, each number exactly once."
+    },
+    {
+     "text": "Two squares are neighbours only if they share an edge. In a 2 x 4 grid there are 10 such pairs: 4 vertical pairs (one in each column) and 3 horizontal pairs in the top row and 3 in the bottom row, and 4 + 3 + 3 = 10."
+    },
+    {
+     "text": "The rule says every neighbouring pair must be relatively prime, meaning their highest common factor is 1."
+    },
+    {
+     "text": "Two even numbers always share the factor 2, so no two even squares may be neighbours. The four even numbers 2, 4, 6, 8 have to sit in four squares no two of which touch."
+    },
+    {
+     "text": "Colour the grid like a chessboard, red and white in checkers: top row red white red white, bottom row white red white red. That gives 4 red squares and 4 white squares, and a red square only ever touches white ones."
+    },
+    {
+     "text": "Why the evens must fill a whole colour class: in any one column the two squares touch, so a column can hold at most one even number; there are 4 evens and 4 columns, so each column holds exactly one; and if column 1 puts its even on top then column 2 must put its even on the bottom, because the two top squares touch - so the evens zigzag, and that zigzag is one colour class. There are exactly 2 such zigzags, and a computer search found exactly 2 sets of four mutually non-touching squares, no more."
+    }
+   ],
+   "rule": "",
+   "trap": "The first slip is letting the 3 sit next to the 6, treating the 3 as free to go anywhere among the four odd squares; that counts 4 x 4 x 6 x 6 = 576 per colour class and 1152 in all instead of 432.",
+   "key": "432",
+   "day": "Day 8",
+   "num": 17,
+   "marks": 4,
+   "module_en": "Permutations and the gap method",
+   "module_cn": "排列组合与插空",
+   "pack": "counting",
+   "image": "decamp2026d8-q17.png",
+   "answer_image": "decamp2026d8-q17-ans.png",
+   "prompt": "As shown in the diagram, put the numbers 1, 2, 3 … 8. in the 2×4 grid, with one number in each square and using each number only once. If the numbers in any two adjacent squares are relatively prime, there are ( ) different ways to fill them in (the grid cannot be rotated or flipped).",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d8-q18",
+   "code": "D8Q18",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "- 3 = 117",
+     "why": null
+    },
+    {
+     "eq": "117) = 1",
+     "why": null
+    },
+    {
+     "eq": "2043 / 13 = 157",
+     "why": null
+    },
+    {
+     "eq": "681 + 157 - 52 = 786 bad",
+     "why": null
+    },
+    {
+     "eq": "her last line 2023 - (786 - 7) = 1244",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "The trap is in the complement count: forgetting the - 52 correction for the multiples of 39 that are counted twice inside 681 + 157 gives 838 bad and the wrong answer 2023 - (838 - 7) = 1192, and forgetting that the range starts at 21 and …",
+   "key": "1244",
+   "day": "Day 8",
+   "num": 18,
+   "marks": 4,
+   "module_en": "Primes and factors",
+   "module_cn": "质数与因数",
+   "pack": "divisibility",
+   "image": "decamp2026d8-q18.png",
+   "answer_image": "decamp2026d8-q18-ans.png",
+   "prompt": "Among all natural numbers m from 1 to 2023, the number of values of m such that m+20 and 7m+23 are coprime is ______.",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d8-q19",
+   "code": "D8Q19",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "AXD = 2",
+     "why": null
+    },
+    {
+     "eq": "BYC = 4",
+     "why": null
+    },
+    {
+     "eq": "AXD = 2 sits",
+     "why": null
+    },
+    {
+     "eq": "10 + 20 = 30",
+     "why": null
+    },
+    {
+     "eq": "4 + 8 + 10 + 20 = 42",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "The trap is using the half rule on the whole parallelogram instead of on one half-strip: GXH is half of ADHG minus 2, not half of ABCD, and forgetting the minus 2 and minus 4 gives 15 = 1/2 S and then S = 30 instead of 42.",
+   "key": "10",
+   "day": "Day 8",
+   "num": 19,
+   "marks": 4,
+   "module_en": "Area ratios",
+   "module_cn": "比例面积",
+   "pack": "geometry-ratios",
+   "image": "decamp2026d8-q19.png",
+   "answer_image": "decamp2026d8-q19-ans.png",
+   "prompt": "As shown, AB//EF//CD, AD//GH//BC, AH and BH intersect EF at X and Y, respectively. The triangle AXD has area 2, the quadrilateral GXHY has area 15, and the triangle BYC has area 4. So what is the area of a quadrilateral EDHO?",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d8-q21",
+   "code": "D8Q21",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "0.2024 = 2024 / 10000",
+     "why": null
+    },
+    {
+     "eq": "n = 163",
+     "why": null
+    },
+    {
+     "eq": "1250 / 253 = 4 238 / 253",
+     "why": null
+    },
+    {
+     "eq": "n = 4 x 33 + 31 = 132 + 31 = 163",
+     "why": null
+    },
+    {
+     "eq": "33 / 163 = 0.202453987730061349693251533742",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "The trap is going straight for n = 1/0.2024, which is about 4.94, rounding to 5 and answering n = 5 - but 1/5 = 0.2 = 0.2000...",
+   "key": "163",
+   "day": "Day 8",
+   "num": 21,
+   "marks": 4,
+   "module_en": "Fractions and decimals",
+   "module_cn": "分数与小数",
+   "pack": "divisibility",
+   "image": "decamp2026d8-q21.png",
+   "answer_image": "decamp2026d8-q21-ans.png",
+   "prompt": "If we write a simplest fraction m/n into decimal, there will be consecutive four digits that are exactly 2024 in its decimal part, find the value of smallest n.",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d8-q23",
+   "code": "D8Q23",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "Draw the road in her order, A then C then D then B, call the whole distance AB by the letter S, and mark AC = 120 as she does; write VJ for Jack's speed and VT for Tom's speed, which are the two letters her board uses."
+    },
+    {
+     "text": "Jack walks from A to the right and Tom walks from B to the left, so Jack's piece of road is always measured from the left end and Tom's piece from the right end."
+    },
+    {
+     "text": "First moment: Jack just arrives at C while Tom just arrives at D, one single clock for both, so their speeds go like the two pieces they walked, VJ : VT = AC : BD, and that is the middle ratio on her chained line."
+    },
+    {
+     "text": "Last moment: after Jack speeds up by 44 per cent his new speed is 1.44 x VJ, and Jack finishes at B while Tom finishes at C, again one clock for both, so Tom's speed against Jack's new speed is AC : BD, that is VT : 1.44 VJ = AC : BD."
+    },
+    {
+     "text": "Both of those ratios are the very same pair AC : BD, so she chains them into one line: VJ : VT = AC : BD = VT : 1.44 VJ."
+    },
+    {
+     "text": "Take only the two ends of the chain, which reads VJ : VT = VT : 1.44 VJ, and write it as fractions: VJ / VT = VT / (1.44 x VJ)."
+    }
+   ],
+   "rule": "",
+   "trap": "Inverting the 5:6 when you split the road into pieces: Jack is the slower walker, so his piece must carry the 5, and writing 5 x (S - 264) = 6 x (S - 144) gives 5S - 1320 = 6S - 864 and S = -456, a road with negative length; the same slip …",
+   "key": "864",
+   "day": "Day 8",
+   "num": 23,
+   "marks": 4,
+   "module_en": "Meeting again and again",
+   "module_cn": "多次相遇",
+   "pack": "motion-games",
+   "image": "decamp2026d8-q23.png",
+   "answer_image": "decamp2026d8-q23-ans.png",
+   "prompt": "Jack and Tom start from point A and point B respectively and move towards each other. When Jack reaches point C, Tom reaches point D. When Jack reaches point D, Tom reaches point A. At this moment, Tom turns back and Jack accelerates by 44%. When Jack reaches point B, Tom just reaches point C. If the distance between points A and C is 120 meters, what is the distance between points A and B in meters?",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d8-q24",
+   "code": "D8Q24",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "Copy her table first: the columns are S the small class, M the medium class and L the large class, and the first row of numbers is the children in each class, so the sizes are x, 27 and x + 6 and all the children together are x + 27 + x + 6 = 2x + 33; her third row y, y+1, y+2 is the plan that divides exactly, because the large class gets one more than the medium class and the medium class one more than the small class, so the apples in the room are y x x + (y + 1) x 27 + (y + 2) x (x + 6), which gathers up to (2y + 2)x + 33y + 39."
+    },
+    {
+     "text": "The baskets fix the size of that total: 25 baskets holding between 50 and 60 apples each give 25 x 50 = 1250 at the low end and 25 x 60 = 1500 at the high end, so the total is somewhere from 1250 up to 1500."
+    },
+    {
+     "text": "The total ends in the digit 7, and any number ending in 7 is odd, so the total must be odd; that single fact is the weapon she uses."
+    },
+    {
+     "text": "Look at the parity of the total formula: 2y + 2 is always even, so the piece (2y + 2)x is even whatever x is, which is the piece she underlines and marks E, and that leaves the odd-or-even to be decided by 33y + 39 alone, which is even when y is odd."
+    },
+    {
+     "text": "Her crossed-out row 18, 19, 20 is the trial y = 18, and it dies on the words of the problem: that plan needs 18 x x + 19 x 27 + 20 x (x + 6) = 38x + 513 + 120 = 38x + 633 apples, while giving 19 each needs only 19 x (2x + 33) = 38x + 627, and 633 is more than 627, so 19 each would have been enough, which the problem forbids; so y is at most 17."
+    },
+    {
+     "text": "Trial 1 degree, y = 17: the total is 17x + 18 x 27 + 19(x + 6) = 17x + 486 + 19x + 114 = 36x + 600, using 18 x 27 = 486 and 19 x 6 = 114."
+    }
+   ],
+   "rule": "",
+   "trap": "Forgetting the ones-digit condition and stopping at the range: with only 1250 <= total <= 1500, the whole numbers x from 19 to 26 all survive, eight candidates instead of the single multiple of 5 that 34x ending in 0 leaves behind.",
+   "key": "25",
+   "day": "Day 8",
+   "num": 24,
+   "marks": 4,
+   "module_en": "Digits and number puzzles",
+   "module_cn": "数位与数字谜",
+   "pack": "divisibility",
+   "image": "decamp2026d8-q24.png",
+   "answer_image": "decamp2026d8-q24-ans.png",
+   "prompt": "In a kindergarten, there are three classes: large, medium, and small. The small class has the fewest number of students, the large class has 6 more students than the small class, and the medium class has a total of 27 students. There are 25 baskets of apples to be distributed to them, with each basket containing a certain number of apples between 50 and 60 respectively. It is known that the number of apples in total has 7 in the one's place. If each student gets 19 apples, there are not enough apples. However, if each student in the large class gets one more apple than each student in the medium class, and each student in the medium class gets one more apple than each student in the small class, the apples are divided exactly. How many students are there in the small class?",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d8-q25",
+   "code": "D8Q25",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "x B x C = 2160",
+     "why": null
+    },
+    {
+     "eq": "2160 = 2 x 2 x 2 x 2 x 3 x 3 x 3 x 5",
+     "why": null
+    },
+    {
+     "eq": "2) = (6 x 5) / (2 x 1) = 15 ways",
+     "why": null
+    },
+    {
+     "eq": "2) = (5 x 4) / (2 x 1) = 10 ways",
+     "why": null
+    },
+    {
+     "eq": "72 + 6 = 78",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "The trap is dividing everything by 6: 450 / 6 = 75 looks tidy but is wrong, because the 18 triples with exactly two equal edges were counted only 3 times each, not 6, and forcing a division by 6 gives them as 18 / 6 = 3 boxes instead of 18 …",
+   "key": "78",
+   "day": "Day 8",
+   "num": 25,
+   "marks": 4,
+   "module_en": "Product rule, removing double counts",
+   "module_cn": "乘法原理与去重",
+   "pack": "counting",
+   "image": "decamp2026d8-q25.png",
+   "answer_image": "decamp2026d8-q25-ans.png",
+   "prompt": "A rectangular prism has integer side lengths, and its volume is 2160. How many such rectangular prisms are there? (If two rectangular prisms can overlap after rotation, they are considered the same rectangular prism.)",
    "options": [],
    "paper": ""
   }

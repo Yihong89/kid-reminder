@@ -29,16 +29,41 @@ def census_stats():
         d[1] += 1; m[1] += 1
         if r["结果"] == "错":
             d[0] += 1; m[0] += 1
-    return rows, wrong, by_day, by_mod
+    # 归类规则与 census/chart.py 的 CANON 同一条：染色/图形计数按「计数」算，
+    # 否则网页这张表和那张图会对不上（图上计数 52 题、表里 50 题，家长一问就露馅）。
+    CANON = {"染色计数": "计数", "图形计数": "计数"}
+    by_cat = collections.defaultdict(lambda: [0, 0])
+    for r in rows:
+        c = CANON.get(r["模块"], r["知识点"])
+        by_cat[c][1] += 1
+        if r["结果"] == "错":
+            by_cat[c][0] += 1
+    # 卷面位置五段（每段 5 题 x 天数），图上第二条用的就是它
+    band = collections.defaultdict(lambda: [0, 0])
+    for r in rows:
+        k = (int(r["题号"]) - 1) // 5 + 1
+        band[k][1] += 1
+        if r["结果"] == "错":
+            band[k][0] += 1
+    return rows, wrong, by_day, by_mod, by_cat, band
 
 def main():
-    rows, wrong, by_day, by_mod = census_stats()
+    rows, wrong, by_day, by_mod, by_cat, band = census_stats()
     raw = json.load(open(PACKS, encoding="utf-8"))
     packs = {s: [] for s in ORDER}
     for v in raw.values():
         for it in v:
             packs[MOD_PACK[it["census_module"]]].append(it)
     rate = round(100 * len(wrong) / len(rows))
+    nday = len(by_day)
+    b1 = round(100 * band[1][0] / band[1][1]) if band[1][1] else 0
+    b5 = round(100 * band[5][0] / band[5][1]) if band[5][1] else 0
+    chart = f"stats-{nday}days.png"
+    if not os.path.exists(f"{DRILLS}/{chart}"):
+        print(f"  ⚠ 缺 {chart}（先跑 python3 census/chart.py），页面图会是碎图")
+    print(f"  五段位置错率: " + "  ".join(f"{i*5-4}-{i*5}题 {band[i][0]}/{band[i][1]}" for i in range(1, 6)))
+    print("  五类知识点: " + "  ".join(f"{k} {v[0]}/{v[1]}" for k, v in
+          sorted(by_cat.items(), key=lambda kv: -kv[1][0] / kv[1][1])))
     titles = {k: v["cn"] for k, v in META.items()}
     blurbs = {k: v.get("blurb", "") for k, v in META.items()}
 
@@ -131,9 +156,9 @@ details {{ margin-top:11px; font-size:13px; color:#5b6b7f; }}
 {daily_html}
 {ask_html}
 <div class="top">
-  <div class="big">175 题里错了 <b>{len(wrong)}</b> 题（{rate}%），越往后错得越多 —— 第 21–25 题错 66%，第 1–5 题只错 23%。</div>
+  <div class="big">{len(rows)} 题里错了 <b>{len(wrong)}</b> 题（{rate}%），越往后错得越多 —— 第 21–25 题错 {b5}%，第 1–5 题只错 {b1}%。</div>
   <div class="days">{days}</div>
-  <a href="/drills/stats-7days.png"><img class="chart" src="/drills/stats-7days.png" alt="七日错题统计图"></a>
+  <a href="/drills/{chart}"><img class="chart" src="/drills/{chart}" alt="{nday} 天错题统计图"></a>
 </div>
 {''.join(cards)}
 <p class="foot">数据源：decamp2026-census.csv（逐题对错，老师板书定模块）+ kidreminder.db（题面与答案裁图）。<br>

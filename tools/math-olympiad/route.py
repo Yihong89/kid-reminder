@@ -101,7 +101,32 @@ def load():
 LOGIC_MODULES = {
     "染色计数", "排列组合与插空", "枚举与插空", "抽屉与最不利", "操作与博弈",
     "容斥", "三视图数面", "数阵图", "操作与不变量", "坐标与规律", "极值构造",
+    # Day 8 补：数位与数字谜原先不在表里，Q24 被当成纯计算题，五行等式抠出来是
+    # "need 19 x (...)" "hold 16 x 25 + ..." 这种从句子中间截的渣，孩子读不通。
+    "数位与数字谜", "数谜与数字谜", "完全平方数", "最不利构造",
 }
+
+# 内容级闸门：光看模块名不够，还得看这道题的解题步骤本身是不是整句话。
+CONNECTORS = set("""need needs hold holds give gives giving so but and or which because since then while
+when from with that this into onto has have had must can will would should says say tells tell makes make
+getting taking putting leaving using asking wants want gets got there here every each other same about
+after before during during""".split())
+
+def narr_steps(steps):
+    """（暂未启用）步骤本身都是长句子时的判据；solved 里的 steps 天生就是句子，
+    所以这条不能当判流条件，留着只是备查。"""
+    if not steps:
+        return False
+    long_ = sum(1 for x in steps if len(str(x).split()) >= 12)
+    return long_ * 2 >= len(steps)
+
+def junk_eq(sel):
+    """算式行开头是英文虚词（need / hold / gives ...）= 从句子中间截断的，读不通。"""
+    for e in sel:
+        m = re.match(r"\s*([A-Za-z]{3,})\b", e or "")
+        if m and m.group(1).lower() in CONNECTORS:
+            return True
+    return False
 
 def modes():
     ITEMS, S = load()
@@ -122,7 +147,9 @@ def modes():
         has_ans = kv is None or bool(pref and re.search(r"(?<![\d.])" + re.escape(pref) + r"(?![\d])",
                                                         " ".join(d["steps"])))
         logic = it.get("census_module") in LOGIC_MODULES
-        ok = (not narr) and (not logic) and len(eqs) >= 3 and has_ans
+        # 闸门：故事背景 / 推理型模块 / 等式行不足 3 行 / 答案值不在过程里 / 等式行开头是虚词渣。
+        ok = ((not narr) and (not logic) and len(eqs) >= 3 and has_ans
+              and not junk_eq(sel))
         (eqm if ok else prose).append(ref)
     return prose, eqm, ITEMS, S
 
@@ -188,10 +215,13 @@ MUL = str.maketrans({"×": "x", "÷": "/", "−": "-", "²": "^2", "³": "^3",
                      "．": ".", "–": "-", "—": "-", "“": '"', "”": '"', "’": "'",
                      "′": "'", "√": "sqrt", "π": "pi", "△": "triangle ",
                      "∠": "angle ", "∥": "//", "≠": "!=", "≤": "<=", "≥": ">=",
-                     "½": "1/2", "¼": "1/4", "·": ".", "…": "..."})
+                     "½": "1/2", "¼": "1/4", "·": ".", "\u2026": "..."})
 
 
 def clean(s):
+    # 下标记号并起来：V_J : V_T -> VJ : VT（PDF 早就是这样，网页之前漏洗）
+    s = re.sub(r'([A-Za-z])_([A-Za-z0-9])', r'\1\2', s)
+    s = re.sub(r'([A-Za-z])_([A-Za-z0-9])', r'\1\2', s)  # 二次，处理 V_J_T
     return str(s).translate(MUL)
 
 

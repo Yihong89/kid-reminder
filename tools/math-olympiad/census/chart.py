@@ -116,10 +116,16 @@ for m, (w, ok, lst) in sel:
     never = (ok == 0)
     d.text((px + 24, y), f"{m}  错{w} 对{ok}" + ("  ← 从没对过" if never else ""), font=body, fill=RED if never else "#374151")
     d.text((px + 34, y + 21), "错在：" + "  ".join(lst), font=small, fill="#6b7280")
-    y += 35
-if extra: d.text((px + 24, y - 35), f"（还有 {extra} 类挤不下，完整清单跑 python3 census/stats.py）", font=small, fill=RED)
+    y += 34
+# 「挤不下」那行必须占自己的一行：先前写在 y-35，模块一多（第 8 天之后 9 类全挤进面板）
+# 就直接压在最后一类「圆与割补」上面，两个半截字叠在一起。
+if extra:
+    d.text((px + 24, y), f"（还有 {extra} 类挤不下，完整清单跑 python3 census/stats.py）", font=small, fill=RED)
+    y += 20
 singles = sum(1 for m, v in M.items() if v[0] == 1 and v[1] == 0)
 d.text((px + 24, y + 2), f"另有 {singles} 类只错 1 次且从没对过（辅助线、旋转与扇形、同余方程组等），样本 1 别当结论", font=small, fill="#9ca3af")
-d.text((px + 24, y + 24), f"App 里一共只做过 {att} 小题（{ansq} 道碰过）—— 上面全是考卷数据，不是刷题记录", font=small, fill=DARK)
+d.text((px + 24, y + 22), f"App 里一共只做过 {att} 小题（{ansq} 道碰过）—— 上面全是考卷数据，不是刷题记录", font=small, fill=DARK)
+if y + 34 > py + ph:
+    print(f"  ⚠ ④ 面板溢出：内容到 {y + 34 - py} px，面板高 {ph} px")
 out = os.path.join(HERE, f"stats-{len(DAYS)}days.png")
 im.save(out); print(f"  末5vs前10 z={Z:.2f} p={PZ:.4f}"); print("saved", out, im.size, "| ④ 显示", len(sel), "个模块，占位", y - py, "px", f"| 位置卡方 p={P:.5f} 知识点 p={TP:.3f}")

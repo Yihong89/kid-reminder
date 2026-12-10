@@ -19,7 +19,7 @@
 """
 import json, os, re, io
 import pymupdf as fitz
-from kidlib import Book, M, W, H, SIZE, LEAD, INK, BLUE, CORAL, GOLD, FGREY, BOLD, BODY
+from kidlib import Book, M, W, H, SIZE, LEAD, INK, BLUE, CORAL, GOLD, FGREY, BOLD, BODY, clip, tidy, fit_text
 import kidlib
 
 SOLV = {}
@@ -124,25 +124,20 @@ class Viz(Book):
             while sz > 8.5 and fitz.get_text_length(txt, fontname=BOLD, fontsize=sz) > avail:
                 sz -= 0.5
             if fitz.get_text_length(txt, fontname=BOLD, fontsize=sz) > avail:
-                cut = txt
-                while cut and fitz.get_text_length(cut + " ...", fontname=BOLD,
-                                                   fontsize=sz) > avail:
-                    cut = cut[:-1]
-                txt = cut + " ..."
+                # 字号先缩到 8.5pt，还宽就整词退；fit_text 幂等，不会越改越长
+                txt = fit_text(txt, avail, BOLD, sz)
             drew = self.pg.insert_textbox(fitz.Rect(M + 26, self.y - 3, W - M, self.y + 21),
                                           txt, fontname=BOLD, fontsize=sz, color=INK, align=0)
             if drew < 0:                      # 装不下会返回负数，宁可换行也不能没字
-                self.pg.insert_text((M + 26, self.y + 13), txt[:70], fontname=BOLD,
+                self.pg.insert_text((M + 26, self.y + 13), fit_text(txt, avail, BOLD, sz), fontname=BOLD,
                                     fontsize=sz, color=INK)
             self._dropped += 0 if drew >= 0 else 1
             self.y += 24
             if why:
-                w = clean(why)
                 availw = W - M - (M + 26)
-                while len(w) > 20 and fitz.get_text_length(w, fontname=BODY, fontsize=8.6) > availw:
-                    w = w[:-2]
-                self.pg.insert_text((M + 26, self.y + 6), (w[:-1] + " ...")
-                                    if len(w) < len(clean(why)) else w,
+                # why 行也整词退，不留 "and the" 这种半截话
+                w = fit_text(clean(why), availw, BODY, 8.6)
+                self.pg.insert_text((M + 26, self.y + 6), w,
                                     fontname=BODY, fontsize=8.6, color=(0.45, 0.47, 0.50))
                 self.y += 13
             self.y += 4
@@ -164,11 +159,9 @@ class Viz(Book):
             self.pg.insert_text((cb.x0 + 9, cb.y1 - 11), letter, fontname=BOLD,
                                 fontsize=24, color=BLUE)
             x = M + 60
-        v = val
-        while len(v) > 6 and fitz.get_text_length(v, fontname=BOLD, fontsize=26) > W - 2 * M - x - 14:
-            v = v[:-1]
-        self.pg.insert_text((x, self.y + 38), v + (" ..." if len(v) < len(val) else ""),
-                            fontname=BOLD, fontsize=26, color=BLUE)
+        # 答案 26pt，宽度一紧 v[:-1] 会把 "864" 切成 "86"，改成整词退
+        v = fit_text(val, W - 2 * M - x - 14, BOLD, 26)
+        self.pg.insert_text((x, self.y + 38), v, fontname=BOLD, fontsize=26, color=BLUE)
         self.y += 62
 
 
@@ -213,7 +206,7 @@ def build(slug, meta, items, path):
             lines = [l["text"] for l in R["lines"] if l.get("text")]
             for i2, ln in enumerate(lines):
                 if fitz.get_text_length(ln, fontname=BODY, fontsize=10.6) > (W - 2 * M - 26) * 2.05:
-                    lines[i2] = ln[:170].rsplit(" ", 1)[0] + " ..."
+                    lines[i2] = clip(ln, 170)
             b.need(20)
             for i, ln in enumerate(lines, 1):
                 b.need(24)
@@ -223,7 +216,7 @@ def build(slug, meta, items, path):
                     fitz.Rect(M + 24, b.y - 3, W - M, b.y + 40), ln, fontname=BODY,
                     fontsize=10.6, color=INK, align=0)
                 if n < 0:
-                    b.pg.insert_text((M + 24, b.y + 12), ln[:80], fontname=BODY, fontsize=10.6, color=INK)
+                    b.pg.insert_text((M + 24, b.y + 12), clip(ln, 78), fontname=BODY, fontsize=10.6, color=INK)
                 b.y += 26 + 12 * max(0, (fitz.get_text_length(ln, fontname=BODY, fontsize=10.6)
                                          // (W - 2 * M - 26)))
             b.bigans(key)
@@ -252,9 +245,9 @@ def build(slug, meta, items, path):
         import os as _o
         b.bigans(key)
         # 4. 丢分点压成一行红字，先排上——它只有一行，却是家长最先看的
-        t = "watch out: " + (R["trap"] or "")
-        while len(t) > 20 and fitz.get_text_length(t, fontname=BODY, fontsize=9.2) > W - 2 * M:
-            t = t[:-2] + (" ..." if not t.endswith(".") else "")
+        # 原先 while 太宽: t = tidy(t[:-2])——tidy 每次补 " ..."，删两个补四个，
+        # 串从 249 涨到 8246、宽到 21449pt 停不下来，一整本册子能耗十分钟。
+        t = fit_text("watch out: " + (R["trap"] or ""), W - 2 * M, BODY, 9.2)
         b.need(24)
         b.pg.insert_text((M, b.y + 12), t, fontname=BODY, fontsize=9.2, color=CORAL)
         b.y += 24
@@ -276,5 +269,5 @@ if __name__ == "__main__":
         items = PACKS.get(slug, [])
         if not items:
             continue
-        n = build(slug, META[slug], items, os.path.join(OUT, slug + "-answers-v2.pdf"))
-        print(f"  {slug:16s} v2  {n} 题")
+        n = build(slug, META[slug], items, os.path.join(OUT, slug + "-answers.pdf"))
+        print(f"  {slug:16s} {n} 题")
