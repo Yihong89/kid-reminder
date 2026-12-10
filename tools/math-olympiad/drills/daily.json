@@ -1,0 +1,2880 @@
+{
+ "generated": "2026-12-10",
+ "count": 68,
+ "items": [
+  {
+   "ref": "decamp2026d1-q05",
+   "code": "D1Q05",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "3 = 4 - 1",
+     "why": null
+    },
+    {
+     "eq": "9 + 7 + 1 + 3 = 20",
+     "why": null
+    },
+    {
+     "eq": "gaps = (2024 - 2) / 3 = 2022 / 3 = 674",
+     "why": null
+    },
+    {
+     "eq": "2 + 3 x 671 = 2 + 2013 = 2015",
+     "why": null
+    },
+    {
+     "eq": "9 + 7 + 1 = 17",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "0: a child who stops counting at 7^2015 gets 672 terms = exactly 4 x 168 blocks of 9+7+1+3 = 20, sees every block ends in 0, and concludes the whole sum ends in 0.",
+   "key": "B. 7",
+   "day": "Day 1",
+   "num": 5,
+   "marks": 3,
+   "module_en": "Cycles and remainders",
+   "module_cn": "周期与余数",
+   "pack": "divisibility",
+   "image": "decamp2026d1-q05.png",
+   "answer_image": "decamp2026d1-q05-ans.png",
+   "prompt": "Find the last digit of A if A = 7² + 7⁵ + 7⁸ + ⋯ + 7²⁰¹⁵ + 7²⁰¹⁸ + 7²⁰²¹ + 7²⁰²⁴.",
+   "options": [
+    "A. 0",
+    "B. 7",
+    "C. 9",
+    "D. 1",
+    "E. None of above is correct"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d1-q07",
+   "code": "D1Q07",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "Read the story: the three friends start with $3460 altogether, then money moves, and the amounts they end with are in the ratio 5 : 3 : 2 (Alan : Ben : Chris)."
+    },
+    {
+     "text": "Use the in-and-out trick: work backwards and write each person's ORIGINAL money in ratio parts, because the one exact fact we are given is that the originals add to 3460."
+    },
+    {
+     "text": "Let one ratio part be u. After the moves: Alan = 5u, Ben = 3u, Chris = 2u."
+    },
+    {
+     "text": "Undo Alan's withdrawal: he took out 380, so before that he had 5u + 380 (putting back money you removed is addition)."
+    },
+    {
+     "text": "Undo Ben's deposit: he added 720, so before that he had 3u - 720 (removing money he added is subtraction)."
+    },
+    {
+     "text": "Chris is the sneaky one: he put in 1/3 of his own original saving, so what he has now is 1 + 1/3 = 4/3 of his original."
+    }
+   ],
+   "rule": "",
+   "trap": "The big trap is forgetting that Chris's own 1/3 deposit makes the pot BIGGER, so the new total is not 3460 - 380 + 720 = 3800.",
+   "key": "A. 800",
+   "day": "Day 1",
+   "num": 7,
+   "marks": 3,
+   "module_en": "Fractions and ratio word problems",
+   "module_cn": "比例与分数应用",
+   "pack": "telescoping",
+   "image": "decamp2026d1-q07.png",
+   "answer_image": "decamp2026d1-q07-ans.png",
+   "prompt": "Alan, Ben and Chris have a total saving of 3460$ in the bank. After Alan makes a withdrawal of 380$, Ben makes a deposit of 720$ and Chris makes a deposit of 1/3 of his original saving, the ratio of their savings becomes 5 : 3 : 2 (Alan:Ben:Chris). How much saving does Chris have now?",
+   "options": [
+    "A. 800",
+    "B. 1200",
+    "C. 2000",
+    "D. 3400",
+    "E. None of above is correct"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d1-q09",
+   "code": "D1Q09",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "set y = 0",
+     "why": null
+    },
+    {
+     "eq": "30 + 4 * 25 - 0 = 30 + 100 = 130",
+     "why": null
+    },
+    {
+     "eq": "- y = 131 - 30 = 101",
+     "why": null
+    },
+    {
+     "eq": "y = 4 * 26 - 101 = 104 - 101 = 3",
+     "why": null
+    },
+    {
+     "eq": "30 + 4 * 26 - 4 = 30 + 104 - 4 = 130",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "Choosing D (132): a child finds that 132 determines a unique correct count (26 correct, 2 wrong) and stops, forgetting B and C must then share 131 - which itself has only one representation (26 correct, 3 wrong), so B and C's correct …",
+   "key": "C. 131",
+   "day": "Day 1",
+   "num": 9,
+   "marks": 3,
+   "module_en": "Whole-number equations",
+   "module_cn": "不定方程",
+   "pack": "counting",
+   "image": "decamp2026d1-q09.png",
+   "answer_image": "decamp2026d1-q09-ans.png",
+   "prompt": "A, B, and C participated in a competition consisting of 30 multiple-choice questions. The scoring method is based on a base of 30 points, with 4 points added for each correct answer and 1 point deducted for each incorrect answer. No points are deducted or added for unanswered questions. After the competition, only A can just calculate how many questions he got correct according to his score. B and C gained the same total score, which was only 1 point less than A's score, but the number of questions B and C answered correctly was different. So the maximum total score A could have obtained is _____ points.",
+   "options": [
+    "A. 126",
+    "B. 127",
+    "C. 131",
+    "D. 132",
+    "E. None of above is correct"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d1-q11",
+   "code": "D1Q11",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "9 - 4 + 1 = 6",
+     "why": null
+    },
+    {
+     "eq": "3 + 12 = 15",
+     "why": null
+    },
+    {
+     "eq": "81 + 54 x 4 = 81 + 216 = 297",
+     "why": null
+    },
+    {
+     "eq": "86 x 86 = 86 x 80 + 86 x 6 = 6880 + 516 = 7396",
+     "why": null
+    },
+    {
+     "eq": "300 = 9",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "The fencepost trap at the very last step: a careless child stops at '54 squares = 32^2 ...",
+   "key": "9",
+   "day": "Day 1",
+   "num": 11,
+   "marks": 5,
+   "module_en": "Digits and number puzzles",
+   "module_cn": "数位与数字谜",
+   "pack": "divisibility",
+   "image": "decamp2026d1-q11.png",
+   "answer_image": "decamp2026d1-q11-ans.png",
+   "prompt": "All square numbers are written in a line 149162536⋯, then the 300th digit from left to right is _____.",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d1-q16",
+   "code": "D1Q16",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "28 = 7 x 4",
+     "why": null
+    },
+    {
+     "eq": "14 = 7 x 2",
+     "why": null
+    },
+    {
+     "eq": "56 = 7 x 8",
+     "why": null
+    },
+    {
+     "eq": "1 x 10 = 10",
+     "why": null
+    },
+    {
+     "eq": "7 x 142 857 = 999 999",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "The biggest trap is writing '1' as the answer: the leftover you find IS 1, so a careless child just copies it down - but in this code 1 means Monday, while the day you reached is Sunday, which must be written as 7.",
+   "key": "7 / Sunday",
+   "day": "Day 1",
+   "num": 16,
+   "marks": 5,
+   "module_en": "Cycles and remainders",
+   "module_cn": "周期与余数",
+   "pack": "divisibility",
+   "image": "decamp2026d1-q16.png",
+   "answer_image": "decamp2026d1-q16-ans.png",
+   "prompt": "Given that today is Saturday, what day of the week will be 10²⁰¹⁰ days from today? (Please write number 1~7 as your answer. For example, if your answer is 'Monday' then write '1'.) _____",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d1-q17",
+   "code": "D1Q17",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "Keep a score-card of the match as a string of letters: R = Red won that game, B = Blue won that game. The loser of a game is the team that loses one player."
+    },
+    {
+     "text": "When B has appeared 5 times, all 5 Red players are gone and the match stops; when R has appeared 5 times, Blue is gone and it stops."
+    },
+    {
+     "text": "So a finished match is a string in which one letter appears exactly 5 times and sits in the LAST position (that last game is the elimination game)."
+    },
+    {
+     "text": "Case 1 - Red is wiped out: the string ends with B, the 5th B. Before it sit 4 B's plus k R's, where k = 0,1,2,3,4. k can never be 5, because then Blue would already be out and the match would have ended earlier."
+    },
+    {
+     "text": "For a fixed k, the first 4+k games are an ordering of 4 identical B's and k identical R's, so the count is the choose-number C(4+k,4) - pick which 4 of the 4+k early slots hold the B's."
+    },
+    {
+     "text": "k=0: C(4,4)=1 (the string B B B B B, Red wins nothing). k=1: C(5,4)=5. k=2: C(6,4)=15. k=3: C(7,4)=35. k=4: C(8,4)=70."
+    }
+   ],
+   "rule": "",
+   "trap": "Answering 126: you carefully count only the matches where Red is the team wiped out and forget the mirror case where Blue is wiped out (126 + 126 = 252).",
+   "key": "252",
+   "day": "Day 1",
+   "num": 17,
+   "marks": 5,
+   "module_en": "Systematic listing and gaps",
+   "module_cn": "枚举与插空",
+   "pack": "counting",
+   "image": "decamp2026d1-q17.png",
+   "answer_image": "decamp2026d1-q17-ans.png",
+   "prompt": "In a table tennis match, teams Red and Blue each have 5 players who participate in the game according to their pre-assigned sequence of numbers. The match starts with the number 1 players from both teams, and the winner goes on to play against the number 2 player from the other team, and so on, until one team is completely eliminated. How many different possible sequences of matches are there? _____",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d1-q19",
+   "code": "D1Q19",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "1 + 3 + 4 + 5 + 7 + 8 = 28",
+     "why": null
+    },
+    {
+     "eq": "8 + 7 + 5 = 20",
+     "why": null
+    },
+    {
+     "eq": "3! = 3 x 2 x 1 = 6 ways",
+     "why": null
+    },
+    {
+     "eq": "3! = 3 x 2 x 1 = 6 ways",
+     "why": null
+    },
+    {
+     "eq": "2 x 6 x 6 = 72",
+     "why": null
+    }
+   ],
+   "rule": "total digit sum 28; ",
+   "trap": "A careless child gets 36 by computing 6 x 6 = 36 and forgetting the choice of WHICH group sits in positions 1,3,5 versus 2,4,6 (the swap gives a second batch, so 36 x 2 = 72).",
+   "key": "72",
+   "day": "Day 1",
+   "num": 19,
+   "marks": 5,
+   "module_en": "Divisibility tests",
+   "module_cn": "整除特征",
+   "pack": "divisibility",
+   "image": "decamp2026d1-q19.png",
+   "answer_image": "decamp2026d1-q19-ans.png",
+   "prompt": "How many six-digit numbers composed of the digits 1, 3, 4, 5, 7, 8 are multiples of 11? _____",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d1-q20",
+   "code": "D1Q20",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "BC = 6 + 6 = 12",
+     "why": null
+    },
+    {
+     "eq": "BEG = 45 degrees",
+     "why": null
+    },
+    {
+     "eq": "CAF = 180 - 90 = 90 degrees",
+     "why": null
+    },
+    {
+     "eq": "Area = base x height / 2 = 3 x 6 / 2 = 18 / 2 = 9",
+     "why": null
+    },
+    {
+     "eq": "27.637 - 18.637 = 9.000",
+     "why": null
+    }
+   ],
+   "rule": "the blue and red regions sit in four parallel strips cut by the 45-degree lines EG, AH, DI, CF; ",
+   "trap": "(1) Trying to compute each coloured strip one by one: each needs a circular segment (a sector minus a triangle) and pi, and the arithmetic takes ten minutes where the swap takes one line - and it is the strip arithmetic that runs out of …",
+   "key": "9",
+   "day": "Day 1",
+   "num": 20,
+   "marks": 5,
+   "module_en": "Circles, cut and paste",
+   "module_cn": "圆与割补",
+   "pack": "geometry-ratios",
+   "image": "decamp2026d1-q20.png",
+   "answer_image": "decamp2026d1-q20-ans.png",
+   "prompt": "The figure below is a semicircle with a radius of 6, and the center of the circle is A with BE = EA = AD = DC, ∠BEG = 45°, EG // DI // DH // CF. Find the difference between the area of blue and red region. _____",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d1-q21",
+   "code": "D1Q21",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "105 x 11 = 1155",
+     "why": null
+    },
+    {
+     "eq": "99999 / 1155 = 86",
+     "why": null
+    },
+    {
+     "eq": "92400 + 6930 = 99330",
+     "why": null
+    },
+    {
+     "eq": "9 + 8 + 1 + 7 + 5 = 30",
+     "why": null
+    },
+    {
+     "eq": "98175 / 1155 = 85",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "The careless answer is 98715 - which is exactly what the paper's key says.",
+   "key": "98175",
+   "day": "Day 1",
+   "num": 21,
+   "marks": 5,
+   "module_en": "Divisibility tests",
+   "module_cn": "整除特征",
+   "pack": "divisibility",
+   "image": "decamp2026d1-q21.png",
+   "answer_image": "decamp2026d1-q21-ans.png",
+   "prompt": "A 5 digit number which has 5 distinct digits is divisible by 3, 5, 7 and 11. What is the largest possible number? _____",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d1-q23",
+   "code": "D1Q23",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "Track = 490 m; A and B are 50 m apart, and Alice and Betty walk away from each other, so before the first meeting the two of them together cover 490 - 50 = 440 m."
+    },
+    {
+     "text": "Let the starting speeds be Alice = 5a and Betty = 4b. We pick 5a and 4b on purpose: +1/5 of 5a is a, and +1/4 of 4b is b, so the new speeds come out whole."
+    },
+    {
+     "text": "New speeds after the meeting: Alice 5a + a = 6a, Betty 4b + b = 5b."
+    },
+    {
+     "text": "Phase 1 time: they close the 440 m gap together at speed 5a + 4b, so t1 = 440/(5a+4b)."
+    },
+    {
+     "text": "Phase 2: Betty turns around and walks back over the exact path she came, so her way back to B is as long as her way out. Time = distance/speed gives 4b*t1 = 5b*t2, so t1 : t2 = 5b : 4b = 5 : 4."
+    },
+    {
+     "text": "In that same time t2, Alice (going forward at 6a) must cover Betty's return distance PLUS the 50 m between B and A to land on A: 6a*t2 = 5b*t2 + 50, so t2 = 50/(6a-5b)."
+    }
+   ],
+   "rule": "",
+   "trap": "A careless child computes only the chase leg and writes 2112, forgetting Alice's first two phases.",
+   "key": "2602",
+   "day": "Day 1",
+   "num": 23,
+   "marks": 5,
+   "module_en": "Meeting again and again",
+   "module_cn": "多次相遇",
+   "pack": "motion-games",
+   "image": "decamp2026d1-q23.png",
+   "answer_image": "decamp2026d1-q23-ans.png",
+   "prompt": "On a 490 meter circular track, two individuals, Alice and Betty, start from points A and B, respectively, which are 50 meters apart. They start in opposite directions and after meeting each other, Betty turns back while Alice continues in the same direction, increasing her speed by 1/5 and Betty increasing her speed by 1/4. When Betty returns to point B, Alice just reaches point A. They both continue moving forward at their new speeds and directions. How many meters Alice have walked in total from the start by the time she catches up with Betty again? Ans : _____",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d2-q08",
+   "code": "D2Q08",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "495 = 45 x 11 = 5 x 9 x 11",
+     "why": null
+    },
+    {
+     "eq": "5 = 5 x 1",
+     "why": null
+    },
+    {
+     "eq": "+ 2025 = 2025 x 2026 / 2 = 2025 x 1013 = 2051325",
+     "why": null
+    },
+    {
+     "eq": "(10 + 99) x 90 / 2 = 4905 = 11 x 445 + 10",
+     "why": null
+    },
+    {
+     "eq": "135 = 11 x 12 + 3",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "325): a careless child sees the number ends in 5, says 'it is divisible by 5, so the remainder must end in 5 too' and grabs the first option ending in 5 - but 185 = 5 x 37 is not a multiple of 9 (1 + 8 + 5 = 14) and 325 is not either (3 + …",
+   "key": "D. 135",
+   "day": "Day 2",
+   "num": 8,
+   "marks": 4,
+   "module_en": "Cycles and remainders",
+   "module_cn": "周期与余数",
+   "pack": "divisibility",
+   "image": "decamp2026d2-q08.png",
+   "answer_image": "decamp2026d2-q08-ans.png",
+   "prompt": "The remainder of 123456789101112…20142015 divided by 495 is _____.",
+   "options": [
+    "A. 220",
+    "B. 185",
+    "C. 325",
+    "D. 135",
+    "E. None of above is correct"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d2-q09",
+   "code": "D2Q09",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "Draw the road from A to B and call the whole distance S. Alice walks from A to B; Bob and Carol walk from B to A, all at steady speeds."
+    },
+    {
+     "text": "Meeting rule (the idea we use every time): when two people walk towards each other and meet, their two distances added together exactly fill the whole road, so (speed1 + speed2) x minutes = S."
+    },
+    {
+     "text": "Alice meets Bob after 3 min, so 3 x (V_A + V_B) = S, which means V_A + V_B = S/3."
+    },
+    {
+     "text": "'Another 2 minutes' is added to the 3 min already walked, so Carol is met 3 + 2 = 5 min after the start (not after 2 min): 5 x (V_A + V_C) = S, so V_A + V_C = S/5."
+    },
+    {
+     "text": "Half-speed trick: if Alice and Bob both go half as fast, their closing speed is halved, so the same road S takes twice as long: 2 x 3 = 6 min to meet."
+    },
+    {
+     "text": "The question says in this slower trip Alice meets Bob 1 minute before meeting Carol, so in the slower trip she meets Carol at 6 + 1 = 7 min."
+    }
+   ],
+   "rule": "",
+   "trap": "A careless child uses the 98 m for the ORIGINAL fast trip: by the 5-minute mark Bob has walked 5 x 92 = 460 m, which is past A, and solving S - 23S/21 = 98 gives 2S/21 = 98, S = 1029 m.",
+   "key": "D. 420",
+   "day": "Day 2",
+   "num": 9,
+   "marks": 4,
+   "module_en": "Meeting again and again",
+   "module_cn": "多次相遇",
+   "pack": "motion-games",
+   "image": "decamp2026d2-q09.png",
+   "answer_image": "decamp2026d2-q09-ans.png",
+   "prompt": "Alice started from point A and travels at a constant speed towards point B, while Bob and Carol started from B and travelled at a constant speed towards point A. Alice met Bob after 3 minutes of travelling, and travelled for another 2 minutes before meeting Carol. If Alice and Bob reduced their speed to half of their original speed, Alice will meet Bob 1 minutes before meeting Carol. When Alice meets Carol, Bob would be 98 metres away from point A. The distance between point A and point B is _____ metres.",
+   "options": [
+    "A. 240",
+    "B. 360",
+    "C. 740",
+    "D. 420",
+    "E. None of above is correct"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d2-q13",
+   "code": "D2Q13",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "1 / 2 x 4 / 3 = 4 / 6 = 2 / 3",
+     "why": null
+    },
+    {
+     "eq": "L = 1 / 2 x 2 / 3 x 3 / 4 x",
+     "why": null
+    },
+    {
+     "eq": "R = 4 / 3 x 5 / 4 x 6 / 5 x",
+     "why": null
+    },
+    {
+     "eq": "L x R = 1 / 10 x 4 = 4 / 10 = 2 / 5",
+     "why": null
+    },
+    {
+     "eq": "2 / 5 = 0.4",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "The classic slip is a bad telescope collapse: keeping the FIRST top and the LAST bottom of each chain, giving 1/10 x 4/11 = 4/110 = 2/55 (about 0.036) instead of 1/10 x 12/3.",
+   "key": "2/5 / 0.4",
+   "day": "Day 2",
+   "num": 13,
+   "marks": 4,
+   "module_en": "Cancelling sums",
+   "module_cn": "裂项与巧算",
+   "pack": "telescoping",
+   "image": "decamp2026d2-q13.png",
+   "answer_image": "decamp2026d2-q13-ans.png",
+   "prompt": "2/(1+2) × (2+3)/(1+2+3) × (2+3+4)/(1+2+3+4) × ⋯ × (2+3+4+⋯+10)/(1+2+3+4+⋯+10) = _____.",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d2-q17",
+   "code": "D2Q17",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "AE = 3 x AB",
+     "why": null
+    },
+    {
+     "eq": "area goes 2 x 2 = 4 times",
+     "why": null
+    },
+    {
+     "eq": "area FCG = 3 x 3 x area BCD = 9 x area BCD",
+     "why": null
+    },
+    {
+     "eq": "area EFB = 2 x 2 x area ABC = 4 x area ABC",
+     "why": null
+    },
+    {
+     "eq": "12 x 5 = 60",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "The most common wrong answer is 120: reading 'extend to three times' as 'extend BY three times', so the whole line becomes 4 parts instead of 3 - then the big triangles are 4x4 = 16 times, the ring is (16-1)x5 = 75 and the corners are 3x3 …",
+   "key": "60",
+   "day": "Day 2",
+   "num": 17,
+   "marks": 4,
+   "module_en": "Area ratios",
+   "module_cn": "比例面积",
+   "pack": "geometry-ratios",
+   "image": "decamp2026d2-q17.png",
+   "answer_image": "decamp2026d2-q17-ans.png",
+   "prompt": "As the diagram shows, extend each of the four sides of the quadrilateral ABCD to three times of their lengths to points E, F, G, H. If the area of the quadrilateral ABCD is 5, then the area of the new quadrilateral EFGH is _____.",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d2-q19",
+   "code": "D2Q19",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "From the picture the solid is a 5x5x5 cube with three holes sawn straight through it: a 1x2 slot cut down from the top, a 1x3 slot cut from front to back, and a 1x1 slot cut from side to side (the gray rectangles are their openings)."
+    },
+    {
+     "text": "Trick - the three-view count: every flat face of the solid points in one of exactly six directions: up, down, left, right, front, back."
+    },
+    {
+     "text": "Look down one vertical column of the solid: every separate piece you meet shows exactly one top face (at the very top or inside a gap) and exactly one bottom face."
+    },
+    {
+     "text": "So the number of up-faces equals the number of down-faces, and the same works for front/back and left/right, so surface area = 2 x (faces seen from above + from the front + from the side)."
+    },
+    {
+     "text": "Counting rule for one line of sight: a solid column shows 1 face; a column split into two pieces by a hole shows 2 faces - the face glimpsed inside the hole counts too; a hole straight through shows 0."
+    },
+    {
+     "text": "Top view: 16 columns are solid so 16 x 1 = 16, seven columns are split by a horizontal tunnel so 7 x 2 = 14, and the 1x2 slot goes straight through so it shows 0; top total = 16 + 14 = 30."
+    }
+   ],
+   "rule": "",
+   "trap": "A careless child answers 150 by treating it as a plain 5x5x5 cube (6 x 25) and ignoring the holes; the sneakier near-miss is 138 = 150 - 12, subtracting the 12 opening squares but forgetting that the 66 unit squares of tunnel wall exposed …",
+   "key": "204",
+   "day": "Day 2",
+   "num": 19,
+   "marks": 4,
+   "module_en": "Counting cubes from three views",
+   "module_cn": "三视图数面",
+   "pack": "motion-games",
+   "image": "decamp2026d2-q19.png",
+   "answer_image": "decamp2026d2-q19-ans.png",
+   "prompt": "The cube shown in the diagram below is formed by gluing together some unit cubes. The gray part shown in the figure are hollow throughout. The surface area is _____.",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d2-q21",
+   "code": "D2Q21",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "MFE = 90 deg",
+     "why": null
+    },
+    {
+     "eq": "EMF = 180 - 90 - 35 = 55",
+     "why": null
+    },
+    {
+     "eq": "CMD = 55 + 55 + 55 = 165",
+     "why": null
+    },
+    {
+     "eq": "55 x 3 = 165 -",
+     "why": null
+    },
+    {
+     "eq": "AME = 180 - 165 = 15",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "A careless child writes 145 deg by treating the last wedge angle CMD as the leftover 35 deg (just re-using the given angle) instead of the 55 deg that comes from the isosceles triangle MDC - that gives 55 + 55 + 35 = 145.",
+   "key": "165° / 165",
+   "day": "Day 2",
+   "num": 21,
+   "marks": 4,
+   "module_en": "Auxiliary lines",
+   "module_cn": "辅助线",
+   "pack": "geometry-ratios",
+   "image": "decamp2026d2-q21.png",
+   "answer_image": "decamp2026d2-q21-ans.png",
+   "prompt": "In a parallelogram ABCD, AD = 2AB. Point M is the midpoint of AD. E is a point on AB and CE is perpendicular to AB. If ∠CEM = 35°, find ∠DME.",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d2-q22",
+   "code": "D2Q22",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "3 girls and 6 boys stand in a line and there must be at least 2 boys between any 2 girls."
+    },
+    {
+     "text": "Your teacher's board puts the girls down first with gaps, and that gap picture is the fast way to do every question of this type."
+    },
+    {
+     "text": "Write the girls with the four gaps they create: _ G _ G _ G _."
+    },
+    {
+     "text": "The two MIDDLE gaps must hold at least 2 boys each; the two END gaps may stay empty."
+    },
+    {
+     "text": "That is the whole condition, rewritten in a form you can count."
+    },
+    {
+     "text": "Put 2 boys into each middle gap."
+    }
+   ],
+   "rule": "",
+   "trap": "",
+   "key": "43200",
+   "day": "Day 2",
+   "num": 22,
+   "marks": 4,
+   "module_en": "Permutations and the gap method",
+   "module_cn": "排列组合与插空",
+   "pack": "counting",
+   "image": "decamp2026d2-q22.png",
+   "answer_image": "decamp2026d2-q22-ans.png",
+   "prompt": "3 girls and 6 boys stand in a line, with the requirement that there must be at least 2 boys between every 2 girls. How many different ways are there to arrange them?",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d2-q23",
+   "code": "D2Q23",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "B = row 3 col 9",
+     "why": null
+    },
+    {
+     "eq": "2) = 91 x 28 = 2548",
+     "why": null
+    },
+    {
+     "eq": "675 + 675 + 735 = 2085 -",
+     "why": null
+    },
+    {
+     "eq": "rows 3-5 x cols 5-9 = 3 x 3 x 5 x 5 = 225",
+     "why": null
+    },
+    {
+     "eq": "2548 - 1305 = 1243",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "463 - a careless child subtracts only the three single counts (2548 - 2085 = 463) and forgets that rectangles covering two grey cells were removed twice, so they must be added back (and the all-three ones subtracted once more).",
+   "key": "1243",
+   "day": "Day 2",
+   "num": 23,
+   "marks": 4,
+   "module_en": "Counting figures",
+   "module_cn": "图形计数",
+   "pack": "counting",
+   "image": "decamp2026d2-q23.png",
+   "answer_image": "decamp2026d2-q23-ans.png",
+   "prompt": "The diagram shows a grid of unit squares with 3 shaded cells marked A, B and C. How many rectangles (including squares) are there without any shaded areas?",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d3-q10",
+   "code": "D3Q10",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "mass B = 1",
+     "why": null
+    },
+    {
+     "eq": "3 / 4 x 124 = 93",
+     "why": null
+    },
+    {
+     "eq": "124 + 93 = 217",
+     "why": null
+    },
+    {
+     "eq": "3 x 217 = 651",
+     "why": null
+    },
+    {
+     "eq": "9 x 3 x 31 = 837",
+     "why": null
+    }
+   ],
+   "rule": "same-height triangles, so areas go as bases - she turns the segment ratios into area ratios and chains DOF -> COF -> AFC -> DFC -> ABC, never computing a height",
+   "trap": "A careless child who guesses F is the midpoint of BE (BF=3) instead of solving BF:FC = 2:7 from COG=54 scales up 124/(12/7) and gets 976.5 (option E) instead of 837.",
+   "key": "D. 837",
+   "day": "Day 3",
+   "num": 10,
+   "marks": 4,
+   "module_en": "Area ratios",
+   "module_cn": "比例面积",
+   "pack": "geometry-ratios",
+   "image": "decamp2026d3-q10.png",
+   "answer_image": "decamp2026d3-q10-ans.png",
+   "prompt": "As shown in the diagram, points D、E、F、G are on one side of △ABC, AD : DB = BE : EC = 2 : 1, lines CD、AE、FG intersect at point O. Given that the area of △DOF is 124, △COG is 54. What is the area of △ABC?",
+   "options": [
+    "A. 890",
+    "B. 858",
+    "C. 846",
+    "D. 837",
+    "E. None of above is correct"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d3-q15",
+   "code": "D3Q15",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "2024 / 22 = 92",
+     "why": null
+    },
+    {
+     "eq": "11 / 22 = 1 / 2",
+     "why": null
+    },
+    {
+     "eq": "23 x 92 = 23 x 90 + 23 x 2 = 2070 + 46 = 2116",
+     "why": null
+    },
+    {
+     "eq": "total left = 2116 - 2024 = 92",
+     "why": null
+    },
+    {
+     "eq": "2116 - 92 = 2024",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "2024 / 23 = 88 exactly, so a careless child thinks the middle number is 88, builds the list 77 to 99 and answers 88 (or gets stuck, since 23 x 88 = 2024 leaves 2024 - 2024 = 0, and 0 is not even in the list).",
+   "key": "92",
+   "day": "Day 3",
+   "num": 15,
+   "marks": 4,
+   "module_en": "Sequences and averages",
+   "module_cn": "数列与平均数",
+   "pack": "telescoping",
+   "image": "decamp2026d3-q15.png",
+   "answer_image": "decamp2026d3-q15-ans.png",
+   "prompt": "Jason writes 23 consecutive numbers on a piece of paper. If he erases one of the numbers, the sum of the remaining numbers is 2024. Find the number that he erased. _____",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d3-q20",
+   "code": "D3Q20",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "55 / 3 = 18",
+     "why": null
+    },
+    {
+     "eq": "3 x 18 = 54",
+     "why": null
+    },
+    {
+     "eq": "3 x 19 = 57",
+     "why": null
+    },
+    {
+     "eq": "+ blue = 36 + 19 = 55",
+     "why": null
+    },
+    {
+     "eq": "red = 57",
+     "why": "So the smallest possible u is 19"
+    }
+   ],
+   "rule": "",
+   "trap": "A careless child divides 55 / 3 = 18.33, rounds DOWN to u = 18, and answers 3 x 18 = 54.",
+   "key": "57",
+   "day": "Day 3",
+   "num": 20,
+   "marks": 4,
+   "module_en": "Inequalities and extremes",
+   "module_cn": "不等式极值",
+   "pack": "telescoping",
+   "image": "decamp2026d3-q20.png",
+   "answer_image": "decamp2026d3-q20-ans.png",
+   "prompt": "A bag contains blue, white and red marbles. The number of blue marbles is at least equal to half the number of white marbles, and at most equal to one third of the red marbles. Given that the sum of the white marbles and the blue marbles is at least 55. At least how many red marbles are there? _____",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d3-q21",
+   "code": "D3Q21",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "When a shape rotates around point B, every point on it swings around B and each one turns through exactly the same 90 deg."
+    },
+    {
+     "text": "Point A is 6 away from B (AB = 6), so during a 90 deg turn A draws a quarter-circle arc of radius 6; the rotation carries A to C, so this is the big arc from A to C."
+    },
+    {
+     "text": "Point P is 4 away from B (PB = 4), so in the same 90 deg turn P draws a quarter-circle arc of radius 4, from P to P'."
+    },
+    {
+     "text": "Call the whole closed figure W: the piece bounded by segment BA, the big arc A to C, segment CP', and segment P'B."
+    },
+    {
+     "text": "Build W one way (chop-and-add): the quarter-disc (sector) of radius 6 from BA to BC, plus triangle BCP' that sticks out below line BC. So W = sector ABC + triangle BCP'. This works because segment CP' is a chord, which lies inside the circle of radius 6, so the two pieces meet exactly along BC."
+    },
+    {
+     "text": "Build W the other way (in-and-out): the shaded swept strip, plus the small quarter sector of radius 4 from BP to BP', plus triangle ABP. So W = shaded + sector PBP' + triangle ABP."
+    }
+   ],
+   "rule": "",
+   "trap": "A careless child computes 6^2 - 4^2 = 36 - 16 = 20 and writes 20pi, forgetting that a 90 deg sweep is only a QUARTER of the circle (the x1/4).",
+   "key": "5π / 5",
+   "day": "Day 3",
+   "num": 21,
+   "marks": 4,
+   "module_en": "Rotation and sectors",
+   "module_cn": "旋转与扇形",
+   "pack": "geometry-ratios",
+   "image": "decamp2026d3-q21.png",
+   "answer_image": "decamp2026d3-q21-ans.png",
+   "prompt": "In the given diagram, point P is located inside the square ABCD. By connecting PA, PB and PC, △PAB is rotated clockwise 90° around point B to the position of △P′BC. Let AB = 6 and PB = 4. Find the area of the region swept by side PA during the rotation of △PAB to △P′BC (shaded region in the diagram). _____ π",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d3-q23",
+   "code": "D3Q23",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "We want 5-digit multiples of 3 that contain AT LEAST ONE digit 3 - 'at least one' is the signal to use the complement trick."
+    },
+    {
+     "text": "Complement plan: (all 5-digit multiples of 3) minus (5-digit multiples of 3 with NO digit 3 at all) = what we want."
+    },
+    {
+     "text": "Count all 5-digit numbers: from 10000 to 99999 there are 99999 - 10000 + 1 = 90000 of them."
+    },
+    {
+     "text": "In any block of consecutive integers whose length divides by 3, exactly one third are multiples of 3, so multiples of 3 here: 90000 / 3 = 30000."
+    },
+    {
+     "text": "Now count the no-3 multiples of 3: pick the first four digits first, then let the last digit repair the divisibility."
+    },
+    {
+     "text": "First digit: 1-9 but not 3, that is 8 choices."
+    }
+   ],
+   "rule": "",
+   "trap": "A careless child computes the no-3 count 8x9x9x9x3 = 17496 and writes that down as the final answer, forgetting the last subtraction - or stops at 30000 (all multiples of 3) without removing the no-3 ones at all.",
+   "key": "12504",
+   "day": "Day 3",
+   "num": 23,
+   "marks": 4,
+   "module_en": "Inclusion-exclusion",
+   "module_cn": "容斥",
+   "pack": "counting",
+   "image": "decamp2026d3-q23.png",
+   "answer_image": "decamp2026d3-q23-ans.png",
+   "prompt": "There are _____ 5-digit numbers that are multiple of 3 and contain at least one 3 on its digit.",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d3-q24",
+   "code": "D3Q24",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "21-11 = 10",
+     "why": null
+    },
+    {
+     "eq": "r = 0 you look",
+     "why": null
+    },
+    {
+     "eq": "3 + 8 + 10 + 16 + 19 = 56 = 5 x 11 + 1",
+     "why": null
+    },
+    {
+     "eq": "2 + 3 + 8 + 10 + 16 + 19 + 21 + 25 + 29 = 133 = 12 x 11 + 1",
+     "why": null
+    },
+    {
+     "eq": "2 + 2 + 1 + 2 + 1 + 0 + 0 + 1 + 0 + 0 = 9 -",
+     "why": "Total 5 (after 8 numbers) needs an earlier 4 - none: +0"
+    }
+   ],
+   "rule": "",
+   "trap": "The classic slip is forgetting the difference idea and just circling running totals that are already 1 - only 2 qualify (after 4 and after 9 numbers) - so a careless child writes 2.",
+   "key": "9",
+   "day": "Day 3",
+   "num": 24,
+   "marks": 4,
+   "module_en": "Cycles and remainders",
+   "module_cn": "周期与余数",
+   "pack": "divisibility",
+   "image": "decamp2026d3-q24.png",
+   "answer_image": "decamp2026d3-q24-ans.png",
+   "prompt": "Given a sequence of numbers in the following order 2 , 3 , 8 , 10 , 16 , 19 , 21 , 25 , 29 , 46, select several consecutive numbers (can be 1 number), so that the sum of the selected numbers has remainder 1 when divided by 11, there are _____ ways to select.",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d3-q25",
+   "code": "D3Q25",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "+ b + c = 10",
+     "why": null
+    },
+    {
+     "eq": "b = 2",
+     "why": null
+    },
+    {
+     "eq": "B = 8.5 x 2 = 17",
+     "why": null
+    },
+    {
+     "eq": "B + C = 17 + 12 = 29",
+     "why": null
+    },
+    {
+     "eq": "11 + 13 = 24 -",
+     "why": null
+    }
+   ],
+   "rule": "name the group sums S1,S2,S3 = 6n1, 8.5n2, 12n3; use the avg-12 column to note at least one Minion weighs >= 12; record the three group inequalities; then shrink the grand total T by trying legal group sizes (n2 must be even so 8.5n2 is a whole number), throw out the n2=2 / T=77 line with 'but can not', accept n2=4, n1=4, n3=2 (T=82), and read the actual weights off the columns: 3,4,8,9 | 5,7,10,12 | 11,13, whose biggest is Kevin = 13",
+   "trap": "A careless child reads 'group C averages 12 kg' and immediately answers 12 (or says 'someone must be at least 12, done'), never testing the 'any two groups outweigh the third' rule - but that rule destroys 12: the only size split small …",
+   "key": "13",
+   "day": "Day 3",
+   "num": 25,
+   "marks": 4,
+   "module_en": "Inequalities and extremes",
+   "module_cn": "不等式极值",
+   "pack": "telescoping",
+   "image": "decamp2026d3-q25.png",
+   "answer_image": "decamp2026d3-q25-ans.png",
+   "prompt": "Today is the annual Minion weighing contest. It is known that the Minions' weights are all different and integers. Under their owner Gru's arrangement, the 10 Minions are divided into three groups with average weights of 6 kilograms, 8.5 kilograms, and 12 kilograms, respectively. Additionally, the sum of the weights of any two groups is greater than the weight of the third group. Now, for the heaviest Minion, Kevin, find the minimum weight he can have in kilograms. _____",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d4-q05",
+   "code": "D4Q05",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "area = 1 / 2 x base x height",
+     "why": null
+    },
+    {
+     "eq": "AC = 2 x 52 / 13 = 104 / 13 = 8 cm",
+     "why": null
+    },
+    {
+     "eq": "AED = 1 / 2 x base x height = 1 / 2 x 9 x 4 = 36 / 2 = 18",
+     "why": null
+    },
+    {
+     "eq": "DEC = 1 / 2 x EC x DE = 1 / 2 x 4 x 4 = 16 / 2 = 8",
+     "why": null
+    },
+    {
+     "eq": "52 - 26 - 8 = 52 - 34 = 18",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "20 - a careless child forgets that D is the MIDPOINT and uses the full height 8 as DE.",
+   "key": "B. 18",
+   "day": "Day 4",
+   "num": 5,
+   "marks": 4,
+   "module_en": "Area ratios",
+   "module_cn": "比例面积",
+   "pack": "geometry-ratios",
+   "image": "decamp2026d4-q05.png",
+   "answer_image": "decamp2026d4-q05-ans.png",
+   "prompt": "In △ABC, ∠C is 45°. The area of △ABC is 52cm², D is the mid point of BC. DE is perpendicular to AC, AC is 13cm. Find the area of the shaded region.",
+   "options": [
+    "A. 16",
+    "B. 18",
+    "C. 20",
+    "D. 22",
+    "E. None of above is correct"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d4-q08",
+   "code": "D4Q08",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "63 x 9 / 7 = 81",
+     "why": null
+    },
+    {
+     "eq": "16 + 8 + 4 + 2 + 1 = 31",
+     "why": null
+    },
+    {
+     "eq": "2 x 3 x 5 x 11 = 330",
+     "why": null
+    },
+    {
+     "eq": "33! / (30 x 11 x 17 x 19 x 23 x 29 x 31) = 3939868230276555472896000000",
+     "why": null
+    },
+    {
+     "eq": "5 + 2 = 7",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "9: you find the 9 odd-exponent primes (2, 3, 5, 11, 17, 19, 23, 29, 31) and then give every prime its own number, forgetting that small primes can hide together inside one number (30 = 2 x 3 x 5).",
+   "key": "A. 7",
+   "day": "Day 4",
+   "num": 8,
+   "marks": 4,
+   "module_en": "Primes and factors",
+   "module_cn": "质数与因数",
+   "pack": "divisibility",
+   "image": "decamp2026d4-q08.png",
+   "answer_image": "decamp2026d4-q08-ans.png",
+   "prompt": "If we have 1 to 33, 33 numbers on the black board. From the black board, take any two numbers: x and y, such that x can be exactly divided by y. After that, remove x and y, and write down the number x/y on the black board. Continue this process until there are no longer two numbers on the board where one is divisible by the other. What is the minimum number of numbers that will remain on the board?",
+   "options": [
+    "A. 7",
+    "B. 8",
+    "C. 9",
+    "D. 10",
+    "E. None of above is correct"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d4-q09",
+   "code": "D4Q09",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "Four colours, six triangles meeting at the centre O, and any two triangles that share an edge must be different colours."
+    },
+    {
+     "text": "Your teacher filled in a table with four columns and six rows."
+    },
+    {
+     "text": "That table is the whole answer, so let us build it one row at a time."
+    },
+    {
+     "text": "First fix the colour of ONE triangle, because it only sets the names."
+    },
+    {
+     "text": "Now go round the ring triangle by triangle, and after each one write down how many partial colourings end in each of four states:"
+    },
+    {
+     "text": "Row 1 is easy: T1 is red, so column A holds 1 and the other three hold 0."
+    }
+   ],
+   "rule": "",
+   "trap": "B 240 is what you get from a ring of 5 triangles with 4 colours, and A 84 from a ring of 4.",
+   "key": "D  (732)",
+   "day": "Day 4",
+   "num": 9,
+   "marks": 4,
+   "module_en": "Colouring and counting",
+   "module_cn": "染色计数",
+   "pack": "counting",
+   "image": "decamp2026d4-q09.png",
+   "answer_image": "decamp2026d4-q09-ans.png",
+   "prompt": "Four colours are used to colour the six triangles in the diagram, two adjacent triangles are required to be different colours, then there are a total of ( ) different methods of colouring.",
+   "options": [
+    "A. 84",
+    "B. 240",
+    "C. 324",
+    "D. 732",
+    "E. None of above is correct"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d4-q20",
+   "code": "D4Q20",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "Eight people A to H in a line."
+    },
+    {
+     "text": "A refuses the 3 leftmost seats, B refuses the 3 rightmost, C refuses both ends."
+    },
+    {
+     "text": "Your teacher drew the eight seats, ringed the middle pair, and split the count into three cases by where A and B stand."
+    },
+    {
+     "text": "That ringed pair is the heart of the method, so start there."
+    },
+    {
+     "text": "A is allowed in seats 4, 5, 6, 7, 8 and B is allowed in seats 1, 2, 3, 4, 5."
+    },
+    {
+     "text": "The only seats both of them may take are 4 and 5 - the two your teacher ringed."
+    }
+   ],
+   "rule": "",
+   "trap": "",
+   "key": "12240",
+   "day": "Day 4",
+   "num": 20,
+   "marks": 4,
+   "module_en": "Permutations and the gap method",
+   "module_cn": "排列组合与插空",
+   "pack": "counting",
+   "image": "decamp2026d4-q20.png",
+   "answer_image": "decamp2026d4-q20-ans.png",
+   "prompt": "There are 8 people, A, B, C, D, E, F, G, and H standing in a line. A cannot stand in the 3 leftmost positions, B cannot stand in the 3 rightmost positions, and C cannot stand at either end of the line. How many different ways are there to arrange them?",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d4-q21",
+   "code": "D4Q21",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "17 x 7 = 119",
+     "why": null
+    },
+    {
+     "eq": "out 17 - 11 = 6",
+     "why": null
+    },
+    {
+     "eq": "out 136 - 120 = 16",
+     "why": null
+    },
+    {
+     "eq": "x = 10 - 4 - 2 = 4",
+     "why": null
+    },
+    {
+     "eq": "4 + 4 + 2 = 10",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "Answering 8 throws: a careless child divides 120 / 17 = 7.06 and rounds up to 8, forgetting to check that the 16 points that must be removed from 136 cannot be made by any mix of 6s and 13s (6y + 13z = 16 has no whole-number solution).",
+   "key": "10",
+   "day": "Day 4",
+   "num": 21,
+   "marks": 4,
+   "module_en": "Whole-number equations",
+   "module_cn": "不定方程",
+   "pack": "counting",
+   "image": "decamp2026d4-q21.png",
+   "answer_image": "decamp2026d4-q21-ans.png",
+   "prompt": "At the Christmas party, Think Academy organised a dart competition. The targetboard is divided into three areas, corresponding to 17 points, 11 points, and 4 points respectively. Eason can throw darts as many times as he wants, but can only win the prize if his total score is exactly 120 points. Then Eason needs to throw at least _____ times to win.",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d4-q24",
+   "code": "D4Q24",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 = 36",
+     "why": null
+    },
+    {
+     "eq": "Total 1 + 4 + 1 = 6 ways",
+     "why": null
+    },
+    {
+     "eq": "Total 8 + 2 + 2 + 2 = 14 ways",
+     "why": null
+    },
+    {
+     "eq": "4 + 1 + 4 + 4 + 1 + 4 = 18 ways",
+     "why": null
+    },
+    {
+     "eq": "1 + 44 + 18 = 63",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "The tempting wrong answer is 64: a careless child works out 256 total subsets divided by 4 = 64 (or counts the empty selection as a pick) and forgets the 'you must select at least one card' rule, so they leave the empty pick in.",
+   "key": "63",
+   "day": "Day 4",
+   "num": 24,
+   "marks": 4,
+   "module_en": "List by remainder class",
+   "module_cn": "余数分类枚举",
+   "pack": "counting",
+   "image": "decamp2026d4-q24.png",
+   "answer_image": "decamp2026d4-q24-ans.png",
+   "prompt": "There are eight cards with the numbers 1, 2, 3, 4, 5, 6, 7, and 8 written on them. You need to select some cards (can be only one) and find the sum of the numbers on them. If the sum is a multiple of 4, there are _____ ways to select the cards. (Note: You must select at least one card, and the digit 6 cannot be turned upside down to be used as the digit 9.)",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d4-q25",
+   "code": "D4Q25",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "- m + n - 1) - mn = n - 1 - m",
+     "why": null
+    },
+    {
+     "eq": "name t = n - 1 - m",
+     "why": null
+    },
+    {
+     "eq": "100 = 4 x 25",
+     "why": null
+    },
+    {
+     "eq": "(77 * 76 = 5852",
+     "why": null
+    },
+    {
+     "eq": "19 / 76 = 25 / 100",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "100 is the trap answer: a child reasons 'percent means out of 100' or plugs n = 100 into '100 | n(n-1)' (true, 100*99 = 9900) and stops - but n = 100 forces t = 99 and m = 0, so Belinda's first share is 0%, not a real share that then …",
+   "key": "76",
+   "day": "Day 4",
+   "num": 25,
+   "marks": 4,
+   "module_en": "Divisibility tests",
+   "module_cn": "整除特征",
+   "pack": "divisibility",
+   "image": "decamp2026d4-q25.png",
+   "answer_image": "decamp2026d4-q25-ans.png",
+   "prompt": "People in Think City are voting for their new mayor. Eason was the last to vote. The moment before he voted, Ms. Belinda obtained exactly x% of the votes. After Eason gave his one ticket to Belinda, the percentage of her obtained votes increased to exactly y%. If x and y are both integers, the largest possible number of all voters in Think City is _____",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d5-q01",
+   "code": "D5Q01",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "32 4 / 63 = 2020 / 63",
+     "why": null
+    },
+    {
+     "eq": "2021 / 2020 / 63 = 2021 x 63 / 2020 = 127323 / 2020",
+     "why": null
+    },
+    {
+     "eq": "1 + 1 / 2020 = 2020 / 2020 + 1 / 2020 = 2021 / 2020",
+     "why": null
+    },
+    {
+     "eq": "2021 x 2019 = 4 080 400 - 1 = 4 080 399",
+     "why": null
+    },
+    {
+     "eq": "D = 2024 - none",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "2021: a careless child adds 63 + 1956 = 2020 instead of 2019, then the 2020 cancels the outside 1/2020 and everything looks like 2021 (real value of that slip: 4082421/2020 ≈ 2021.0005).",
+   "key": "E. None of above is correct",
+   "day": "Day 5",
+   "num": 1,
+   "marks": 4,
+   "module_en": "Cancelling sums",
+   "module_cn": "裂项与巧算",
+   "pack": "telescoping",
+   "image": "decamp2026d5-q01.png",
+   "answer_image": "decamp2026d5-q01-ans.png",
+   "prompt": "Evaluate: 2021 ÷ 32 4/63 + 1956 × (1 + 1/2020) + 1/2020 = ____ .",
+   "options": [
+    "A. 2021",
+    "B. 2022",
+    "C. 2023",
+    "D. 2024",
+    "E. None of above is correct"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d5-q07",
+   "code": "D5Q07",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "term = 1 / 4 x",
+     "why": null
+    },
+    {
+     "eq": "1 / 4 x (1 + 1 / 3) = 1 / 4 x 4 / 3 = 1 / 3",
+     "why": null
+    },
+    {
+     "eq": "T = 1 / 2 x (1 - 1 / 2001",
+     "why": null
+    },
+    {
+     "eq": "T = 1 / 2 x 2000 / 2001 = 1000 / 2001",
+     "why": null
+    },
+    {
+     "eq": "1 / 3 + 4 / 15 = 5 / 15 + 4 / 15 = 9 / 15 = 3 / 5",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "Answering B (250): after the telescoping cancels the middle, a careless child treats the leftover 1 - 1/2001 as 'basically nothing' and drops it, but the leftover contributes 1/4 x 1000/2001 = 250/2001 which must be added.",
+   "key": "A. 250 250/2001",
+   "day": "Day 5",
+   "num": 7,
+   "marks": 4,
+   "module_en": "Cancelling sums",
+   "module_cn": "裂项与巧算",
+   "pack": "telescoping",
+   "image": "decamp2026d5-q07.png",
+   "answer_image": "decamp2026d5-q07-ans.png",
+   "prompt": "Find the value of: 1²/(1×3) + 2²/(3×5) + 3²/(5×7) + … + 1000²/(1999×2001) = ____ .",
+   "options": [
+    "A. 250 250/2001",
+    "B. 250",
+    "C. 250 2000/2001",
+    "D. 251 1/2001",
+    "E. None of above is correct"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d5-q08",
+   "code": "D5Q08",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "- 9) = 90",
+     "why": null
+    },
+    {
+     "eq": "90 = 2 x 45 = 2 x 3 x 15 = 2 x",
+     "why": null
+    },
+    {
+     "eq": "2 x 3 x 2 = 12",
+     "why": null
+    },
+    {
+     "eq": "12 - 6 = 6",
+     "why": null
+    },
+    {
+     "eq": "15 - 9 = 6",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "Forgetting the size limit n + 9 >= 10: a child who finds 'n+9 is a factor of 90' and just counts factors gets 12, sees no 12 on the sheet, and picks E (None of above).",
+   "key": "C. 6",
+   "day": "Day 5",
+   "num": 8,
+   "marks": 4,
+   "module_en": "Primes and factors",
+   "module_cn": "质数与因数",
+   "pack": "divisibility",
+   "image": "decamp2026d5-q08.png",
+   "answer_image": "decamp2026d5-q08-ans.png",
+   "prompt": "How many positive integers n are there to make sum of n² + 9 divisible by the sum of n + 9?",
+   "options": [
+    "A. 4",
+    "B. 5",
+    "C. 6",
+    "D. 7",
+    "E. None of above"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d5-q09",
+   "code": "D5Q09",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "The stamp is year-month-day, so the 8 digits must fill YYYY MM DD: 4 digits for the year, 4 for month and day, each digit used exactly once."
+    },
+    {
+     "text": "Sort our digits so nothing gets lost: two 0s, two 1s, two 2s, one 4, one 5 (that is 2,0,2,4,1,1,0,5)."
+    },
+    {
+     "text": "Every year we will ever write in this lifetime starts with 20, and we do own a 2 and a 0, so fix the first two digits as 2 and 0 and keep 0,1,1,2,4,5 to build the rest."
+    },
+    {
+     "text": "Andy lives until 05/11/2074 (2024 + 50 = 2074), and the question says AFTER today, so today 05/11/2024 itself does not count."
+    },
+    {
+     "text": "Years we can build with 20 plus two of the leftover digits, in order: 2025, 2040, 2041, 2042, 2045, 2050, 2051, 2052, 2054. Nothing past 2054 is possible, so the 2074 deadline never bites."
+    },
+    {
+     "text": "Year 2024 is also buildable, but its leftovers are 0,1,1,5 which only make 01/15, 05/11, 10/15, 11/05 - all on or before today - so 2024 gives 0 dates. That is why the list starts at 2025."
+    }
+   ],
+   "rule": "",
+   "trap": "40 - a child who drops one whole year, usually 2051 (it looks already used up because 2041 was listed just above it), loses exactly 6 dates: 46 - 6 = 40, and 40 is sitting there as option D.",
+   "key": "E. None of above",
+   "day": "Day 5",
+   "num": 9,
+   "marks": 4,
+   "module_en": "Systematic listing and gaps",
+   "module_cn": "枚举与插空",
+   "pack": "counting",
+   "image": "decamp2026d5-q09.png",
+   "answer_image": "decamp2026d5-q09-ans.png",
+   "prompt": "Today is November 05, 2024, which can be written as 20241105. If Andy can live for another 50 years after today, how many different date that are formed by these same 8 numbers 2, 0, 2, 4, 1, 1, 0, 5 will he live through after today?",
+   "options": [
+    "A. 32",
+    "B. 36",
+    "C. 38",
+    "D. 40",
+    "E. None of above"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d5-q10",
+   "code": "D5Q10",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "Rules (3) and (4) only ever link a number to its double, so chains built by doubling never mix - this is the chain-splitting trick."
+    },
+    {
+     "text": "Jason marked 8, so 4 is dead (4 x 2 = 8, half of a marked number) and 16 is dead (8 x 2 = 16, double of a marked number); they can never be marked again."
+    },
+    {
+     "text": "The live pool is 1,2,3,5,6,7,9,10,11,12,13,14,15,17 - that is 17 - 3 = 14 numbers."
+    },
+    {
+     "text": "Split the pool into doubling chains: (3,6,12), (1,2), (5,10), (7,14), and the loners 9, 11, 13, 15, 17. Check: 3+2+2+2+1+1+1+1+1 = 14, all accounted for."
+    },
+    {
+     "text": "Loners are safe to treat alone: double of 9 is 18 > 17, and none of 9,11,13,15,17 has a whole-number half in the pool, so they never touch anything."
+    },
+    {
+     "text": "A 2-chain like (1,2) always dies in exactly 1 move: mark either number and the double/half rule bans its partner. So (1,2),(5,10),(7,14) cost exactly 3 moves, no choices."
+    }
+   ],
+   "rule": "",
+   "trap": "4, forgetting rule (4): 4 is half of the 8 Jason already marked, so marking 4 is outright illegal.",
+   "key": "E. None of above",
+   "day": "Day 5",
+   "num": 10,
+   "marks": 4,
+   "module_en": "Games and operations",
+   "module_cn": "操作与博弈",
+   "pack": "motion-games",
+   "image": "decamp2026d5-q10.png",
+   "answer_image": "decamp2026d5-q10-ans.png",
+   "prompt": "Jason and Tom take turns marking numbers from 1 to 17. The rules are as follows: (1) Each time, one number is marked. (2) Marked numbers cannot be marked again. (3) You cannot mark twice the value of any previously marked number. (4) You cannot mark half the value of any previously marked number. (5) The player who cannot mark a number loses. Now that Jason has marked 8, what number should Tom mark next to ensure he wins? ____",
+   "options": [
+    "A. 3",
+    "B. 4",
+    "C. 5",
+    "D. 12",
+    "E. None of above"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d5-q14",
+   "code": "D5Q14",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "(5 - 2) x 180 = 540 deg",
+     "why": null
+    },
+    {
+     "eq": "CFD = 60 deg",
+     "why": null
+    },
+    {
+     "eq": "FCD = 108 - 60 = 48 deg",
+     "why": null
+    },
+    {
+     "eq": "1 / 2 x (180 - 48) = 66.",
+     "why": null
+    },
+    {
+     "eq": "360 - 192 = 168",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "A careless child answers 72 deg, assuming F is the centre of the pentagon and doing 360 / 5 - but F is the apex of the equilateral triangle on CD, much lower than the centre, so the four angles around F are 66 deg, 60 deg, 66 deg, 168 deg, …",
+   "key": "168",
+   "day": "Day 5",
+   "num": 14,
+   "marks": 4,
+   "module_en": "Angle chasing",
+   "module_cn": "角度计算",
+   "pack": "geometry-ratios",
+   "image": "decamp2026d5-q14.png",
+   "answer_image": "decamp2026d5-q14-ans.png",
+   "prompt": "ABCDE is a regular pentagon, CDF is an equilateral triangle, ∠BFE is ____ °.",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d5-q19",
+   "code": "D5Q19",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "A box with whole-number edges is painted all over and cut into unit cubes."
+    },
+    {
+     "text": "Exactly 12 of the little cubes come out with two red faces."
+    },
+    {
+     "text": "What is the biggest the box could have been?"
+    },
+    {
+     "text": "Your teacher split this into two cases and took the larger answer - that split is the part that decides the question."
+    },
+    {
+     "text": "A cube shows two painted faces only when it sits along an EDGE of the big box, not at a corner and not in the middle of a face."
+    },
+    {
+     "text": "CASE 1 - all three edges are 2 or more."
+    }
+   ],
+   "rule": "",
+   "trap": "",
+   "key": "42",
+   "day": "Day 5",
+   "num": 19,
+   "marks": 4,
+   "module_en": "Colouring and counting",
+   "module_cn": "染色计数",
+   "pack": "counting",
+   "image": "decamp2026d5-q19.png",
+   "answer_image": "decamp2026d5-q19-ans.png",
+   "prompt": "The length, width, and height of a rectangular solid are all positive integers. The surface is painted red, and it is partitioned into small cubes with an edge length of 1. It is found that 12 small cubes have two red faces. Then the maximum volume of the original rectangular solid is ____ .",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d5-q20",
+   "code": "D5Q20",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "5 + 10 = 15 line",
+     "why": null
+    },
+    {
+     "eq": "6 x 5 / 2 = 15",
+     "why": null
+    },
+    {
+     "eq": "15 - 6 - 1 - 1 - 2 = 5",
+     "why": null
+    },
+    {
+     "eq": "10 - 1 - 3 - 1 - 1 - 2 = 2",
+     "why": null
+    },
+    {
+     "eq": "45 - 10 = 35",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "45 - a careless child counts every quadrilateral with a parallel pair, including the 10 parallelograms hiding in the figure (for example ABCE has AB // EC and BC // AE, and ABYX similarly), but a trapezium needs exactly one parallel pair.",
+   "key": "35",
+   "day": "Day 5",
+   "num": 20,
+   "marks": 4,
+   "module_en": "Counting figures",
+   "module_cn": "图形计数",
+   "pack": "counting",
+   "image": "decamp2026d5-q20.png",
+   "answer_image": "decamp2026d5-q20-ans.png",
+   "prompt": "A, B, C, D, E are the midpoints of each side of a regular pentagon. There are ____ trapeziums in the diagram .",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d5-q21",
+   "code": "D5Q21",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "240 / 6 = 40",
+     "why": null
+    },
+    {
+     "eq": "ODE = 40",
+     "why": null
+    },
+    {
+     "eq": "40 x 9 / 4 = 90",
+     "why": null
+    },
+    {
+     "eq": "cap = 90 - 40 = 50",
+     "why": null
+    },
+    {
+     "eq": "190 / 2 = 95",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "A careless child sees MC as a symmetry line and just halves the hexagon: 240 / 2 = 120.",
+   "key": "95",
+   "day": "Day 5",
+   "num": 21,
+   "marks": 4,
+   "module_en": "Area ratios",
+   "module_cn": "比例面积",
+   "pack": "geometry-ratios",
+   "image": "decamp2026d5-q21.png",
+   "answer_image": "decamp2026d5-q21-ans.png",
+   "prompt": "In the figure, the area of the regular hexagon is 240. A, B, and C are the midpoints of three sides, and M is the midpoint of AB. What is the area of the shaded region? ____",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d5-q22",
+   "code": "D5Q22",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "660 = 2 x 2 x 3 x 5 x 11",
+     "why": null
+    },
+    {
+     "eq": "2 + 1 + 1 = 4",
+     "why": null
+    },
+    {
+     "eq": "N = 145 - 6 = 139",
+     "why": null
+    },
+    {
+     "eq": "N = 187 - 6 = 181",
+     "why": null
+    },
+    {
+     "eq": "3 x 5 x 11 = 165",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "Writing 145 instead of 139: 145 is the helper value x = N + 6, and a careless child forgets to subtract 6.",
+   "key": "139",
+   "day": "Day 5",
+   "num": 22,
+   "marks": 4,
+   "module_en": "Remainder systems",
+   "module_cn": "同余方程组",
+   "pack": "divisibility",
+   "image": "decamp2026d5-q22.png",
+   "answer_image": "decamp2026d5-q22-ans.png",
+   "prompt": "N is a natural number, given that N + 1, N + 2, …, N + 9 all have common factor with 660 that is greater than one. The smallest N is ____ .",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d5-q23",
+   "code": "D5Q23",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "6 + 6 - 1 = 11",
+     "why": null
+    },
+    {
+     "eq": "4 x 4 = 16",
+     "why": null
+    },
+    {
+     "eq": "900 x 16 = 14400",
+     "why": null
+    },
+    {
+     "eq": "14400 / 6 = 2400",
+     "why": null
+    },
+    {
+     "eq": "400 x 6 = 2400 -",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "The trap is stopping at 14400 = 36 x 25 x 16.",
+   "key": "2400",
+   "day": "Day 5",
+   "num": 23,
+   "marks": 4,
+   "module_en": "Product rule, removing double counts",
+   "module_cn": "乘法原理与去重",
+   "pack": "counting",
+   "image": "decamp2026d5-q23.png",
+   "answer_image": "decamp2026d5-q23-ans.png",
+   "prompt": "Three identical chess pieces are to be placed on a 6 × 6 chess board. If any two of the three pieces cannot be placed in the same row or the same column, how many ways are there to place the three chess pieces? ____",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d5-q24",
+   "code": "D5Q24",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "B = Seat 2",
+     "why": null
+    },
+    {
+     "eq": "13 + 21 = 34",
+     "why": null
+    },
+    {
+     "eq": "Case 2 = 14 + 14 = 28",
+     "why": null
+    },
+    {
+     "eq": "21 + 28 = 49",
+     "why": null
+    },
+    {
+     "eq": "+ 1 + 1 = 21 + 26 + 2 = 49",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "The careless answer is 34: the child builds the Fibonacci row and just reads off F(8) = 34, which counts a straight ROW of 8 boys and forgets that the chairs are in a circle (it drops the wrap-around moves, e.g.",
+   "key": "49",
+   "day": "Day 5",
+   "num": 24,
+   "marks": 4,
+   "module_en": "Fibonacci and recurrence",
+   "module_cn": "斐波那契与递推",
+   "pack": "counting",
+   "image": "decamp2026d5-q24.png",
+   "answer_image": "decamp2026d5-q24-ans.png",
+   "prompt": "8 boys are sitting on 8 chairs fixed to the ground in a circle for their formal class photo. The chairs are numbered as Seat 1 to 8 clockwisely. For their informal class photo, the boys are allowed to change their seats. He can either choose to remain in his original seat or change to an adjacent seat. For example, a boy originally in Seat 4 can choose to remain in his original seat or move to Seat 3 or 5. Specially, for the boy originally in Seat 1 he can choose to remain in his original seat or move to Seat 2 or 8. If no 2 boys can share the same seat, and all the seats must be seated, how many arrangements are there for the informal class photo? ____",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d6-q01",
+   "code": "D6Q01",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "Read the square off the paper. Row 1 = 3, 13, h, 0. Row 2 = 8, a, 5, 11. Row 3 = c, d, 9, b. Row 4 = 15, e, g, f. Every row, every column and both diagonals add to the same total - call it T."
+    },
+    {
+     "text": "Trick 1, 'in-and-out' (two lines that share a letter): row 1 and column 3 both contain h and both add to T, so 3 + 13 + h + 0 = h + 5 + 9 + g. Take h off both sides - that is legal because the same h sits in both lines."
+    },
+    {
+     "text": "Now h is gone: 3 + 13 + 0 = 5 + 9 + g, that is 16 = 14 + g, so g = 16 - 14 = 2."
+    },
+    {
+     "text": "Trick 2, use the one line that already has three numbers and only the letter d: the diagonal from top-right to bottom-left is 0, 5, d, 15, so T = 0 + 5 + d + 15 = 20 + d. From now on every line must equal 20 + d."
+    },
+    {
+     "text": "Row 2 is 8 + a + 5 + 11 = 24 + a, and it must be 20 + d, so a = (20 + d) - 24 = d - 4."
+    },
+    {
+     "text": "Main diagonal is 3 + a + 9 + f = 12 + a + f, and it must be 20 + d. Substitute a = d - 4: 12 + (d - 4) + f = 20 + d, so 8 + d + f = 20 + d. The d appears on both sides, so it cancels: f = 20 - 8 = 12."
+    }
+   ],
+   "rule": "",
+   "trap": "The classic slip is assuming the line total must be 34 (the famous 1-to-16 magic square total) instead of computing T = 20 + d; that gives a = 10, h = 18, f = 12, b = 11 and a sum of 51, so the child picks E.",
+   "key": "C. 39",
+   "day": "Day 6",
+   "num": 1,
+   "marks": 4,
+   "module_en": "Number arrays",
+   "module_cn": "数阵图",
+   "pack": "motion-games",
+   "image": "decamp2026d6-q01.png",
+   "answer_image": "decamp2026d6-q01-ans.png",
+   "prompt": "As shown in the figure, there is a 4 × 4 cube (each row, column, and diagonal is filled with four numbers whose sums are equal). If eight of the numbers are known, then a + b + f + h is equal to ?（方格：第一行 3, 13, h, 0；第二行 8, a, 5, 11；第三行 c, d, 9, b；第四行 15, e, g, f）",
+   "options": [
+    "A. 37",
+    "B. 38",
+    "C. 39",
+    "D. 40",
+    "E. None of above is correct"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d6-q02",
+   "code": "D6Q02",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "A regular pentagon's angles add to (5-2) x 180 = 540, so each interior angle = 540 / 5 = 108 deg."
+    },
+    {
+     "text": "Both pentagons meet at vertex A: the left one has sides AB and AD with angle DAB = 108 deg, the right one has sides AE and AC with angle EAC = 108 deg."
+    },
+    {
+     "text": "The trick (the TURN trick): imagine spinning the whole picture about point A by 108 deg, the way that swings ray AB onto ray AD - allowed because angle DAB is exactly 108 deg."
+    },
+    {
+     "text": "The spin lands B exactly on D, because AB = AD (they are sides of the same regular pentagon, so equal lengths)."
+    },
+    {
+     "text": "The same 108 deg spin swings ray AE onto ray AC, because angle EAC is also 108 deg - that is the magic of two regular pentagons: their corner angles match the turn."
+    },
+    {
+     "text": "The spin lands E exactly on C, because AE = AC (sides of the right pentagon)."
+    }
+   ],
+   "rule": "",
+   "trap": "108 deg - a careless child writes the pentagon's interior angle (or the wide angle angle EOC at O) straight down instead of the angle angle BOC actually asked for, forgetting that angle BOC is the supplement on the straight line BE: 180 …",
+   "key": "A. 72°",
+   "day": "Day 6",
+   "num": 2,
+   "marks": 4,
+   "module_en": "Angle chasing",
+   "module_cn": "角度计算",
+   "pack": "geometry-ratios",
+   "image": "decamp2026d6-q02.png",
+   "answer_image": "decamp2026d6-q02-ans.png",
+   "prompt": "Two regular pentagons are connected by line BC, forming △ABC. Lines BE and CD intersect at point O. So the ∠BOC = ____ °.",
+   "options": [
+    "A. 72°",
+    "B. 108°",
+    "C. 62°",
+    "D. 78°",
+    "E. None of above is correct"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d6-q03",
+   "code": "D6Q03",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "20 x 6 = 120 = 4 x 5 x 6",
+     "why": null
+    },
+    {
+     "eq": "156 x 14 = 2184 = 12 x 13 x 14",
+     "why": null
+    },
+    {
+     "eq": "1 / 20 - 1 / 210 = 21 / 420 - 2 / 420 = 19 / 420",
+     "why": null
+    },
+    {
+     "eq": "- B = 56 / 420 - 19 / 420 = (56 - 19) / 420 = 37 / 420",
+     "why": null
+    },
+    {
+     "eq": "75 / 420 - 38 / 420 = 37 / 420",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "It catches a child who tears the sum open correctly but flips the sign when telescoping the first bracket, writing 1/5 + 1/15 = 3/15 + 1/15 = 4/15 = 112/420 instead of 1/5 - 1/15 = 56/420; then 112/420 - 19/420 = 93/420 = 31/140, which is …",
+   "key": "A. 37/420",
+   "day": "Day 6",
+   "num": 3,
+   "marks": 4,
+   "module_en": "Cancelling sums",
+   "module_cn": "裂项与巧算",
+   "pack": "telescoping",
+   "image": "decamp2026d6-q03.png",
+   "answer_image": "decamp2026d6-q03-ans.png",
+   "prompt": "Evaluate: 2/(20×6) + 3/(30×7) + ⋯ + 10/(156×14) + 11/(182×15) =",
+   "options": [
+    "A. 37/420",
+    "B. 31/140",
+    "C. 1",
+    "D. 1/2730",
+    "E. None of above is correct"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d6-q05",
+   "code": "D6Q05",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "4 x 14 = 56 wide",
+     "why": null
+    },
+    {
+     "eq": "56 / 2 = 28",
+     "why": null
+    },
+    {
+     "eq": "Area = 1 / 2 x 28 x 28 = 392",
+     "why": null
+    },
+    {
+     "eq": "2 / 7 x 14 x 14 = 2 / 7 x 196 = 392 / 7 = 56",
+     "why": null
+    },
+    {
+     "eq": "896 + 98 = 994",
+     "why": "Add the four families: 392 + 392 + 112 + 98"
+    }
+   ],
+   "rule": "split the shaded figure into four families of pieces, price each family against the 14 x 14 square, add",
+   "trap": "The likeliest slip is pricing the two thin spikes as if they were whole 14 squares, or as halves of one: they are 2/7 of a square each, and getting that ratio is the whole question - guess 1/2 instead and you add 196 instead of 112 and …",
+   "key": "C. 994",
+   "day": "Day 6",
+   "num": 5,
+   "marks": 4,
+   "module_en": "Area ratios",
+   "module_cn": "比例面积",
+   "pack": "geometry-ratios",
+   "image": "decamp2026d6-q05.png",
+   "answer_image": "decamp2026d6-q05-ans.png",
+   "prompt": "A rectangle paper is divided into 6 squares, the side length of the four smallest squares is 14cm. If we cut a figure of hamlet from the paper as shown below (the shaded region), find its area.",
+   "options": [
+    "A. 840",
+    "B. 980",
+    "C. 994",
+    "D. 1008",
+    "E. None of above"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d6-q08",
+   "code": "D6Q08",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "First see what a move really costs: you take 2 stones off one vertex and put back only 1, so every move destroys 1 stone. Stones can never be made, only spent, so a long walk to the Goal is expensive."
+    },
+    {
+     "text": "Burn is trying to stop you, so test his nastiest choice first: dump every stone on E and name A the Goal. That is the longest walk on the line, 4 hops: E to D to C to B to A."
+    },
+    {
+     "text": "Halving trick: to put 1 stone on D you must spend 2 stones on E, so each hop toward A halves the pile. Ladder for a full 16: 16 / 2 = 8 on D, then 8 / 2 = 4 on C, then 4 / 2 = 2 on B, then 2 / 2 = 1 on A. Goal reached."
+    },
+    {
+     "text": "Same ladder with 15: 15 / 2 = 7 with 1 stone stuck on E, then 7 / 2 = 3 with 1 stuck on D, then 3 / 2 = 1 with 1 stuck on C, so only 1 stone ever reaches B - and a move needs 2 stones, so B cannot fire into A. Burn wins with 15."
+    },
+    {
+     "text": "To be sure no clever ordering saves 15, use the teacher's weight trick (his red numbers 16, 8, 4, 2, 1): score a position as (stones on A)x16 + (on B)x8 + (on C)x4 + (on D)x2 + (on E)x1."
+    },
+    {
+     "text": "Why those numbers are allowed: each vertex is worth double the vertex further from A, so a hop toward A turns 2 stones worth w into 1 stone worth 2w - the score is unchanged - while a hop away from A turns 2 stones worth w into 1 stone worth only w/2, so the score drops. The score can never go up."
+    }
+   ],
+   "rule": "",
+   "trap": "15 - the careless child builds the ladder 1, 2, 4, 8, adds 1 + 2 + 4 + 8 = 15 and circles 15, forgetting that the last hop B to A needs 2 stones sitting on B: 15 / 2 = 7, 7 / 2 = 3, 3 / 2 = 1 leaves one stranded stone on B that cannot move …",
+   "key": "C. 16",
+   "day": "Day 6",
+   "num": 8,
+   "marks": 4,
+   "module_en": "Games and operations",
+   "module_cn": "操作与博弈",
+   "pack": "motion-games",
+   "image": "decamp2026d6-q08.png",
+   "answer_image": "decamp2026d6-q08-ans.png",
+   "prompt": "Jason and Burn play a game of throwing stones on a line graph with 5 vertices. The rules of the game are as follows: Jason gives a certain number of stones, and Burn can distribute all the stones to the vertices of the graph as he wishes (the number of stones at each vertex can be 0), and selects one of the vertex as the \"Goal\". After that, Jason can make several moves. Each time, he can choose a vertex with at least 2 stones, take away 2 stones, and put 1 stone on one vertex adjacent to it. If Jason can make there at least 1 stone at the \"Goal\" after several moves, then Jason wins. How many stones should Jason give at least at the beginning to ensure that he wins?（线形图五个顶点 A—B—C—D—E）",
+   "options": [
+    "A. 13",
+    "B. 15",
+    "C. 16",
+    "D. 18",
+    "E. None of above"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d6-q09",
+   "code": "D6Q09",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "Colour squares of a 3 x 3 grid so that in EVERY 2 x 2 corner block there is at least one blank square AND at least one coloured square."
+    },
+    {
+     "text": "Two rules in one sentence: no block may be completely full, and no block may be completely empty."
+    },
+    {
+     "text": "Your teacher's method is to build the grid one column at a time, and his table has three rows under the eight column shapes."
+    },
+    {
+     "text": "Here is that table, filled in where the board left gaps."
+    },
+    {
+     "text": "Write a column as a 3-letter word, B for coloured and W for blank."
+    },
+    {
+     "text": "There are 2 x 2 x 2 = 8 words, and those eight are the only memory you need: a column is judged only by which of its rows are coloured."
+    }
+   ],
+   "rule": "",
+   "trap": "Read only the first half of the rule and you get 417; also drop the empty board and you get 416.",
+   "key": "E  (322)",
+   "day": "Day 6",
+   "num": 9,
+   "marks": 4,
+   "module_en": "Colouring and counting",
+   "module_cn": "染色计数",
+   "pack": "counting",
+   "image": "decamp2026d6-q09.png",
+   "answer_image": "decamp2026d6-q09-ans.png",
+   "prompt": "Color some squares in a 3 × 3 grid table, with at least one square colored, and ensure that in any 2 × 2 sub-grid table, there is at least one square that is not colored and at least one square colored. There are ____ different ways to color the squares.",
+   "options": [
+    "A. 64",
+    "B. 428",
+    "C. 417",
+    "D. 416",
+    "E. None of above is correct"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d6-q10",
+   "code": "D6Q10",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "2 * 27 = 54",
+     "why": null
+    },
+    {
+     "eq": "2 * 54 - 55 = 108 - 55 = 53",
+     "why": null
+    },
+    {
+     "eq": "1024 = 93 * 11 + 1",
+     "why": null
+    },
+    {
+     "eq": "LCM = 2 * 2 * 5 = 20",
+     "why": null
+    },
+    {
+     "eq": "1024 = 55 * 18 + 34",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "The classic slip is using the wrong clock number, and it lands on A (18): a child thinks 'there are 54 cards, 27 in each half, so use 27' and looks for the doubling cycle mod 27, which really is 18 long (2^18 = 262144 = 9709*27 + 1) - so …",
+   "key": "B. 20",
+   "day": "Day 6",
+   "num": 10,
+   "marks": 4,
+   "module_en": "Cycles and remainders",
+   "module_cn": "周期与余数",
+   "pack": "divisibility",
+   "image": "decamp2026d6-q10.png",
+   "answer_image": "decamp2026d6-q10-ans.png",
+   "prompt": "Everyone plays poker, and after each game, the cards are shuffled. We know that a deck of poker cards has 54 cards in total. Now a standard shuffle is defined as: the left hand first takes the top 27 cards, and then the right hand inserts the remaining 27 cards from the bottom one by one into the top of the left hand's 27 cards. We number these 54 poker cards from top to bottom in order: the top card is labeled 1, the next card is labeled 2, and so on until the last card is labeled 54. So after the first shuffle, these cards change from 1, 2, 3, ⋯, 54 to 28, 1, 29, 2, 30, 3, ⋯, 54, 27. How many shuffles are needed at least for the 54 cards to return to their original order?",
+   "options": [
+    "A. 18",
+    "B. 20",
+    "C. 27",
+    "D. 54",
+    "E. None of above is correct"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d6-q15",
+   "code": "D6Q15",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "part = 900 / 9 = 100",
+     "why": null
+    },
+    {
+     "eq": "4 x 100 = 400",
+     "why": null
+    },
+    {
+     "eq": "6 x (1 + 3) = 6 x 4 = 24 unit",
+     "why": null
+    },
+    {
+     "eq": "24 + 3 x 6 = 24 + 18 = 42",
+     "why": null
+    },
+    {
+     "eq": "area = 7 / 9 x 900 = 7 x 100 = 700 -",
+     "why": "The question says the big hexagon is 900, so 9 parts = 900"
+    }
+   ],
+   "rule": "",
+   "trap": "A careless child looks at the 6 big triangles the teacher drew as the star inside the big shaded hexagon and counts those as the units: 6 + 3x6 = 24 triangles, giving 24/54 x 900 = 400.",
+   "key": "700",
+   "day": "Day 6",
+   "num": 15,
+   "marks": 4,
+   "module_en": "Area ratios",
+   "module_cn": "比例面积",
+   "pack": "geometry-ratios",
+   "image": "decamp2026d6-q15.png",
+   "answer_image": "decamp2026d6-q15-ans.png",
+   "prompt": "As shown in the figure, if the area of the largest regular hexagon is 900, what is the sum of the areas of the shaded regular hexagons? ____",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d6-q17",
+   "code": "D6Q17",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "36 / 36 = 1",
+     "why": null
+    },
+    {
+     "eq": "bump = 4",
+     "why": null
+    },
+    {
+     "eq": "4 + 9 = 13",
+     "why": null
+    },
+    {
+     "eq": "(13 / 2) * 2 = 13",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "A child who forgets to square the radii ratio treats 2 : 3 : 6 as if it were the AREA ratio: 36 / 6 = 6 per share, shaded = (2 + 3) * 6 = 30.",
+   "key": "13",
+   "day": "Day 6",
+   "num": 17,
+   "marks": 4,
+   "module_en": "Area ratios",
+   "module_cn": "比例面积",
+   "pack": "geometry-ratios",
+   "image": "decamp2026d6-q17.png",
+   "answer_image": "decamp2026d6-q17-ans.png",
+   "prompt": "In the figure, all the diameters of the semicircles are on a straight line. The areas of the three blank parts, S₁, S₂, and S₃, are all 36. What is the area of the shaded part? ____",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d6-q22",
+   "code": "D6Q22",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "10 = 2 x 5",
+     "why": null
+    },
+    {
+     "eq": "1 + 1 + 2 = 4 twos",
+     "why": null
+    },
+    {
+     "eq": "x 2 ends = 12 ways",
+     "why": null
+    },
+    {
+     "eq": "total 2 + 1 + 4 = 7 twos",
+     "why": null
+    },
+    {
+     "eq": "12 + 4 + 1 = 17",
+     "why": null
+    }
+   ],
+   "rule": "trailing zeros decided by pairing 2s with 5s, so hunt 5s by where the multiple of 125/625 sits (end, middle, or the special 625 at an end), count each case, add",
+   "trap": "18 - the careless child treats 625 like every other multiple of 125, counts both of its end positions (620-625 and 625-630) as good, and gets 7 x 2 + 4 = 18; but 620-625 has 7 twos with 5 fives = 5 trailing zeros, so it must be dropped.",
+   "key": "17",
+   "day": "Day 6",
+   "num": 22,
+   "marks": 4,
+   "module_en": "Factorials and trailing zeros",
+   "module_cn": "阶乘与末尾零",
+   "pack": "divisibility",
+   "image": "decamp2026d6-q22.png",
+   "answer_image": "decamp2026d6-q22-ans.png",
+   "prompt": "Select 6 consecutive integers from 1 ~ 999, such that their product has exactly 4 consecutive '0's at the end, there are ____ ways to select",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d6-q23",
+   "code": "D6Q23",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "8 * 7 / 2 = 28 ways",
+     "why": null
+    },
+    {
+     "eq": "14 * 13 / 2 = 91 ways",
+     "why": null
+    },
+    {
+     "eq": "total = 675 + 675 + 735 = 2085",
+     "why": null
+    },
+    {
+     "eq": "2085 - (375 + 315 + 315) = 2085 - 1005 = 1080",
+     "why": null
+    },
+    {
+     "eq": "2548 - 1305 = 1243",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "(1) A child who believes the '14 columns' note instead of counting squares gets total 2940 and 1458 clean rectangles instead of 1243.",
+   "key": "1243",
+   "day": "Day 6",
+   "num": 23,
+   "marks": 4,
+   "module_en": "Counting figures",
+   "module_cn": "图形计数",
+   "pack": "counting",
+   "image": "decamp2026d6-q23.png",
+   "answer_image": "decamp2026d6-q23-ans.png",
+   "prompt": "How many rectangles (including squares) are there without any shaded areas? ____（14 列 × 7 行的方格纸，其中三格涂黑）",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d6-q24",
+   "code": "D6Q24",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "4 = B",
+     "why": null
+    },
+    {
+     "eq": "9 x 10 = 90",
+     "why": null
+    },
+    {
+     "eq": "2 x (-6) = -12 = -12 + 22 = 10",
+     "why": null
+    },
+    {
+     "eq": "4 + 4 = 8 bad",
+     "why": null
+    },
+    {
+     "eq": "90 - 8 = 82 good",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "The careless answer is 90: the child counts A x B = 9 x 10 = 90, assumes the rule always hands over a legal middle digit, and forgets to subtract the 8 pairs whose required C is 10 (not a digit).",
+   "key": "82",
+   "day": "Day 6",
+   "num": 24,
+   "marks": 4,
+   "module_en": "Divisibility tests",
+   "module_cn": "整除特征",
+   "pack": "divisibility",
+   "image": "decamp2026d6-q24.png",
+   "answer_image": "decamp2026d6-q24-ans.png",
+   "prompt": "There are ____ five-digit numbers that are both palindromes (read the same forwards and backwards) and multiples of 11.",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d7-q04",
+   "code": "D7Q04",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "The figure shows circle O2 passes through centre O1, and circle O1 passes through centre O2, so each radius equals O1O2 = 2."
+    },
+    {
+     "text": "A lies on both circles, so O1A = 2 and O2A = 2; with O1O2 = 2 all three sides of triangle O1AO2 are 2, so it is equilateral and angle AO1O2 = 60 deg."
+    },
+    {
+     "text": "AB is the common chord, so AB is perpendicular to O1O2 at C, and B is the mirror of A across the line of centres; angle BO1O2 = 60 deg too."
+    },
+    {
+     "text": "Use Pythagoras in right triangle O1AC: O1A = 2 (hypotenuse), O1C = 2 / 2 = 1, so AC = sqrt(2^2 - 1^2) = sqrt(4 - 1) = sqrt3."
+    },
+    {
+     "text": "So AB = 2 x sqrt3 = 2sqrt3, and the distance from O1 to the chord AB is O1C = 1."
+    },
+    {
+     "text": "Cut the shaded shape along chord O1B: the upper part has only straight edges and is exactly triangle O1AB."
+    }
+   ],
+   "rule": "",
+   "trap": "B (4/3 pi): a careless child uses the whole 120 deg sector of the lens (angle AO1B, giving 120/360 x pi x 2^2 = 4pi/3) instead of cutting the shaded shape into a triangle plus a 60 deg segment, or forgets that only half the lens-ish region …",
+   "key": "D. 2/3 π",
+   "day": "Day 7",
+   "num": 4,
+   "marks": 4,
+   "module_en": "Circles, cut and paste",
+   "module_cn": "圆与割补",
+   "pack": "geometry-ratios",
+   "image": "decamp2026d7-q04.png",
+   "answer_image": "decamp2026d7-q04-ans.png",
+   "prompt": "Two circles, ⊙O₁ and ⊙O₂, intersect at point A and B. The circumferences of ⊙O₂ and ⊙O₁ also intersect at O₁ and O₂ respectively. If O₁O₂ = 2, find the shaded area (  ).",
+   "options": [
+    "A. 2π",
+    "B. 4/3 π",
+    "C. π",
+    "D. 2/3 π",
+    "E. None of above is correct"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d7-q07",
+   "code": "D7Q07",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "11 players start, 7 are on the bench, at most 3 may be swapped on, a player taken off cannot return, nobody is sent off."
+    },
+    {
+     "text": "How many different sets of 11 could be on the pitch at the whistle?"
+    },
+    {
+     "text": "Your teacher's line reads C(11,11) + C(11,1) x C(7,1) + C(11,2) x C(7,2) + C(11,3) x C(7,3) and answers 7008."
+    },
+    {
+     "text": "Every piece of that line has a name."
+    },
+    {
+     "text": "Decide the size of the change first - that is the case split."
+    },
+    {
+     "text": "If k players come on, then k of the original 11 come off and k of the 7 bench players go on."
+    }
+   ],
+   "rule": "",
+   "trap": "B 1233 is the total for at most TWO changes - it is the same sum with the last row left off, and it is the trap for anyone who reads the question as 'two substitutions'.",
+   "key": "D  (7008)",
+   "day": "Day 7",
+   "num": 7,
+   "marks": 4,
+   "module_en": "Permutations and the gap method",
+   "module_cn": "排列组合与插空",
+   "pack": "counting",
+   "image": "decamp2026d7-q07.png",
+   "answer_image": "decamp2026d7-q07-ans.png",
+   "prompt": "Real Madrid is playing in the UEFA Champions League. Currently, there are 11 players on the field playing the game, and there are also 7 substitute players off the field. According to the rules of the game, players from the substitutes can be chosen to swap with those on the field, but no more than 3 players can be substituted, and players who have been substituted off cannot return to the field. If the entire game is very peaceful and no player is sent off, how many different combinations of the 11 players on the field could there be by the end of the match?",
+   "options": [
+    "A. 1232",
+    "B. 1233",
+    "C. 7007",
+    "D. 7008",
+    "E. None of above is correct"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d7-q08",
+   "code": "D7Q08",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "Diagonals AC and BD meet at O, cutting quadrilateral ABCD into 4 triangles: AOB, BOC, COD, DOA."
+    },
+    {
+     "text": "We know triangle AOB = 30 and triangle COD = 72; call the unknowns triangle BOC = x and triangle DOA = y."
+    },
+    {
+     "text": "From the figure, the shaded part is triangle ADE with the blank triangle AOD (next to side AD) removed, so shaded = triangle ADE - triangle AOD."
+    },
+    {
+     "text": "Use the complement (in-and-out) idea: triangle ADE = whole quadrilateral - triangle ABE - triangle DCE."
+    },
+    {
+     "text": "E is the midpoint of BC, so BE = EC - each base is half of BC."
+    },
+    {
+     "text": "Triangles ABE and ABC share vertex A and have bases on the same line BC, so their heights from A are equal; same height but half the base means half the area."
+    }
+   ],
+   "rule": "",
+   "trap": "A careless child adds 30 + 72 = 102 straight away and picks A, forgetting the midpoint E makes the shaded area only half of that sum; another common slip is answering 72 (option B) by assuming the shaded part equals triangle COD by …",
+   "key": "C. 51",
+   "day": "Day 7",
+   "num": 8,
+   "marks": 4,
+   "module_en": "Area ratios",
+   "module_cn": "比例面积",
+   "pack": "geometry-ratios",
+   "image": "decamp2026d7-q08.png",
+   "answer_image": "decamp2026d7-q08-ans.png",
+   "prompt": "As shown in the figure, E is the midpoint of BC in quadrilateral ABCD. The area of △AOB and △COD are 30 and 72 respectively, find the area of the shaded part of the figure.",
+   "options": [
+    "A. 102",
+    "B. 72",
+    "C. 51",
+    "D. 30",
+    "E. None of above is correct"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d7-q09",
+   "code": "D7Q09",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "7 x 7 = 49",
+     "why": null
+    },
+    {
+     "eq": "x 7 dots = 21 dots",
+     "why": null
+    },
+    {
+     "eq": "1 = top row",
+     "why": null
+    },
+    {
+     "eq": "12 + 2 = 14",
+     "why": null
+    },
+    {
+     "eq": "16 + 5 = 21",
+     "why": null
+    }
+   ],
+   "rule": "a parity/bottleneck argument - number the horizontal lines 1-7; every diagonal runs between two consecutive lines, one odd-numbered and one even-numbered, so each diagonal uses exactly one dot on an even line (2,4,6); those lines hold only 3*7=21 dots and dots cannot be shared, so at most 21 diagonals; the drawn pattern reaches 21, hence the answer 21 (she underlines option C)",
+   "trap": "D (24): a careless child counts 49 dots, thinks each diagonal just needs 2 dots, and divides 49 / 2 = 24.5 -> 24.",
+   "key": "C. 21",
+   "day": "Day 7",
+   "num": 9,
+   "marks": 4,
+   "module_en": "List by remainder class",
+   "module_cn": "余数分类枚举",
+   "pack": "counting",
+   "image": "decamp2026d7-q09.png",
+   "answer_image": "decamp2026d7-q09-ans.png",
+   "prompt": "A square is divided into 36 smaller squares. Choose some of these smaller squares and draw their diagonals such that any two drawn diagonals do not share a common vertice. What is the maximum number of diagonals that can be drawn?",
+   "options": [
+    "A. 14",
+    "B. 18",
+    "C. 21",
+    "D. 24",
+    "E. None of above"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d7-q15",
+   "code": "D7Q15",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "worm adds 1 / 4 = 0.250000",
+     "why": null
+    },
+    {
+     "eq": "total 0.250000 + 0.166667 = 0.416667",
+     "why": null
+    },
+    {
+     "eq": "total 0.416667 + 0.142857 = 0.559524",
+     "why": null
+    },
+    {
+     "eq": "add 1 / 8 = 0.125000",
+     "why": null
+    },
+    {
+     "eq": "total 0.895635 + 0.090909 = 0.986544 -",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "The tempting wrong answer is 7: a child adds up to 1/11, sees 0.986544, rounds it to 1 and stops - but 0.986544 is still less than 1, the worm is about 0.15 cm short of the far end at 7 seconds, so t is really 7.16 and the ceiling is 8, …",
+   "key": "8",
+   "day": "Day 7",
+   "num": 15,
+   "marks": 4,
+   "module_en": "Cancelling sums",
+   "module_cn": "裂项与巧算",
+   "pack": "telescoping",
+   "image": "decamp2026d7-q15.png",
+   "answer_image": "decamp2026d7-q15-ans.png",
+   "prompt": "A worm starts at one end of a 4-centimeter rubber band and moves along it at a rate of 1 centimeter per second. After 1 second the rubber band is evenly stretched to 6 cm (the time of the rubber band stretching process is ignored), another second is evenly stretched to 7 cm, another second is evenly stretched to 8 cm, and so on. It takes t seconds for this little bug to get from one end to the other, so what's the smallest integer greater than or equal to t? ____",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d7-q18",
+   "code": "D7Q18",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "MCO = 90 deg",
+     "why": null
+    },
+    {
+     "eq": "2 x 180 deg = 360",
+     "why": null
+    },
+    {
+     "eq": "CMD = 360 - 90 - 90 - 40 = 140 deg",
+     "why": null
+    },
+    {
+     "eq": "2) = 140 - 40 = 100",
+     "why": null
+    },
+    {
+     "eq": "AOB = 180 - 2 x 40 = 100",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "The easy wrong answer is 140 deg - a careless child stops at the quadrilateral step (360 - 90 - 90 - 40 = 140) and calls angle CMD the same thing as angle PMQ, forgetting to subtract the two side slices angle 1 + angle 2 = 40.",
+   "key": "100°",
+   "day": "Day 7",
+   "num": 18,
+   "marks": 4,
+   "module_en": "Reflection and shortest path",
+   "module_cn": "轴对称与最短路径",
+   "pack": "geometry-ratios",
+   "image": "decamp2026d7-q18.png",
+   "answer_image": "decamp2026d7-q18-ans.png",
+   "prompt": "As shown in the figure, ∠AOB = 40°. Point M is a fixed point inside the angle. P and Q are any points on the rays OA and OB, respectively. When the perimeter of △MPQ is the shortest, ∠PMQ = ____ .",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d7-q19",
+   "code": "D7Q19",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "4 x 2 = 8",
+     "why": null
+    },
+    {
+     "eq": "8 x 6 = 48",
+     "why": null
+    },
+    {
+     "eq": "8 + 48 = 56",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "48 - a careless child finds the 6 triangles at each of the 8 inner crossings (8 x 6 = 48) but forgets the 8 triangles tucked into the corners of the square (triangle ADE, ABH and their symmetric copies).",
+   "key": "56",
+   "day": "Day 7",
+   "num": 19,
+   "marks": 4,
+   "module_en": "Counting figures",
+   "module_cn": "图形计数",
+   "pack": "counting",
+   "image": "decamp2026d7-q19.png",
+   "answer_image": "decamp2026d7-q19-ans.png",
+   "prompt": "In square ABCD, take the midpoints of each side as E, F, G and H, and make the connections as shown in the figure. Find the number of right-angled triangles in the diagram. ____",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d7-q20",
+   "code": "D7Q20",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "Fill a 4 x 4 grid with numbers 1 to 4 so that (a) any two squares sharing a side or a corner hold different numbers and (b) any two squares sharing a side add to a prime."
+    },
+    {
+     "text": "Your teacher wrote one line in red that unlocks everything:"
+    },
+    {
+     "text": "Next, look at which pairs are even allowed side by side."
+    },
+    {
+     "text": "From 1, 2, 3, 4 the sums are: 1+2 = 3 yes, 1+3 = 4 no, 1+4 = 5 yes, 2+3 = 5 yes, 2+4 = 6 no, 3+4 = 7 yes."
+    },
+    {
+     "text": "So an odd number may only sit next to an even one."
+    },
+    {
+     "text": "That splits the board the way a chessboard splits: one colour class of squares holds the odds (1 and 3), the other holds the evens (2 and 4)."
+    }
+   ],
+   "rule": "",
+   "trap": "It is tempting to say the first square has 4 ways, the second 3, the third 3...",
+   "key": "8",
+   "day": "Day 7",
+   "num": 20,
+   "marks": 4,
+   "module_en": "Colouring and counting",
+   "module_cn": "染色计数",
+   "pack": "counting",
+   "image": "decamp2026d7-q20.png",
+   "answer_image": "decamp2026d7-q20-ans.png",
+   "prompt": "Each small square in the figure below is filled with a number from 1 to 4. The following requirements must be met: any two small squares with a common side or common vertex must have different numbers, and the sum of numbers in any two small squares with a common side must be a prime number. Find the number of different ways to fill the squares. ____",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d7-q21",
+   "code": "D7Q21",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "1 + 2 = 3",
+     "why": null
+    },
+    {
+     "eq": "20 x 2 = 40",
+     "why": null
+    },
+    {
+     "eq": "all 5 x 4 x 3 x 2 x 1 = 120",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "A careless child gets 20: they put the 5 somewhere (x5), pick the neighbour pair {1,4} or {2,3} (x2) and swap the leftover pair (x2) to get 5x2x2 = 20, forgetting that the two neighbours sit in a LEFT circle and a RIGHT circle, so (1,4) …",
+   "key": "40",
+   "day": "Day 7",
+   "num": 21,
+   "marks": 4,
+   "module_en": "Divisibility tests",
+   "module_cn": "整除特征",
+   "pack": "divisibility",
+   "image": "decamp2026d7-q21.png",
+   "answer_image": "decamp2026d7-q21-ans.png",
+   "prompt": "Fill in the five circles below with the numbers 1, 2, 3, 4, 5 without repetition, so that the sum of the products of all adjacent three numbers is a multiple of 5. How many different ways are there to fill in the numbers? (The figure cannot be rotated or flipped) ____",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d7-q22",
+   "code": "D7Q22",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 = 45",
+     "why": null
+    },
+    {
+     "eq": "45 - 12 = 33",
+     "why": null
+    },
+    {
+     "eq": "total = 45 - 36 = 9",
+     "why": null
+    },
+    {
+     "eq": "247968 / 2 = 123984",
+     "why": null
+    },
+    {
+     "eq": "1 x 3 x 5 = 15",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "A child who gets as far as 'the three left-out digits add to 9' and grabs the first triple they can think of writes 12 (from 1+2+6 = 9, 1x2x6 = 12) or 24 (from 2+3+4 = 9, 2x3x4 = 24); both are wrong because neither triple contains 5, and 5 …",
+   "key": "15",
+   "day": "Day 7",
+   "num": 22,
+   "marks": 4,
+   "module_en": "Divisibility tests",
+   "module_cn": "整除特征",
+   "pack": "divisibility",
+   "image": "decamp2026d7-q22.png",
+   "answer_image": "decamp2026d7-q22-ans.png",
+   "prompt": "Choose six different numbers from 1 to 9 to form a six-digit number that is divisible by each of these six numbers. If the sum of the three unselected numbers is no more than 12, then the product of the three unselected numbers is ____ .",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d7-q23",
+   "code": "D7Q23",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "30 + 60 + 90 = 180",
+     "why": null
+    },
+    {
+     "eq": "AD = 1.5 DB",
+     "why": null
+    },
+    {
+     "eq": "3 / 5 x 2 / 3 x 180 = 72",
+     "why": null
+    },
+    {
+     "eq": "1 / 4 x 4 / 13 = 1 / 13",
+     "why": null
+    },
+    {
+     "eq": "1 / 13 x 90 = 90 / 13",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "The trap is using the split ratios as if they were whole-segment ratios: OM:MB = 1:3 gives OM/OB = 1/4, not 1/3, and ON:NC = 4:9 gives ON/OC = 4/13, not 4/9.",
+   "key": "90/13",
+   "day": "Day 7",
+   "num": 23,
+   "marks": 4,
+   "module_en": "Area ratios",
+   "module_cn": "比例面积",
+   "pack": "geometry-ratios",
+   "image": "decamp2026d7-q23.png",
+   "answer_image": "decamp2026d7-q23-ans.png",
+   "prompt": "O is a point inside triangle ABC with the area of OAC, OAB and OBC being 30, 60 and 90 respectively. If AD = 1.5DB, AE = 2EC, find the area of trianlge OMN . ____（题干 \"trianlge\" 是卷面原样的拼写）",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d7-q25",
+   "code": "D7Q25",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "Name the trick first: COUNT THE JOBS (double counting), exactly the road on the teacher's board."
+    },
+    {
+     "text": "Label the musicians M1...M6. Each musician must watch every OTHER musician, that is 5 people, at least once."
+    },
+    {
+     "text": "So there are 6 people x 5 watching jobs each = 30 watching jobs to be done in total (each job is one specific person watching one specific other person)."
+    },
+    {
+     "text": "Now ask: how many jobs can ONE concert finish? If a concert has p performers and a listeners in the audience, every listener watches every performer, so it finishes p x a jobs."
+    },
+    {
+     "text": "Everyone is present, so p + a = 6. Try the splits: 1|5 gives 1x5 = 5, 2|4 gives 2x4 = 8, 3|3 gives 3x3 = 9, and splits past 3|3 just mirror these - so 9 is the maximum."
+    },
+    {
+     "text": "One concert can therefore finish at most 9 of the 30 jobs."
+    }
+   ],
+   "rule": "",
+   "trap": "Answering 3: the child computes 30 / (3x3) = 3 R 3 and writes down the whole-number part 3, forgetting the remainder - those 3 leftover watch-jobs still need a whole extra concert, so the answer must round UP to 4.",
+   "key": "4",
+   "day": "Day 7",
+   "num": 25,
+   "marks": 4,
+   "module_en": "Pigeonhole, worst case",
+   "module_cn": "抽屉与最不利",
+   "pack": "counting",
+   "image": "decamp2026d7-q25.png",
+   "answer_image": "decamp2026d7-q25-ans.png",
+   "prompt": "Six musicians gather at a music festival. In each scheduled concert, some musicians perform, while others attend as audience members. To ensure that each musician can watch the performance of any other musician at least once, how many concerts at least need to be arranged? ____",
+   "options": [],
+   "paper": ""
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-import json, re, sys, glob
+import json, os, re, sys, glob
 sys.path.insert(0, "/tmp/drill")
 from eqx import eq_of
 
@@ -57,8 +57,10 @@ def pick(eqs, key="", k=5):
     if eqs[1][0] != ai:
         take.append(eqs[1])
     mid = [p for p in eqs[2:-1] if p[0] != ai]
-    if mid:
-        take.append(max(mid, key=lambda p: p[1].count("=")))
+    # 中间补几步时按"等号多＝链条长"排，补足到 k 行。早先这里只塞一条，
+    # 于是 CAF = 180 - 90 = 90 这种关键角度步被挤掉，答案册上有、网页上没有。
+    mid.sort(key=lambda p: (p[1].count("="), len(p[1])), reverse=True)
+    take.extend(mid[:max(0, k - 3)])
     if not any(p[0] == ai for p in take):
         take.append([x for x in eqs if x[0] == ai][0])
     take.append(eqs[-1])
@@ -133,3 +135,152 @@ if __name__ == "__main__":
         print(f"     {ref:20s} {it['census_module']:9s} 等式{len(sel)}行  末行:{(sel[-1] if sel else '(无)')[:30]:30s} 键={str(d.get('key'))[:10]}")
     json.dump(sorted(prose), open("/tmp/drill/prose_mode.json", "w"), ensure_ascii=False)
     print("  prose_mode.json 写好 ✓")
+
+
+# ---- 答案内容的唯一出处 -------------------------------------------------
+# 网页上的"一题一练"和 PDF 答案册必须说同一套话，所以取行逻辑只留这一份。
+_CACHE = {}
+
+def db_text():
+    """题面、选项、分值以库里为准——裁图和题面本来就是导入时那一份。"""
+    import sqlite3
+    out = {}
+    try:
+        db = sqlite3.connect("file:" + os.path.expanduser("~/kidreminder/kidreminder.db") +
+                            "?mode=ro", uri=True)
+        for ref, prompt, opts, marks in db.execute(
+                "SELECT source_ref, prompt, options, marks FROM math_questions "
+                "WHERE source_ref LIKE 'decamp2026%'"):
+            out[ref] = {"prompt": prompt or "", "options": opts or "", "marks": marks}
+        db.close()
+    except Exception:
+        pass
+    return out
+
+
+def data():
+    if "items" not in _CACHE:
+        items, solv = load()
+        for ref, extra in db_text().items():
+            if ref in items:
+                items[ref].update({k: v for k, v in extra.items() if v})
+        _CACHE["items"], _CACHE["solv"] = items, solv
+        _CACHE["prose"] = set(modes()[0])
+    return _CACHE["items"], _CACHE["solv"], _CACHE["prose"]
+
+
+def code_of(ref):
+    """题号要和答案册上印的一模一样：D1Q07，不是 D1Q7。"""
+    m = re.match(r"decamp2026d(\d+)-q(\d+)", ref)
+    return f"D{m.group(1)}Q{m.group(2).zfill(2)}" if m else ref
+
+
+# 卷子里是 unicode 数学符号（× ÷ − ∠ ∥ π）✓ 取算式之前一律换成 ASCII ✓
+# 这张表和答案册用的是同一份——两边符号处理不一致，算式就会一边有一边没有。
+# 下标 / 上标必须换：base-14 字体没有 ₁ ₂ 这些字形，PyMuPDF 直接画成 "?"，
+# 答案册上就出现 O? O? —— 而这题整题就靠区分两个圆心 O₁ / O₂ 说话。
+MUL = str.maketrans({"×": "x", "÷": "/", "−": "-", "²": "^2", "³": "^3",
+                     "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5",
+                     "₆": "6", "₇": "7", "₈": "8", "₉": "9",
+                     "⁰": "^0", "¹": "^1", "⁴": "^4", "⁵": "^5", "⁶": "^6",
+                     "⁷": "^7", "⁸": "^8", "⁹": "^9", "°": " deg",
+                     "－": "-", "＝": "=", "，": ",", "：": ":", "（": "(", "）": ")",
+                     "．": ".", "–": "-", "—": "-", "“": '"', "”": '"', "’": "'",
+                     "′": "'", "√": "sqrt", "π": "pi", "△": "triangle ",
+                     "∠": "angle ", "∥": "//", "≠": "!=", "≤": "<=", "≥": ">=",
+                     "½": "1/2", "¼": "1/4", "·": ".", "…": "..."})
+
+
+def clean(s):
+    return str(s).translate(MUL)
+
+
+def trap_line(t):
+    """丢分点只留一句：先按句号切 ✓ 挑第一句够长的 ✓ 再按网页可读长度收尾 ✓
+    家长反复说过"文字太多看着累"✓ 整段倒上去就没人读。"""
+    t = clean(t or "").strip()
+    cand = [x.strip() for x in re.split(r"(?<=[.!?])\s+", t) if len(x.strip()) > 40]
+    t = cand[0] if cand else t
+    if len(t) > 240:
+        t = t[:240].rsplit(" ", 1)[0] + " …"
+    return t
+
+
+def _map():
+    return json.load(open("/tmp/drill/module_map.json"))
+
+
+def mod_en(cn):
+    return _map()["mod_en"].get(cn, cn)
+
+
+def pack_of(cn):
+    """这题属于哪一册——网页上要给一个跳到答案册的链接。"""
+    return _map()["mod_pack"].get(cn, "")
+
+
+def road(board_method):
+    """老师那条路压成一行，(1)(2)(3) 的分步用 > 连起来，和答案册同样处理。"""
+    bm = re.sub(r"[“”‘’]", "'", board_method or "")
+    for mark in ("Her road:", "His road:", "Road taken:", "her road:", "his road:"):
+        if mark in bm:
+            bm = bm.split(mark, 1)[1]
+            break
+    else:
+        return ""
+    bm = re.sub(r"\(\d+\)\s*", " > ", bm)
+    bm = re.split(r"\.\s+[A-Z]", bm)[0].strip(" .>")
+    while len(bm) > 150 and " > " in bm:
+        bm = bm.rsplit(" > ", 1)[0]
+    return bm
+
+
+def render_lines(ref):
+    """返回这题在答案页上该显示什么：算式版给 5 行真算式（带半句理由），
+    整句版给最多 6 句完整话。PDF 和网页都从这里取，保证两边一致。"""
+    ITEMS, S, PROSE = data()
+    it = ITEMS.get(ref)
+    d = S.get(ref)
+    if not it or not d:
+        return None
+    key = str(d.get("key") or "")
+    kv = keyval(key)
+    pref = None
+    if kv is not None:
+        pref = str(int(kv)) if float(kv).is_integer() else str(kv)
+    mode = "prose" if ref in PROSE else "eq"
+    lines = []
+    steps = [clean(s) for s in d["steps"]]
+    if mode == "eq":
+        eqs = eqs_of(steps, pref)
+        why_at = {}
+        for si, s in enumerate(steps):
+            if s.lower().startswith("so the answer"):
+                continue
+            if not eq_of(s, pref) and eqs and si - 1 not in why_at:
+                r = re.sub(r"[“”‘’]", "'", s).strip().rstrip(".")
+                if 22 <= len(r) <= 58 and not any(c.isdigit() for c in r[:6]):
+                    why_at[eqs[-1][0]] = r
+        for si, e in pick(eqs, key):
+            lines.append({"eq": e, "why": why_at.get(si)})
+        lines = lines[:5]
+    else:
+        for s in steps:
+            if s.lower().startswith("so the answer is"):
+                continue
+            t = s.strip()
+            if len(t) < 30:
+                continue
+            lines.append({"text": t})
+            if len(lines) >= 6:
+                break
+    return {"ref": ref, "code": code_of(ref), "mode": mode, "lines": lines,
+            "rule": road(d.get("board_method")),
+            "trap": trap_line(d.get("trap")),
+            "key": key, "day": it["day"], "num": it["num"], "marks": it.get("marks"),
+            "module_en": mod_en(it.get("census_module") or ""),
+            "module_cn": it.get("census_module") or "",
+            "pack": pack_of(it.get("census_module") or ""),
+            "image": it.get("image"), "answer_image": it.get("answer_image"),
+            "prompt": it.get("prompt") or "", "options": it.get("options") or "",
+            "paper": it.get("paper") or ""}

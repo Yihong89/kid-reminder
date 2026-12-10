@@ -34,9 +34,96 @@ details { margin-top:11px; font-size:13px; color:#5b6b7f; }
 .n { background:#f2f5f9; border:1px solid var(--line); border-radius:6px; padding:2px 7px; font-size:11.5px;
      font-family:ui-monospace,Menlo,monospace; }
 .foot { color:#7c8a9c; font-size:12px; margin-top:22px; }
+
+  /* 一题一练 */
+  .daily { background:#fff; border:1px solid var(--line); border-left:4px solid var(--blue);
+           border-radius:14px; padding:16px 18px; margin-bottom:14px; }
+  .dhead { display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .badge { background:var(--blue); color:#fff; border-radius:8px; padding:3px 10px; font-weight:700;
+           font-family:ui-monospace,Menlo,monospace; font-size:14px; }
+  .dtitle { font-size:16.5px; font-weight:650; color:var(--blue); }
+  .dmeta { font-size:12.5px; color:#6b7a8d; }
+  .qimg { display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:10px; margin:12px 0 4px; }
+  .opts { display:flex; flex-wrap:wrap; gap:6px 16px; margin:8px 0; font-size:13.5px; }
+  .row { display:flex; gap:9px; flex-wrap:wrap; align-items:center; margin-top:12px; }
+  .sbtn { border:1px solid var(--line); background:#fff; color:#33455c; border-radius:9px;
+          padding:8px 14px; font-size:13.5px; cursor:pointer; font:inherit; }
+  .sbtn.pri { background:var(--blue); border-color:var(--blue); color:#fff; font-weight:600; }
+  .sbtn.done { background:#e8f4ec; border-color:#bfe0cc; color:#2c6b45; }
+  .sbtn:disabled { opacity:.55; cursor:default; }
+  .ans { margin-top:14px; border-top:1px dashed var(--line); padding-top:12px; }
+  .rule { background:#eef4fb; border-radius:9px; padding:8px 12px; font-size:13px; color:#2c4e73; margin-bottom:10px; }
+  .rule b { color:#1d3c5c; font-size:10.5px; letter-spacing:.6px; display:block; margin-bottom:2px; }
+  ol.steps { margin:0; padding-left:24px; }
+  ol.steps li { margin:0 0 7px; }
+  .eq { font-size:16px; font-weight:650; color:var(--ink); font-family:ui-monospace,Menlo,monospace;
+        letter-spacing:.2px; }
+  .why { font-size:12px; color:#6b7a8d; margin-top:1px; }
+  .prose { font-size:14px; color:#33455c; }
+  .keybox { display:inline-flex; align-items:center; gap:10px; background:#eef4fb; border:1.5px solid var(--blue);
+            border-radius:11px; padding:7px 16px; margin:10px 0; }
+  .keybox .k { font-size:26px; font-weight:800; color:var(--blue); font-family:ui-monospace,Menlo,monospace; }
+  .keybox .kl { width:34px; height:34px; border:2px solid var(--blue); border-radius:7px; color:var(--blue);
+                font-size:20px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+  .trap { color:var(--red); font-size:12.5px; margin-top:6px; }
+  .hint { font-size:12px; color:#8b98a8; margin-top:8px; }
+  /* 问 Qwen */
+  .ask { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin-bottom:14px; }
+  .ask textarea { width:100%; min-height:76px; border:1px solid var(--line); border-radius:10px; padding:10px 12px;
+                  font:inherit; font-size:14.5px; resize:vertical; color:var(--ink); }
+  .ask textarea:focus { outline:2px solid #cfe0f2; border-color:var(--blue); }
+  .chk { display:flex; gap:7px; align-items:center; font-size:13px; color:#4a5b70; margin-top:9px; }
+  .log { margin-top:12px; display:flex; flex-direction:column; gap:9px; }
+  .msg { border-radius:11px; padding:9px 13px; font-size:14px; white-space:normal; overflow-wrap:anywhere; }
+  .msg.u { background:#eef2f7; align-self:flex-end; max-width:88%; color:#33455c; }
+  .msg.a { background:#f7fafd; border:1px solid #e3ecf5; align-self:flex-start; max-width:97%; }
+  .msg.err { background:#fdf1ef; border:1px solid #f3d3cd; color:var(--red); }
+  .msg b { color:#1d3c5c; }
+  .msg code { background:#eef2f7; border-radius:4px; padding:1px 5px; font-family:ui-monospace,Menlo,monospace;
+              font-size:13px; }
+  .meta { font-size:11.5px; color:#8b98a8; margin-top:5px; }
+
 </style></head><body><div class="wrap">
 <h1>错题分册 · 2026 DEC Camp</h1>
-<p class="sub">卷子上真做错的 68 题，按模块装订成册。每个模块两本：题目册（两题一页，高图独占一页，留了草稿区）和答案册一题一页：题目原图、老师那条路压成一行、五行算式（推理类的给整句）、大号答案、底下附老师板书原图。</p>
+<p class="sub">卷子上真做错的 68 题，按模块装订成册。每个模块两本：题目册（两题一页，高图独占一页，留了草稿区）和答案册一题一页：题目原图、老师那条路压成一行、五行算式（推理类的给整句）、大号答案、底下附老师板书原图。
+下面两块可以直接在网页上用：<b>一题一练</b>每天给一道（答案和答案册同一份内容），<b>问 Qwen</b>把卷子上那张图直接发给本机模型问思路。</p>
+
+
+<section class="daily" id="daily">
+  <div class="dhead">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <span class="dtitle">一题一练</span><span class="badge" id="d-code">—</span>
+    </div>
+    <div class="dmeta" id="d-meta">正在读题…</div>
+  </div>
+  <div id="d-body"></div>
+  <div class="row">
+    <button class="sbtn pri" id="d-reveal">看答案</button>
+    <button class="sbtn" id="d-ask">不懂，问 Qwen</button>
+    <button class="sbtn" id="d-done">今天做过了</button>
+    <span style="flex:1"></span>
+    <button class="sbtn" id="d-prev">‹ 上一题</button>
+    <button class="sbtn" id="d-next">下一题 ›</button>
+  </div>
+  <div class="hint" id="d-hint"></div>
+</section>
+
+
+<section class="ask">
+  <div class="dhead">
+    <span class="dtitle">问 Qwen</span>
+    <span class="dmeta">本机模型，图直接给它看，不出这台机器</span>
+  </div>
+  <textarea id="q" placeholder="例如：这一步为什么可以平移？／这道题我没看懂题目在问什么"></textarea>
+  <label class="chk"><input type="checkbox" id="q-img" checked>
+    <span>把上面这道题的图一起发过去（它会看到卷子上那张图）</span></label>
+  <div class="row">
+    <button class="sbtn pri" id="q-send">发送</button>
+    <button class="sbtn" id="q-clear">清空对话</button>
+    <span class="dmeta" id="q-status"></span>
+  </div>
+  <div class="log" id="q-log"></div>
+</section>
 
 <div class="top">
   <div class="big">175 题里错了 <b>68</b> 题（39%），越往后错得越多 —— 第 21–25 题错 66%，第 1–5 题只错 23%。</div>
@@ -51,7 +138,7 @@ details { margin-top:11px; font-size:13px; color:#5b6b7f; }
     </div>
     <p class="blurb">Cut the figure into equal parts and share by ratio - these need a line you draw yourself.</p>
     <div class="chips"><span class="chip">比例面积 9</span> <span class="chip">圆与割补 2</span> <span class="chip">角度计算 2</span> <span class="chip">轴对称与最短路径 1</span> <span class="chip">辅助线 1</span> <span class="chip">旋转与扇形 1</span></div>
-    <div class="acts"><a class="btn" href="/drills/geometry-ratios-questions.pdf">题目册<span class="kb">302 KB</span></a><a class="btn" href="/drills/geometry-ratios-answers.pdf">答案册<span class="kb">3478 KB</span></a></div>
+    <div class="acts"><a class="btn" href="/drills/geometry-ratios-questions.pdf">题目册<span class="kb">302 KB</span></a><a class="btn" href="/drills/geometry-ratios-answers.pdf">答案册<span class="kb">3470 KB</span></a></div>
     <details><summary>装了哪些题（16 题）</summary><div class="nums"><span class="n">D1Q20</span> <span class="n">D2Q17</span> <span class="n">D2Q21</span> <span class="n">D3Q10</span> <span class="n">D3Q21</span> <span class="n">D4Q5</span> <span class="n">D5Q14</span> <span class="n">D5Q21</span> <span class="n">D6Q2</span> <span class="n">D6Q5</span> <span class="n">D6Q15</span> <span class="n">D6Q17</span> <span class="n">D7Q4</span> <span class="n">D7Q8</span> <span class="n">D7Q18</span> <span class="n">D7Q23</span></div></details>
   </section>
   <section class="card">
@@ -61,7 +148,7 @@ details { margin-top:11px; font-size:13px; color:#5b6b7f; }
     </div>
     <p class="blurb">Last digits, the tests for 3 / 9 / 11, sorting cases by remainder.</p>
     <div class="chips"><span class="chip">整除特征 6</span> <span class="chip">周期与余数 5</span> <span class="chip">质数与因数 2</span> <span class="chip">数位与数字谜 1</span> <span class="chip">同余方程组 1</span> <span class="chip">阶乘与末尾零 1</span></div>
-    <div class="acts"><a class="btn" href="/drills/divisibility-questions.pdf">题目册<span class="kb">238 KB</span></a><a class="btn" href="/drills/divisibility-answers.pdf">答案册<span class="kb">3183 KB</span></a></div>
+    <div class="acts"><a class="btn" href="/drills/divisibility-questions.pdf">题目册<span class="kb">238 KB</span></a><a class="btn" href="/drills/divisibility-answers.pdf">答案册<span class="kb">3184 KB</span></a></div>
     <details><summary>装了哪些题（16 题）</summary><div class="nums"><span class="n">D1Q5</span> <span class="n">D1Q11</span> <span class="n">D1Q16</span> <span class="n">D1Q19</span> <span class="n">D1Q21</span> <span class="n">D2Q8</span> <span class="n">D3Q24</span> <span class="n">D4Q8</span> <span class="n">D4Q25</span> <span class="n">D5Q8</span> <span class="n">D5Q22</span> <span class="n">D6Q10</span> <span class="n">D6Q22</span> <span class="n">D6Q24</span> <span class="n">D7Q21</span> <span class="n">D7Q22</span></div></details>
   </section>
   <section class="card">
@@ -71,7 +158,7 @@ details { margin-top:11px; font-size:13px; color:#5b6b7f; }
     </div>
     <p class="blurb">Order, list, subtract the doubles - includes the colouring and gap-method packs.</p>
     <div class="chips"><span class="chip">图形计数 4</span> <span class="chip">染色计数 4</span> <span class="chip">排列组合与插空 3</span> <span class="chip">不定方程 2</span> <span class="chip">枚举与插空 2</span> <span class="chip">余数分类枚举 2</span> <span class="chip">容斥 1</span> <span class="chip">乘法原理与去重 1</span> <span class="chip">斐波那契与递推 1</span> <span class="chip">抽屉与最不利 1</span></div>
-    <div class="acts"><a class="btn" href="/drills/counting-questions.pdf">题目册<span class="kb">438 KB</span></a><a class="btn" href="/drills/counting-answers.pdf">答案册<span class="kb">4697 KB</span></a></div>
+    <div class="acts"><a class="btn" href="/drills/counting-questions.pdf">题目册<span class="kb">438 KB</span></a><a class="btn" href="/drills/counting-answers.pdf">答案册<span class="kb">4686 KB</span></a></div>
     <details><summary>装了哪些题（21 题）</summary><div class="nums"><span class="n">D1Q9</span> <span class="n">D1Q17</span> <span class="n">D2Q22</span> <span class="n">D2Q23</span> <span class="n">D3Q23</span> <span class="n">D4Q9</span> <span class="n">D4Q20</span> <span class="n">D4Q21</span> <span class="n">D4Q24</span> <span class="n">D5Q9</span> <span class="n">D5Q19</span> <span class="n">D5Q20</span> <span class="n">D5Q23</span> <span class="n">D5Q24</span> <span class="n">D6Q9</span> <span class="n">D6Q23</span> <span class="n">D7Q7</span> <span class="n">D7Q9</span> <span class="n">D7Q19</span> <span class="n">D7Q20</span> <span class="n">D7Q25</span></div></details>
   </section>
   <section class="card">
@@ -81,7 +168,7 @@ details { margin-top:11px; font-size:13px; color:#5b6b7f; }
     </div>
     <p class="blurb">Fractions that eat each other, sequences, and the largest-possible questions.</p>
     <div class="chips"><span class="chip">裂项与巧算 5</span> <span class="chip">不等式极值 2</span> <span class="chip">比例与分数应用 1</span> <span class="chip">数列与平均数 1</span></div>
-    <div class="acts"><a class="btn" href="/drills/telescoping-questions.pdf">题目册<span class="kb">148 KB</span></a><a class="btn" href="/drills/telescoping-answers.pdf">答案册<span class="kb">1824 KB</span></a></div>
+    <div class="acts"><a class="btn" href="/drills/telescoping-questions.pdf">题目册<span class="kb">148 KB</span></a><a class="btn" href="/drills/telescoping-answers.pdf">答案册<span class="kb">1832 KB</span></a></div>
     <details><summary>装了哪些题（9 题）</summary><div class="nums"><span class="n">D1Q7</span> <span class="n">D2Q13</span> <span class="n">D3Q15</span> <span class="n">D3Q20</span> <span class="n">D3Q25</span> <span class="n">D5Q1</span> <span class="n">D5Q7</span> <span class="n">D6Q3</span> <span class="n">D7Q15</span></div></details>
   </section>
   <section class="card">
@@ -91,9 +178,198 @@ details { margin-top:11px; font-size:13px; color:#5b6b7f; }
     </div>
     <p class="blurb">Meeting twice on a track, taking turns, filling a number array.</p>
     <div class="chips"><span class="chip">多次相遇 2</span> <span class="chip">操作与博弈 2</span> <span class="chip">数阵图 1</span> <span class="chip">三视图数面 1</span></div>
-    <div class="acts"><a class="btn" href="/drills/motion-games-questions.pdf">题目册<span class="kb">171 KB</span></a><a class="btn" href="/drills/motion-games-answers.pdf">答案册<span class="kb">1918 KB</span></a></div>
+    <div class="acts"><a class="btn" href="/drills/motion-games-questions.pdf">题目册<span class="kb">171 KB</span></a><a class="btn" href="/drills/motion-games-answers.pdf">答案册<span class="kb">1917 KB</span></a></div>
     <details><summary>装了哪些题（6 题）</summary><div class="nums"><span class="n">D1Q23</span> <span class="n">D2Q9</span> <span class="n">D2Q19</span> <span class="n">D5Q10</span> <span class="n">D6Q1</span> <span class="n">D6Q8</span></div></details>
   </section>
 <p class="foot">数据源：decamp2026-census.csv（逐题对错，老师板书定模块）+ kidreminder.db（题面与答案裁图）。<br>
-本页与 PDF 由 tools/math-olympiad 生成，2026-12-10 10:07</p>
+本页与 PDF 由 tools/math-olympiad 生成，2026-12-10 10:24</p>
+
+<script>
+(function () {
+  var IMG = "/math-images/";
+  var D = null, idx = 0, open = {}, hist = [];
+  try { hist = JSON.parse(localStorage.getItem("drills-ask") || "[]").slice(-12); } catch (e) { hist = []; }
+  function done() { try { return JSON.parse(localStorage.getItem("drills-done") || "{}"); } catch (e) { return {}; } }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  // 每天固定一题：按日期取，不随机——孩子第二天还能记得"昨天那题"，
+  // 家长也能对上说"往前翻两题"。
+  function idxFor(k) {
+    var n = Math.floor(Date.parse(k + "T00:00:00") / 86400000);
+    var m = D.items.length;
+    return ((n % m) + m) % m;
+  }
+  function keyOf(it) { return it.key || ""; }
+  function splitKey(k) {
+    var m = /^([A-E])[\s.]+\s*(.*)$/.exec(k.trim());
+    if (m) return { letter: m[1], value: m[2] };
+    return { letter: "", value: k };
+  }
+  // 模型爱写 LaTeX（$...$、\div、\times），网页里得变成能读的字符
+  function md(t) {
+    var s = esc(t);
+    s = s.replace(/\$([^$]+)\$/g, "$1");
+    s = s.replace(/\\d ?iv/g, "÷").replace(/\\t ?imes/g, "×").replace(/\\p ?m/g, "+/-");
+    s = s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, "($1)/($2)");
+    s = s.replace(/\\sqrt\s*\{([^{}]*)\}/g, "sqrt($1)").replace(/\\sqrt/g, "sqrt");
+    s = s.replace(/\^\(([^()]*)\)/g, "^$1");
+    s = s.replace(/([A-Za-z])_(\d)/g, "$1$2");   // O_1 这种下标写法，小孩看 O1 更顺
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+    s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+    s = s.replace(/^[\s]*#{1,6}\s+(.*)$/gm, "<b>$1</b>");
+    s = s.replace(/^[\s]*[-•]\s+/gm, "· ");
+    s = s.replace(/^[\s]*(-{3,}|_{3,})\s*$/gm, "");
+    s = s.replace(/\^(\d)/g, "<sup>$1</sup>");
+    return s.replace(/\n/g, "<br>");
+  }
+  function ansHTML(it) {
+    var h = "";
+    if (it.rule) h += '<div class="rule"><b>老师那条路</b>' + esc(it.rule) + "</div>";
+    h += '<ol class="steps">';
+    it.lines.forEach(function (l) {
+      if (it.mode === "eq") {
+        h += '<li><div class="eq">' + esc(l.eq) + "</div>" +
+             (l.why ? '<div class="why">' + esc(l.why) + "</div>" : "") + "</li>";
+      } else {
+        h += '<li><div class="prose">' + esc(l.text) + "</div></li>";
+      }
+    });
+    h += "</ol>";
+    var k = splitKey(keyOf(it));
+    h += '<div class="keybox">' + (k.letter ? '<span class="kl">' + esc(k.letter) + "</span>" : "") +
+         '<span class="k">' + esc(k.value || k.letter) + "</span></div>";
+    if (it.trap) {
+      var t = String(it.trap).replace(/^(Two traps?\.|Watch out:?|Trap:?)\s*/i, "");
+      h += '<div class="trap">容易错在：' + esc(t) + "</div>";
+    }
+    if (it.answer_image) {
+      h += '<img class="qimg" src="' + IMG + encodeURIComponent(it.answer_image) +
+           '" alt="老师板书" loading="lazy">';
+    }
+    if (it.pack) {
+      h += '<div class="hint">同一册里还有别的题：<a href="/drills/' + esc(it.pack) +
+           '-answers.pdf">答案册 PDF</a> · <a href="/drills/' + esc(it.pack) + '-questions.pdf">题目册 PDF</a></div>';
+    }
+    return h;
+  }
+  function render() {
+    var it = D.items[idx];
+    var d = done();
+    document.getElementById("d-code").textContent = it.code;
+    var opts = it.options && it.options.length ? " · " + it.options.length + " 个选项" : "";
+    document.getElementById("d-meta").innerHTML =
+      esc(it.module_en) + " · " + esc(it.marks || "?") + " 分" + esc(opts) +
+      " · 今天第 " + (idx + 1) + "/" + D.items.length + " 题";
+    var h = '<img class="qimg" src="' + IMG + encodeURIComponent(it.image) + '" alt="题目" loading="lazy">';
+    if (it.options && it.options.length) {
+      // 裁图里本来就印着选项，这里再列一遍是给"复制去问 Qwen"用的，不是重复排版
+      h += '<div class="hint" style="margin:6px 0 0">选项文字（要问 Qwen 可以直接复制这段）：</div>' +
+           '<div class="opts">' + it.options.map(function (o) { return "<span>" + esc(o) + "</span>"; }).join("") + "</div>";
+    }
+    if (open[it.ref]) h += '<div class="ans">' + ansHTML(it) + "</div>";
+    document.getElementById("d-body").innerHTML = h;
+    var rb = document.getElementById("d-reveal");
+    rb.textContent = open[it.ref] ? "收起答案" : "看答案";
+    var db = document.getElementById("d-done");
+    var isDone = !!d[it.ref];
+    db.textContent = isDone ? "今天已完成 ✓" : "今天做过了";
+    db.className = "sbtn" + (isDone ? " done" : "");
+    var dd = Object.keys(d).length;
+    document.getElementById("d-hint").innerHTML =
+      "答案与答案册同一份内容（tools/math-olympiad 生成）。已标记完成 <b>" + dd + "</b> 题 · " +
+      "日期 " + todayKey() + "；换一天就是另一题，‹ › 可以前后翻。";
+  }
+  function go(n) { idx = (n + D.items.length) % D.items.length; render(); }
+  function paintLog() {
+    document.getElementById("q-log").innerHTML = hist.map(function (m) {
+      return '<div class="msg ' + (m.role === "user" ? "u" : (m.err ? "err" : "a")) + '">' +
+             (m.err ? esc(m.content) : md(m.content)) +
+             (m.ms ? '<div class="meta">' + (m.ms / 1000).toFixed(1) + " 秒 · " + (m.tokens || "?") +
+              " tokens · " + esc(m.model || "") + "</div>" : "") + "</div>";
+    }).join("");
+  }
+  function save() { try { localStorage.setItem("drills-ask", JSON.stringify(hist.slice(-12))); } catch (e) {} }
+  async function ask() {
+    var ta = document.getElementById("q");
+    var q = ta.value.trim();
+    if (!q) { ta.focus(); return; }
+    var withImg = document.getElementById("q-img").checked && D ? D.items[idx].image : null;
+    var body = { q: q, history: hist.filter(function (m) { return !m.err; }).slice(-6) };
+    if (withImg) body.image = withImg;
+    hist.push({ role: "user", content: q + (withImg ? "（附了 " + withImg + " 这张图）" : "") });
+    ta.value = "";
+    paintLog(); save();
+    var btn = document.getElementById("q-send"), st = document.getElementById("q-status");
+    btn.disabled = true; st.textContent = withImg ? "在看图想…" : "在想…";
+    try {
+      var r = await fetch("/drills/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+                                               body: JSON.stringify(body) });
+      var d = await r.json().catch(function () { return {}; });
+      if (!r.ok || !d.answer) {
+        hist.push({ role: "assistant", err: true, content: d.error || ("HTTP " + r.status) });
+      } else {
+        hist.push({ role: "assistant", content: d.answer, ms: d.ms, tokens: d.tokens, model: d.model });
+      }
+    } catch (e) {
+      hist.push({ role: "assistant", err: true, content: "没连上后台：" + e });
+    }
+    btn.disabled = false; st.textContent = "";
+    paintLog(); save();
+  }
+  document.getElementById("d-reveal").onclick = function () {
+    var it = D.items[idx]; open[it.ref] = !open[it.ref]; render();
+    // 把状态写进地址栏，家长可以直接把带答案的链接发给我或发群里
+    try { history.replaceState(null, "", "#" + it.code.toLowerCase() + (open[it.ref] ? "answer" : "")); } catch (e) {}
+  };
+  document.getElementById("d-done").onclick = function () {
+    var it = D.items[idx], d = done();
+    if (d[it.ref]) delete d[it.ref]; else d[it.ref] = todayKey();
+    try { localStorage.setItem("drills-done", JSON.stringify(d)); } catch (e) {}
+    render();
+  };
+  document.getElementById("d-prev").onclick = function () { go(idx - 1); };
+  document.getElementById("d-next").onclick = function () { go(idx + 1); };
+  document.getElementById("d-ask").onclick = function () {
+    var it = D.items[idx];
+    document.getElementById("q").value = it.code + " 这道题我没看懂，用老师板书那种巧算讲一遍，每行都要短。";
+    document.getElementById("q-img").checked = true;
+    document.getElementById("q").focus();
+    document.getElementById("q").scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+  document.getElementById("q-send").onclick = ask;
+  document.getElementById("q-clear").onclick = function () { hist = []; save(); paintLog(); };
+  document.getElementById("q").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(); }
+  });
+  fetch("/drills/daily.json", { cache: "no-store" }).then(function (r) {
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }).then(function (d) {
+    D = d; idx = idxFor(todayKey());
+    // #answer 直接展开答案，方便发链接给别人或自己截图；#D3Q15 这类题号直接跳过去
+    // 早先这里写成 (d?\d+) 把 D 吞进了第一组，parseInt("D1") 是 NaN，跳转一直失效
+    var hs = (location.hash || "").replace("#", "").toLowerCase();
+    var wantAns = /ans/.test(hs);
+    var m = /^d(\d{1,2})q(\d{1,2})/.exec(hs);
+    if (m) {
+      var want = "D" + parseInt(m[1], 10) + "Q" + String(m[2]).padStart(2, "0");
+      var n = D.items.findIndex(function (it) { return it.code === want; });
+      if (n >= 0) { idx = n; if (wantAns) open[D.items[n].ref] = true; }
+    } else if (wantAns) {
+      D.items.forEach(function (it) { open[it.ref] = true; });
+    }
+    render(); paintLog();
+  }).catch(function (e) {
+    document.getElementById("d-meta").textContent = "读不到题目数据：" + e;
+  });
+})();
+</script>
+
 </div></body></html>

@@ -116,7 +116,21 @@ const EPAPER_IMAGES_DIR = path.join(__dirname, "epaper-images");
 // <卷名>-q05.png / <卷名>-q05-ans.png，放在这里。跟 science-images/ 一样只读：
 // 上传走离线工具，服务器只提供 GET，所以没有要加固的写路径。
 const MATH_IMAGES_DIR = path.join(__dirname, "math-images");
-const DRILLS_DIR = path.join(__dirname, "drills");       // 错题分册 + 索引页
+const DRILLS_DIR = path.join(__dirname, "drills");
+const STUDIO_URL = process.env.STUDIO_URL || "http://127.0.0.1:8001";  // Mac Studio omlx
+const QWEN_MODEL = process.env.QWEN_MODEL || "qwen38-flash-next-oQ5e-unc";
+// 密钥单点存放：沿用 ~/.oeq-grader.env 里的 SCIENCE_AI_KEY，这里不再抄一份明文，
+// 免得两处漂移。读不到就不启动提问功能，其余路由照常。
+function studioKey() {
+  if (process.env.STUDIO_KEY) return process.env.STUDIO_KEY;
+  try {
+    for (const ln of fs.readFileSync(path.join(os.homedir(), ".oeq-grader.env"), "utf8").split("\n")) {
+      if (ln.startsWith("SCIENCE_AI_KEY=")) return ln.split("=").slice(1).join("=").trim();
+    }
+  } catch {}
+  return "";
+}
+const STUDIO_KEY = studioKey();       // 错题分册 + 索引页
 const DICTATION_AUDIO_DIR = path.join(__dirname, "dictation-audio");
 const ENGLISH_AUDIO_DIR = path.join(__dirname, "english-audio");
 const CUSTOM_DICTATION_AUDIO_DIR = path.join(__dirname, "custom-dictation-audio");
@@ -1168,6 +1182,24 @@ function auditRole(req) {
   if (req.headers["x-admin-pin"] === ADMIN_PIN) return "admin";
   if (req.headers["x-kid-pin"] === KID_PIN) return "kid";
   return "none";
+}
+
+// 提问限流：每个 IP 一个 60 秒滑动窗口，12 次。够孩子连着追问，又不至于刷屏把
+// Studio 占满 —— 那台机器同时还在给科学判分干活。
+const askHits = new Map();
+function askRate(ip) {
+  const now = Date.now(), win = 60000, cap = 12;
+  const keep = (askHits.get(ip) || []).filter((t) => now - t < win);
+  if (keep.length >= cap) {
+    askHits.set(ip, keep);
+    return { ok: false, wait: Math.max(1, Math.ceil((win - (now - keep[0])) / 1000)) };
+  }
+  keep.push(now);
+  askHits.set(ip, keep);
+  if (askHits.size > 500) {
+    for (const [k, v] of askHits) if (!v.length || now - v[v.length - 1] > win) askHits.delete(k);
+  }
+  return { ok: true, left: cap - keep.length };
 }
 
 function clientIP(req) {
@@ -5585,6 +5617,68 @@ const server = http.createServer(async (req, res) => {
       return res.end(data);
     }
 
+
+
+    // --- 问 Qwen（本机 omlx 上的 qwen38-flash-next，带视觉）-----------------
+    // 家长和孩子看题时随手提问：文字 + 可选的题目裁图一起发给模型，所以它看到的
+    // 就是卷子上那张图，不是转述。enable_thinking:false 是必须的 —— 这模型开着思考
+    // 会把整个 token 预算吃在 reasoning_content 里，正文空着，网页上等十几秒没反应。
+    // 限流很轻（每个 IP 每分钟 12 次），够用又不让孩子刷屏把 Studio 占满。
+    if (method === "POST" && pathname === "/drills/api/ask") {
+      const rl = askRate(clientIP(req));
+      if (!rl.ok) {
+        return sendJSON(429, { error: `问太快了，等 ${rl.wait} 秒再问`, retryAfter: rl.wait });
+      }
+      let body;
+      try { body = await readBody(req); } catch { return sendJSON(400, { error: "body 不是合法 JSON" }); }
+      const q = String(body.q || "").trim().slice(0, 1200);
+      if (!q) return sendJSON(400, { error: "先写一句要问什么" });
+      const msgs = [{ role: "system", content:
+        "You are a maths tutor for a 12-year-old in a Singapore olympiad camp. Work the way a " +
+        "teacher's board does: clever arithmetic in short lines that a child can copy onto paper, " +
+        "never computer enumeration or 'try every case'. Say why each line is allowed in a few " +
+        "words. If the question is in Chinese, answer in Chinese; English question, English answer. " +
+        "End with a line of the form: Answer: <value>" }];
+      for (const h of (Array.isArray(body.history) ? body.history.slice(-6) : [])) {
+        const role = h && (h.role === "assistant" || h.role === "user") ? h.role : null;
+        const content = String((h && h.content) || "").slice(0, 1200);
+        if (role && content) msgs.push({ role, content });
+      }
+      let imgName = null;
+      const parts = [{ type: "text", text: q }];
+      if (body.image) {
+        const f = path.basename(String(body.image));
+        if (!/^[\w.-]+\.(png|jpe?g|webp)$/i.test(f)) return sendJSON(400, { error: "图片名不对" });
+        const full = path.join(MATH_IMAGES_DIR, f);
+        if (full.startsWith(MATH_IMAGES_DIR) && fs.existsSync(full)) {
+          parts.push({ type: "image_url", image_url: {
+            url: `data:image/${path.extname(f).slice(1).toLowerCase().replace("jpg", "jpeg")};base64,` +
+                 fs.readFileSync(full).toString("base64") } });
+          imgName = f;
+        }
+      }
+      msgs.push({ role: "user", content: parts });
+      const t0 = Date.now();
+      try {
+        const res = await fetch(`${STUDIO_URL}/v1/chat/completions`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${STUDIO_KEY}` },
+          body: JSON.stringify({ model: QWEN_MODEL, messages: msgs, temperature: 0.3,
+                                 max_tokens: 1200, chat_template_kwargs: { enable_thinking: false } }),
+          signal: AbortSignal.timeout(90000),
+        });
+        const d = await res.json().catch(() => ({}));
+        const text = ((d.choices && d.choices[0] && d.choices[0].message) || {}).content || "";
+        if (!res.ok || !text.trim()) {
+          const why = (d.error && (d.error.message || d.error)) || d.detail || `HTTP ${res.status}`;
+          return sendJSON(502, { error: "Qwen 没给出正文：" + String(why).slice(0, 200), ms: Date.now() - t0 });
+        }
+        return sendJSON(200, { answer: text.trim(), model: QWEN_MODEL, ms: Date.now() - t0,
+                               tokens: (d.usage || {}).total_tokens || 0, image: imgName });
+      } catch (e) {
+        return sendJSON(502, { error: "叫不动本机 Qwen：" + (e.message || String(e)), ms: Date.now() - t0 });
+      }
+    }
 
     // --- 错题分册下载站（tools/math-olympiad 生成，见 drills/index.html）----
     // 家长要的是"手机上点开就能下载打印"，所以这里只做最朴素的静态托管：

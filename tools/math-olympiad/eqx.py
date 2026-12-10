@@ -59,9 +59,17 @@ def eq_of(line, prefer=None):
             cands.append(cand)
     if not cands:
         return ""
+    def score(c):
+        # 真算式 = 至少两个数在算，而不只是 "X = 9" 这种结果句 ✓ 早先按"最短即干净"
+        # 挑，结果把 27.637 - 18.637 = 9.000 换成了 triangle IFC = 9.000 ✓ 恰好丢掉
+        # 了唯一那条能给小孩看的推导 ✓
+        nums = len(re.findall(r"(?<![\w.])\d+(?:\.\d+)?(?![\w.])", c))
+        ops = len(re.findall(r"[+\-*/^]", c))
+        return (nums >= 2, ops, nums, len(c))
+
     if prefer:
-        # 含答案值的那段优先，并且挑最短的那段——短就是干净
+        # 含答案值的那段优先 ✓ 其中挑算得最多的那条
         hits = [c for c in cands if re.search(r"(?<![\d.])" + re.escape(prefer) + r"(?![\d])", c)]
         if hits:
-            return min(hits, key=len)
+            return max(hits, key=score)
     return max(cands, key=len)

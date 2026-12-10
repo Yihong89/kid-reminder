@@ -6,6 +6,7 @@ PDF 是否存在、多大，直接看文件 —— 所以重跑一次页面就�
 点开是 404"。
 """
 import os, csv, json, collections, time, html
+import ui_parts as UI   # 一题一练 / 问 Qwen 两块界面
 
 HOME = os.path.expanduser("~")
 TOOLSDIR = f"{HOME}/kidreminder/tools/math-olympiad"
@@ -83,6 +84,8 @@ def main():
         f'<div class="d"><span>{d.replace("D","Day ")}</span><b class="{'' if w/l < .6 else 'hot'}">{round(100*(l-w)/l)}%</b>'
         f'<em>错 {w}/{l}</em></div>' for d, (w, l) in sorted(by_day.items()))
 
+    css_extra, daily_html = UI.CSS_EXTRA, UI.DAILY_HTML
+    ask_html, script = UI.ASK_HTML, UI.SCRIPT
     doc = f"""<!doctype html>
 <html lang="zh"><head>
 <meta charset="utf-8">
@@ -119,10 +122,14 @@ details {{ margin-top:11px; font-size:13px; color:#5b6b7f; }}
 .n {{ background:#f2f5f9; border:1px solid var(--line); border-radius:6px; padding:2px 7px; font-size:11.5px;
      font-family:ui-monospace,Menlo,monospace; }}
 .foot {{ color:#7c8a9c; font-size:12px; margin-top:22px; }}
+{css_extra}
 </style></head><body><div class="wrap">
 <h1>错题分册 · 2026 DEC Camp</h1>
-<p class="sub">卷子上真做错的 {len(wrong)} 题，按模块装订成册。每个模块两本：题目册（两题一页，高图独占一页，留了草稿区）和答案册一题一页：题目原图、老师那条路压成一行、五行算式（推理类的给整句）、大号答案、底下附老师板书原图。</p>
+<p class="sub">卷子上真做错的 {len(wrong)} 题，按模块装订成册。每个模块两本：题目册（两题一页，高图独占一页，留了草稿区）和答案册一题一页：题目原图、老师那条路压成一行、五行算式（推理类的给整句）、大号答案、底下附老师板书原图。
+下面两块可以直接在网页上用：<b>一题一练</b>每天给一道（答案和答案册同一份内容），<b>问 Qwen</b>把卷子上那张图直接发给本机模型问思路。</p>
 
+{daily_html}
+{ask_html}
 <div class="top">
   <div class="big">175 题里错了 <b>{len(wrong)}</b> 题（{rate}%），越往后错得越多 —— 第 21–25 题错 66%，第 1–5 题只错 23%。</div>
   <div class="days">{days}</div>
@@ -131,6 +138,7 @@ details {{ margin-top:11px; font-size:13px; color:#5b6b7f; }}
 {''.join(cards)}
 <p class="foot">数据源：decamp2026-census.csv（逐题对错，老师板书定模块）+ kidreminder.db（题面与答案裁图）。<br>
 本页与 PDF 由 tools/math-olympiad 生成，{time.strftime("%Y-%m-%d %H:%M")}</p>
+{script}
 </div></body></html>"""
 
     os.makedirs(DRILLS, exist_ok=True)

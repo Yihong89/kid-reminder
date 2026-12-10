@@ -71,31 +71,11 @@ TOK_R = re.compile(r"^(?:-?\d[\d\./]*|[=+*/()]|x|pi|cm|deg|degrees|units?)$")
 
 from eqx import eq_of
 import route
-PROSE = set(json.load(open("/tmp/drill/prose_mode.json"))) if os.path.exists("/tmp/drill/prose_mode.json") else set()
 
-def is_math(line):
-    return ("=" in line and any(c.isdigit() for c in line)) or bool(
-        re.search(r"\b(equals|is)\s+-?[0-9]", line))
 
-def reason_of(line, cap=74):
-    t = line.strip().rstrip(".")
-    if len(t) <= cap:
-        return t
-    cut = t[:cap]
-    for sep in (" - ", " because ", " since ", " so ", ", and "):
-        if sep in cut:
-            return cut[:cut.rfind(sep)]
-    return cut.rsplit(" ", 1)[0] + " …"
 
-MUL = str.maketrans({"×": "x", "÷": "/", "−": "-", "²": "^2", "³": "^3",
-                     "－": "-", "＝": "=", "，": ",", "：": ":", "（": "(", "）": ")",
-                     "．": ".", "–": "-", "—": "-", "“": '"', "”": '"', "’": "'",
-                     "′": "'", "√": "sqrt", "π": "pi", "△": "triangle ",
-                     "∠": "angle ", "∥": "//", "≠": "!=", "≤": "<=", "≥": ">=",
-                     "½": "1/2", "¼": "1/4", "·": ".", "…": "..."})
-
-def clean(s):
-    return s.translate(MUL)
+# 符号表只在 route 里那一份 ✓ 这里直接用，两边不可能再对不上
+clean = route.clean
 
 def board(b, ap):
     """板书插图。竖版的一列推导给它整页高度，横版的一行板书拉满页宽——
@@ -122,25 +102,6 @@ def board(b, ap):
 
 def code_of(it):
     return f'D{it["day"].replace("Day ","")}Q{it["num"]:02d}'
-
-def road_of(d):
-    """老师那条路，压成一行；板书原话太长，家长不要看长。"""
-    b = d.get("board_method") or ""
-    for key in ("Her road:", "His road:", "Road taken:", "The road:"):
-        if key in b:
-            b = b.split(key, 1)[1]
-            break
-    if "Teacher's board" in b[:20] or "board, in order" in b[:40]:
-        return ""            # 没抓到 road 标记的，交给下面用算式拼
-    b = clean(b)
-    # 只留第一步到第二步，编号的 (1)(2) 压成一行；家长要看全的看板书图
-    b = re.sub(r"\((\d)\)\s*", lambda m: " > " if m.group(1) != "1" else "", b)
-    b = b.split(". ")[0]
-    for sep in (" > ", ", because ", " - "):
-        if len(b) > 118 and sep in b:
-            b = b[: b.index(sep)]
-            break
-    return b.strip(" .> ")
 
 
 class Viz(Book):
@@ -234,8 +195,11 @@ def build(slug, meta, items, path):
         if os.path.exists(q) and not dup:
             b.photo(q, maxw=W - 2 * M, maxh=150, frame=True, minw=430)
             b.caption(f'question {it["num"]} as printed')
+        # 内容全部走 route.render_lines()：网页"一题一练"和这册子必须说同一套话。
+        # 两边各写一份取行逻辑就漂过——网页少一行、红字长短不一，家长两边对不上。
+        R = route.render_lines(it["ref"]) or {"lines": [], "rule": "", "trap": "", "mode": "eq"}
         # 2. 老师那条路一行；抽不出来就用头两条算式当路，不留空框
-        road = road_of(d)[:118]
+        road = (R["rule"] or "")[:118]
         if not road or "under the working" in road:
             road = " > ".join(eq_of(x) for x in d["steps"][:3] if eq_of(x))[:118]
         # 老师那条路要是抽出来只剩"板书看得清"这种废话，就不画这个框
@@ -244,20 +208,12 @@ def build(slug, meta, items, path):
             b.rule(road)
         b._y2 = b.y
         # 3. 算式成行
-        mode = "prose" if it["ref"] in PROSE else "eq"
+        mode = R["mode"]
         if mode == "prose":
-            lines = []
-            for s in d["steps"]:
-                if s.lower().startswith("so the answer is"):
-                    continue
-                t2 = clean(s.strip())
-                if len(t2) < 30:
-                    continue
-                if fitz.get_text_length(t2, fontname=BODY, fontsize=10.6) > (W - 2 * M - 26) * 2.05:
-                    t2 = t2[:170].rsplit(" ", 1)[0] + " ..."
-                lines.append(t2)
-                if len(lines) >= 6:
-                    break
+            lines = [l["text"] for l in R["lines"] if l.get("text")]
+            for i2, ln in enumerate(lines):
+                if fitz.get_text_length(ln, fontname=BODY, fontsize=10.6) > (W - 2 * M - 26) * 2.05:
+                    lines[i2] = ln[:170].rsplit(" ", 1)[0] + " ..."
             b.need(20)
             for i, ln in enumerate(lines, 1):
                 b.need(24)
@@ -277,43 +233,16 @@ def build(slug, meta, items, path):
             b.y += 6
             done += 1
             continue
-        # 先把所有能抠出的等式收集起来，再挑 5 行：开头 2（列式）+ 结尾 2（出答案）
-        # + 中间 1（关键那步）。按顺序取前 5 会把决定答案的那行挤掉，这最伤。
-        all_eq, why_at = [], {}
-        for si, s in enumerate(d["steps"]):
-            if s.lower().startswith("so the answer is"):
-                continue
-            eq = eq_of(s) if is_math(s) else ""
-            if eq:
-                all_eq.append((si, eq))
-            elif all_eq and si - 1 not in why_at:
-                r = reason_of(s, cap=58)
-                if len(r) >= 22:
-                    why_at[all_eq[-1][0]] = r
-        pick = []
-        if len(all_eq) <= 5:
-            pick = all_eq[:]
-        else:
-            mid = all_eq[2:-2]
-            pick = all_eq[:2] + [max(mid, key=lambda p: p[1].count("="))] + all_eq[-2:]
-            seen = set(); ordered = []
-            for si, e in sorted(pick, key=lambda p: si):
-                if si not in seen:
-                    seen.add(si); ordered.append((si, e))
-            pick = ordered
-        # 一页一题的账：算式最多 5 行，灰色半句最多 2 条
-        rows = [[e, why_at.get(si)] for si, e in pick[:5]]
-        if len(rows) < 3:
-            # 纯推理的题（枚举、逻辑）没有等式，就取最短的几句顶上，字小一号
-            for s2 in d["steps"]:
-                if s2.lower().startswith("so the answer is"):
-                    continue
-                t2 = clean(s2.rstrip("."))
-                if 24 <= len(t2) <= 96 and all(t2 != r0 for r0, _ in rows):
+        rows = [[l["eq"], l.get("why")] for l in R["lines"] if l.get("eq")][:5]
+        if len(rows) < 2:
+            # 抽不出算式的（纯推理）也照 render_lines 给的整句排，字小一号
+            for l in R["lines"]:
+                t2 = l.get("text") or l.get("eq")
+                if t2 and not any(t2 == r0 for r0, _ in rows):
                     rows.append([t2, None])
                 if len(rows) >= 5:
                     break
-            rows = [(e, None) for e, _ in rows[:5]]
+            rows = rows[:5]
             b.small = True
         # 答案那一步放大
         key = d["key"]
@@ -323,9 +252,7 @@ def build(slug, meta, items, path):
         import os as _o
         b.bigans(key)
         # 4. 丢分点压成一行红字，先排上——它只有一行，却是家长最先看的
-        t = clean(d.get("trap") or "")
-        cand = [x.strip() for x in re.split(r"(?<=[.!?])\s+", t) if len(x.strip()) > 40]
-        t = "watch out: " + (cand[0] if cand else t)
+        t = "watch out: " + (R["trap"] or "")
         while len(t) > 20 and fitz.get_text_length(t, fontname=BODY, fontsize=9.2) > W - 2 * M:
             t = t[:-2] + (" ..." if not t.endswith(".") else "")
         b.need(24)
