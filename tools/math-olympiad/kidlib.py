@@ -109,6 +109,9 @@ class Book:
     def heading(self, num, title, sub=None):
         """section opener: big number badge + title; starts a fresh page"""
         self.newpage()
+        # 题头存下来：板书被挤到下一页时，那一页顶部要写明是哪道题，
+        # 否则家长翻开只看到一张手写图，对不上号。
+        self.header = f"{num}  \u00b7  {title}" + (f"  \u00b7  {sub}" if sub else "")
         # 徽章宽度跟着文字走：题号有 "D1Q5" 这种四个字符的，固定 34 宽会把字挤出蓝框
         bw = max(34, fitz.get_text_length(num, fontname=BOLD, fontsize=17) + 18)
         r = fitz.Rect(M, self.y, M + bw, self.y + 34)
@@ -198,23 +201,45 @@ class Book:
 
 
     # ------------------------------------------------------------ photo
-    def photo(self, path, caption=None, maxw=None, maxh=None, frame=True):
-        """Insert a scan - the paper crop or the teacher's handwriting. Downsampled
-        to JPEG so the PDF stays small."""
+    def photo(self, path, caption=None, maxw=None, maxh=None, frame=True,
+              minw=0, dpi=230):
+        """Insert a scan - the paper crop or the teacher's handwriting.
+
+        早先这里按显示尺寸降采样（1 px 当 1 pt，等于 72 dpi），红笔板书压成
+        JPEG 84 就糊成一团，家长说看不清正是这个。现在按 dpi 保留像素，源图
+        确实比显示大才降；源图小就温和放大（LANCZOS），而不是缩成一条。
+        minw 是显示下限：宁可这道题多占一页，也不把老师的板书缩成邮票。
+        """
         from PIL import Image
         import hashlib
         im = Image.open(path)
         maxw = maxw or self.width
         scale = min(maxw / im.width, (maxh / im.height) if maxh else 1.0, 1.0)
         w, h = int(im.width * scale), int(im.height * scale)
-        if scale < 1.0:
-            im = im.resize((w, h), Image.LANCZOS)
+        if minw and w < minw:                          # 放大显示，受 maxw 约束
+            k = min(minw / w, maxw / w)
+            w, h = int(w * k), int(h * k)
+            if maxh and h > maxh * 1.7:                # 高度兜底，别顶穿页面
+                k2 = maxh * 1.7 / h
+                w, h = int(w * k2), int(h * k2)
+        # 源图比显示大：在它和 dpi 需求之间取小的，绝不越过原图（越过只是插值，不添细节）。
+        # 源图比显示还小：温和放大到 1.6 倍显示宽、两倍原宽封顶，至少 1:1。
+        want = int(round(w * dpi / 72.0))
+        if im.width >= w:
+            px_w = min(want, im.width)
+        else:
+            px_w = min(int(w * 1.6), im.width * 2)
+        px_w = max(min(px_w, im.width * 2), min(w, im.width * 2), 16)
+        if px_w != im.width:
+            im = im.resize((px_w, int(round(im.height * px_w / im.width))),
+                           Image.LANCZOS)
         if im.mode != "RGB":
             im = im.convert("RGB")
         os.makedirs("/tmp/drill/img", exist_ok=True)
-        fn = "/tmp/drill/img/" + hashlib.md5((path + str(w)).encode()).hexdigest() + ".jpg"
+        fn = "/tmp/drill/img/" + hashlib.md5(
+            f"{path}:{px_w}:{dpi}:{minw}".encode()).hexdigest() + ".jpg"
         if not os.path.exists(fn):
-            im.save(fn, "JPEG", quality=84, optimize=True)
+            im.save(fn, "JPEG", quality=93, subsampling=0, optimize=True)
         self.need(h + (34 if caption else 14))
         if frame:
             self.pg.draw_rect(fitz.Rect(M - 5, self.y - 5, M + w + 5, self.y + h + 5),
@@ -224,9 +249,6 @@ class Book:
         if caption:
             self.caption(caption)
         self.y += 6
-
-
-# ---------------------------------------------------------------- figures
 def _grid(pg, x, y, n, cell, fill=None, edge=(0.35, 0.38, 0.45), lw=1.0):
     for r in range(n):
         for c in range(n):

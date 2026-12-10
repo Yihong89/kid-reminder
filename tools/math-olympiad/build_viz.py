@@ -97,6 +97,29 @@ MUL = str.maketrans({"×": "x", "÷": "/", "−": "-", "²": "^2", "³": "^3",
 def clean(s):
     return s.translate(MUL)
 
+def board(b, ap):
+    """板书插图。竖版的一列推导给它整页高度，横版的一行板书拉满页宽——
+    上一版不分青红皂白按高度上限压，竖条被挤成 96 磅宽，家长说小就是这个。"""
+    from PIL import Image as _Im
+    sw, sh = _Im.open(ap).size
+    if os.environ.get("VDBG"):
+        print(f"    [board] {os.path.basename(ap)} 源 {sw}x{sh}  竖={sh > sw * 1.15}  剩空间 {(H - M - 6) - b.y:.0f}")
+    if sh > sw * 1.15:                      # 竖条：另起一页，吃满可用高度
+        room = (H - M - 6) - b.y
+        if room < 330:
+            b.newpage()
+            room = (H - M - 6) - b.y
+        b.photo(ap, caption="the teacher's own working", maxw=W - 2 * M,
+                maxh=max(300, room - 34), minw=300)
+    else:                                   # 横条：页宽优先
+        room = (H - M - 6) - b.y
+        cap = room > 130
+        b.photo(ap, caption="the teacher's own working" if cap else None,
+                maxw=W - 2 * M, maxh=min(215, max(150, room - (30 if cap else 8))),
+                minw=470)
+
+
+
 def code_of(it):
     return f'D{it["day"].replace("Day ","")}Q{it["num"]:02d}'
 
@@ -209,9 +232,8 @@ def build(slug, meta, items, path):
             dup = abs(sa[0] - sb[0]) < 4 and abs(sa[1] - sb[1]) < 4
         # 1. 题目原图
         if os.path.exists(q) and not dup:
-            b.photo(q, maxw=W - 2 * M, maxh=150, frame=True)
+            b.photo(q, maxw=W - 2 * M, maxh=150, frame=True, minw=430)
             b.caption(f'question {it["num"]} as printed')
-        b._y1 = b.y
         # 2. 老师那条路一行；抽不出来就用头两条算式当路，不留空框
         road = road_of(d)[:118]
         if not road or "under the working" in road:
@@ -251,11 +273,7 @@ def build(slug, meta, items, path):
             b.bigans(key)
             ap = os.path.join(IMG, it["answer_image"])
             if os.path.exists(ap):
-                left = (H - M - 6) - b.y
-                cap = left > 120
-                if left - (30 if cap else 6) >= 70:
-                    b.photo(ap, caption="the teacher's own working" if cap else None,
-                            maxw=W - 2 * M, maxh=min(180, left - (30 if cap else 6)))
+                board(b, ap)
             b.y += 6
             done += 1
             continue
@@ -303,8 +321,6 @@ def build(slug, meta, items, path):
         big = eq_of(fin[-1]) if fin else None
         b.eqlines(rows)
         import os as _o
-        if _o.environ.get("VDBG") and b._dbg:
-            print(f"    [dbg] 图后={b._y1:.0f} 规则后={b._y2:.0f} 算式{len(rows)}行后={b.y:.0f}")
         b.bigans(key)
         # 4. 丢分点压成一行红字，先排上——它只有一行，却是家长最先看的
         t = clean(d.get("trap") or "")
@@ -319,11 +335,7 @@ def build(slug, meta, items, path):
         ap = os.path.join(IMG, it["answer_image"])
         if os.path.exists(ap):
             left = (H - M - 6) - b.y
-            cap = left > 116
-            maxh = left - (34 if cap else 10)
-            if maxh >= 64:
-                b.photo(ap, caption="the teacher's own working" if cap else None,
-                        maxw=W - 2 * M, maxh=min(150, maxh))
+            board(b, ap)
         done += 1
     b.finish()
     b.doc.save(path)
