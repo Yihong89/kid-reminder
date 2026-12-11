@@ -71,3 +71,4 @@ build/
 
 # 打印讲义（含各校真题 PDF，不入库）
 handouts/
+tools/math-olympiad/papers/

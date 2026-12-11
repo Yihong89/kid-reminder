@@ -115,7 +115,16 @@ y = py + 68
 for m, (w, ok, lst) in sel:
     never = (ok == 0)
     d.text((px + 24, y), f"{m}  错{w} 对{ok}" + ("  ← 从没对过" if never else ""), font=body, fill=RED if never else "#374151")
-    d.text((px + 34, y + 21), "错在：" + "  ".join(lst), font=small, fill="#6b7280")
+    # 只列最近 6 处：整行列到第 9 天就有 11 个题号，正好顶到面板右边，而这一行
+    # 下面只剩 13pt 就撞上下一个模块名，换不了行。家长要看的是「最近还栽不栽」。
+    MAXR = 6
+    if len(lst) > MAXR:
+        head = f"近 {MAXR} 处："
+        tail = f"（另有 {len(lst) - MAXR} 处更早）"
+    else:
+        head, tail = "错在：", ""
+    d.text((px + 34, y + 21), head + "  ".join(lst[-MAXR:]) + tail,
+           font=small, fill="#6b7280")
     y += 34
 # 「挤不下」那行必须占自己的一行：先前写在 y-35，模块一多（第 8 天之后 9 类全挤进面板）
 # 就直接压在最后一类「圆与割补」上面，两个半截字叠在一起。
@@ -123,7 +132,18 @@ if extra:
     d.text((px + 24, y), f"（还有 {extra} 类挤不下，完整清单跑 python3 census/stats.py）", font=small, fill=RED)
     y += 20
 singles = sum(1 for m, v in M.items() if v[0] == 1 and v[1] == 0)
-d.text((px + 24, y + 2), f"另有 {singles} 类只错 1 次且从没对过（辅助线、旋转与扇形、同余方程组等），样本 1 别当结论", font=small, fill="#9ca3af")
+# 名字从 M 里现算：这半行看上去是统计，写死就是拿旧账充新数据。
+# 清单里是 "D9Q24" 这种串，排序得拆成 (天, 题号)；直接给字符串取负会崩。
+def _last(v):
+    if not v[2]:
+        return (0, 0)
+    dn, qn = v[2][-1][1:].split("Q")
+    return (int(dn), int(qn))
+
+_sg = [m for m, v in sorted(M.items(), key=lambda kv: _last(kv[1]), reverse=True)
+       if v[0] == 1 and v[1] == 0]
+_sgs = "、".join(_sg[:3]) + ("等" if len(_sg) > 3 else "")
+d.text((px + 24, y + 2), f"另有 {singles} 类只错 1 次且从没对过（{_sgs}），样本 1 别当结论", font=small, fill="#9ca3af")
 d.text((px + 24, y + 22), f"App 里一共只做过 {att} 小题（{ansq} 道碰过）—— 上面全是考卷数据，不是刷题记录", font=small, fill=DARK)
 if y + 34 > py + ph:
     print(f"  ⚠ ④ 面板溢出：内容到 {y + 34 - py} px，面板高 {ph} px")

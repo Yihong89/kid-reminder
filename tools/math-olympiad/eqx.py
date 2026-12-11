@@ -5,7 +5,9 @@ use used check fits pass yes not no can may must will would could should have ha
 into over under again once here there both same such very own most only just also still now first next
 try done gets got make makes made put puts call called lets let want needs might too also either neither every any some such quite rather really just quite about above below""".split())
 RIGHT_OK = set("base height times pi cm deg degrees units total area answer half twice".split())
-NUMOP = re.compile(r"^[-+*/()=.\d]+$")
+# ^ 必须在里面：全库的幂都写 ^（7^2015、3^2、2^3 x 3^2），漏了它 "3^2" 两头都不匹配，
+# 分解素因数那种长链就停在 "= 2 x" 这种读不通的地方。
+NUMOP = re.compile(r"^[-+*/()=.^\d]+$")
 SHORTID = re.compile(r"^[A-Za-z]{1,4}'?$")
 
 def tokens(s):
@@ -35,17 +37,30 @@ def eq_of(line, prefer=None):
             w = raw.strip(".,;:!?")
             if not w or w == "," or raw[-1] in ".:;":
                 break
-            if NUMOP.match(w) or w.lower() in RIGHT_OK or (SHORTID.match(w) and w.lower() not in STOP):
+            if (NUMOP.match(w) or w.lower() in RIGHT_OK
+                    or (SHORTID.match(w) and (not w.islower() or w not in STOP))):
                 a -= 1
             else:
                 break
         b = k + 1
         while b < len(toks):
             raw = toks[b]
+            # 省略号是乘法链里的「一直到」(1/2 x 2/3 x ... x 9/10)，正是首尾相消那句
+            # 的要点，不能当句子结束。得看没剥之前的 raw —— 剥完就成空串了。
+            # 只认点号，把 "," 也算进来会吞掉逗号。
+            if raw and set(raw) <= set(".\u2026"):
+                b += 1
+                continue
             w = raw.strip(".,;:!?")
             if not w or w == ",":
                 break
-            okw = NUMOP.match(w) or w.lower() in RIGHT_OK or (SHORTID.match(w) and w.lower() not in STOP)
+            # "(x" "x)" "64)" 这种括号粘在记号上的，剥掉括号再认 SHORTID；
+            # 不剥就匹配不上，分式吃到一半停下，印出来是 "19 /" 这种断尾。
+            wcore = w.strip("()")
+            # 停用词只拦全小写的散文词：线段 BE / DO / IT / AS 撞上了表里的
+            # be do it as，按 lower() 判就被当废话吃掉，整条比被啃成半截。
+            okw = (NUMOP.match(w) or w.lower() in RIGHT_OK
+                   or (SHORTID.match(wcore) and (not wcore.islower() or wcore not in STOP)))
             if not okw:
                 break
             b += 1
@@ -54,7 +69,14 @@ def eq_of(line, prefer=None):
                 break
         cand = " ".join(toks[a:b]).replace(" ,", ",").strip(" .,;:")
         cand = re.sub(r"\s*([=+*/])\s*", r" \1 ", cand)
-        cand = re.sub(r"\s{2,}", " ", cand).strip(" =)")
+        cand = re.sub(r"\s{2,}", " ", cand).strip(" =")
+        # 右括号不能无脑剃：左边还张着 "(" 时剃掉就成 "(x + 64" 这种残式，
+        # 只有确实多出来（多半粘在句尾句号上）才剃。
+        while cand.endswith(")") and cand.count(")") > cand.count("("):
+            cand = cand[:-1].rstrip()
+        # 末尾挂着运算符 = 这一式被砍断了，宁可去掉那个符号，不印读不通的一行
+        while cand and cand[-1] in "+-*/=( ":
+            cand = cand[:-1].rstrip()
         if "=" in cand and any(c.isdigit() for c in cand) and len(cand) <= 78:
             cands.append(cand)
     if not cands:

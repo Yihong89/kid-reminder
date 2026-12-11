@@ -39,14 +39,51 @@ def badge_rows(page, dpi=150):
     mask = (g > 110) & (g > r + 8) & (g > b + 30)
     rows = np.flatnonzero(mask.sum(axis=1) >= 8)
     scale = page.rect.height / pm.height
-    out, cur = [], []
+    ptx = 110.0 / pm.width            # 横向每像素等于多少 PDF 点（裁的就是 0~110pt 这条）
+    bands, cur = [], []
     for y in rows:
         if cur and y - cur[-1] > 10:
-            out.append(cur); cur = []
+            bands.append(cur); cur = []
         cur.append(y)
     if cur:
-        out.append(cur)
-    return [round(float(g[0]) * scale, 1) for g in out]
+        bands.append(cur)
+    # 绿像素成了行，不等于那是题号。Day 9 解答卷上老师用【绿色】笔在左边题号栏里
+    # 写算式（"Total = 2u"、"x = 15"、线段图上的 "Amy x u"），一行绿墨十几像素宽，
+    # 照样过上面那道闸：25 题的卷子认出 31 个"题号"，第 7 题的答案窗口只剩 16pt，
+    # 裁出来的"答案图"其实是上一题的选项行，而且从假圆点之后整本按序号错 6 位。
+    # 题号圆点是印上去的实心圆盘：宽高都是 12~34pt、盘内几乎全绿（圆盘填充率≈0.78）、
+    # 里面嵌着白色数字。手写笔画填不满一个盘，也没有白字，两条一起就分得开。
+    keep = []
+    for grp in bands:
+        y0, y1 = grp[0], grp[-1]
+        best, best_y = 0.0, y0
+        for h in (24, 30, 36, 44):                  # 候选圆盘高度（像素）
+            if y1 - y0 + 1 < h:
+                h = y1 - y0 + 1                     # 带比盘还窄（圆点被切成两段）时按带的宽来试
+            if h < 8:
+                continue
+            for yy in range(y0, y1 - h + 2):
+                win = mask[yy:yy + h]
+                cols = np.flatnonzero(win.any(axis=0))
+                if cols.size == 0:
+                    continue
+                wpt = (cols[-1] - cols[0] + 1) * ptx
+                hpt = h * scale
+                if not (12 <= wpt <= 34 and 12 <= hpt <= 34):
+                    continue
+                fill = float(win[:, cols[0]:cols[-1] + 1].mean())
+                if fill < 0.60:
+                    continue
+                sub = a[yy:yy + h, cols[0]:cols[-1] + 1]
+                white = float(((sub[:, :, 0] > 190) & (sub[:, :, 1] > 190) &
+                               (sub[:, :, 2] > 190)).mean())
+                if white < 0.05:
+                    continue
+                if fill > best:
+                    best, best_y = fill, yy
+        if best:
+            keep.append(round(float(best_y) * scale, 1))
+    return keep
 
 
 def badge_box(page, dpi=150):
@@ -499,6 +536,11 @@ def main():
     ap.add_argument("--ans-force", dest="ans_force", default="",
                     help="手工指定某题答案裁图的下界（PDF 点），如 q17=520,q23=415；"
                          "自动切得不满意时用这个，重跑不会丢")
+    ap.add_argument("--ans-top", dest="ans_top", default="",
+                    help="把答案裁图往【上】接一段，如 q6=3:30-74（解答卷第 3 页 "
+                         "y30~74pt，可逗号并列）。老师写不下时把最后几行写到题号圆点"
+                         "的【上方】，那儿按版式属于上一页的窗口，按圆点裁一定切掉："
+                         "Day 9 的 Q6 结论 T_B = 12+6 = 18 就是这么丢的。")
     ap.add_argument("--ans-wipe", dest="ans_wipe", default="",
                     help='把答案图里混进来的【别题笔迹】涂白，如 "q8=205-256:470-595"'
                          '（PDF 点，可逗号并列，同一题能写多条；跨页的题可加页码 "q10@p3=486-506:438-492"）。'
@@ -506,6 +548,7 @@ def main():
                          '否则小孩在 Q8 的答案图里看到 250 250/2001 会以为是这题的答案')
     ap.add_argument("--probe", action="store_true", help="只报告切块情况，不裁图")
     args = ap.parse_args()
+    paired = False   # 只有给了 --sol 才会去算；不给 --sol 时 --probe 也要读它，先给个底
 
     doc = pymupdf.open(args.blank)
     sol = pymupdf.open(args.sol) if args.sol else None
@@ -630,12 +673,27 @@ def main():
         if sol and paired:
             # 解答卷按它【自己】的圆点切一套窗口，再按序号跟空白卷的题对上
             sblocks = badge_spans(sol, args.first_number, args.ans_allow)
-            if len(sblocks) != len(blocks):
-                sys.exit(f"按题号序号配对不通：空白卷认出 {len(blocks)} 个圆点，解答卷认出 {len(sblocks)} 个 —— "
-                         f"必有一边漏认或多认。先把两张圆点拼图（每题圆点里的数字）人工对一遍再裁，"
-                         f"配错一题，裁出来的答案就是别人的")
-            for i2, bl in enumerate(blocks):
-                sb = sblocks[i2]
+            # 数量不等不一定是认错圆点：解答卷常在最后一题后面再附几道拓展题
+            # （Day 9 学生版 25 题，解答卷一直印到 31）。以前这里直接退出，逼人工
+            # 重裁；其实两边的圆点都读得到题号，按【题号】配对比按第几个圆点稳。
+            bynum = {}
+            for sb in sblocks:
+                try:
+                    bynum.setdefault(int(str(sb["number"]).strip()), sb)
+                except (TypeError, ValueError):
+                    pass
+            want = [int(str(bl["number"]).strip()) for bl in blocks]
+            missing = [n for n in want if n not in bynum]
+            if missing:
+                sys.exit(f"按题号配对不通：解答卷认不出这些题号 {missing}（空白卷认出 "
+                         f"{len(blocks)} 个圆点，解答卷认出 {len(sblocks)} 个）。先把两张圆点"
+                         f"拼图人工对一遍再裁，配错一题，裁出来的答案就是别人的")
+            extra = sorted(k for k in bynum if k not in set(want))
+            if extra:
+                print(f"  解答卷多出第 {extra} 题：都在学生版最后一题之后，"
+                      f"判为附的拓展题，不参与配对")
+            for bl in blocks:
+                sb = bynum[int(str(bl["number"]).strip())]
                 bl["sol_windows"] = sb["ans_windows"]
                 bl["sol_segs"] = sb["segs"]
                 bl["sol_next_badge"] = sb["next_badge"]
@@ -696,6 +754,18 @@ def main():
             # 写在题干上面」的场合 —— Day 6 的 Q3 就是这样：解答卷 p2 页顶那行
             # = 2²×3³×7 是 Q4 在分解它的除数 756，不是 Q3 裂项的尾巴。
             forced[int(k.strip().lstrip("qQ"))] = v.strip().lower() if not v.strip()[:1].isdigit() else float(v)
+    # 圆点上方那一段：页码:起-止（解答卷坐标），按题号归堆
+    ans_top = {}
+    for part in (args.ans_top or "").split(","):
+        part = part.strip()
+        if not part:
+            continue
+        k, v = part.split("=")
+        num = int(k.strip().lstrip("qQ"))
+        pg, yy = v.split(":")
+        y0, y1 = (float(t) for t in yy.split("-"))
+        ans_top[num] = (int(pg.strip()) - 1, y0, y1)
+
     hand_cache = {}
     qbann, sbann = {}, {}      # 淡蓝分区条按页缓存（题面 / 答案各一套）
     gutter = badge_box(doc[0])
@@ -718,6 +788,11 @@ def main():
         adoc = sol if blk.get("sol_windows") else doc      # 配对模式：答案窗口在解答卷坐标上
         wins = blk.get("sol_windows") or blk.get("ans_windows") or \
             [(blk["page"] - 1, blk["y_top"], blk["y_ans_cap"], blk["next_badge"])]
+        if num in ans_top:                    # 把圆点上方那段接到答案最前面
+            tp, ty0, ty1 = ans_top[num]
+            wins = [(tp, ty0, ty1, None)] + list(wins)
+            print(f"  q{num} 答案向上接一段：解答卷 p{tp + 1} "
+                  f"y{ty0:.0f}-{ty1:.0f}pt（老师把结论写在圆点上面了）")
         allwins = list(wins)     # 涂白要知道「下一个圆点在哪一页」，别被下面的裁剪骗了
         drop_tail = forced.get(num) in ("drop", "none")
         if drop_tail:
@@ -752,7 +827,10 @@ def main():
             # 答案被切掉也看不出来，所以这里一定喊一句。
             print(f"  ⚠ q{num} p{wused[0]+1} 手写一直写到窗口硬顶 {wused[2]:.0f}pt，"
                   f"答案可能被切 —— 看过图后用 --ans-force q{num}=<p页的pt> 放宽")
-        ssegs = blk.get("sol_segs") or blk["segs"]        # 答案裁图的分段（配对模式下是解答卷的）
+        ssegs = list(blk.get("sol_segs") or blk["segs"])
+        if num in ans_top:
+            tp, ty0, ty1 = ans_top[num]
+            ssegs = [(tp, ty0, ty1)] + ssegs   # 与上面 wins 的接段一一对应        # 答案裁图的分段（配对模式下是解答卷的）
         blk["y_end_ans"] = bottom if bottom is not None else ssegs[-1][2]
         # x 从 52 起：把左侧的题号圆点带进图里，孩子知道自己在做第几题。
         segr = [(p_, a_, b_) for (p_, a_, b_) in blk["segs"]]

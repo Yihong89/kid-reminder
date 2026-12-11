@@ -5,7 +5,7 @@
 PDF 是否存在、多大，直接看文件 —— 所以重跑一次页面就和新册子对齐，不会出现"页面写着有、
 点开是 404"。
 """
-import os, csv, json, collections, time, html
+import os, csv, json, collections, time, html, shutil
 import ui_parts as UI   # 一题一练 / 问 Qwen 两块界面
 
 HOME = os.path.expanduser("~")
@@ -60,7 +60,14 @@ def main():
     b5 = round(100 * band[5][0] / band[5][1]) if band[5][1] else 0
     chart = f"stats-{nday}days.png"
     if not os.path.exists(f"{DRILLS}/{chart}"):
-        print(f"  ⚠ 缺 {chart}（先跑 python3 census/chart.py），页面图会是碎图")
+        # chart.py 画在 census/ 下，网页要的是 drills/ 里那份；两边路径我都知道，
+        # 就自己搬，别只喊一句让人去拷（第七、八天那两张都是手工拷的）。
+        src = f"{TOOLSDIR}/census/{chart}"
+        if os.path.exists(src):
+            shutil.copyfile(src, f"{DRILLS}/{chart}")
+            print(f"  清点图从 census/ 拷进 drills/：{chart}")
+        else:
+            print(f"  ⚠ 缺 {chart}（先跑 python3 census/chart.py），页面图会是碎图")
     print(f"  五段位置错率: " + "  ".join(f"{i*5-4}-{i*5}题 {band[i][0]}/{band[i][1]}" for i in range(1, 6)))
     print("  五类知识点: " + "  ".join(f"{k} {v[0]}/{v[1]}" for k, v in
           sorted(by_cat.items(), key=lambda kv: -kv[1][0] / kv[1][1])))

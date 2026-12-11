@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-10",
- "count": 80,
+ "generated": "2026-12-11",
+ "count": 90,
  "items": [
   {
    "ref": "decamp2026d1-q05",
@@ -8,11 +8,11 @@
    "mode": "eq",
    "lines": [
     {
-     "eq": "3 = 4 - 1",
+     "eq": "7^4 = 2401 ends 1",
      "why": null
     },
     {
-     "eq": "9 + 7 + 1 + 3 = 20",
+     "eq": "7^4 = 2401 ends",
      "why": null
     },
     {
@@ -194,15 +194,15 @@
      "why": null
     },
     {
-     "eq": "56 = 7 x 8",
-     "why": null
-    },
-    {
      "eq": "1 x 10 = 10",
      "why": null
     },
     {
      "eq": "7 x 142 857 = 999 999",
+     "why": null
+    },
+    {
+     "eq": "2010 / 6 = 335",
      "why": null
     }
    ],
@@ -524,11 +524,11 @@
      "why": null
     },
     {
-     "eq": "L = 1 / 2 x 2 / 3 x 3 / 4 x",
+     "eq": "L = 1 / 2 x 2 / 3 x 3 / 4 x ... x 9 / 10",
      "why": null
     },
     {
-     "eq": "R = 4 / 3 x 5 / 4 x 6 / 5 x",
+     "eq": "R = 4 / 3 x 5 / 4 x 6 / 5 x ... x 12 / 11",
      "why": null
     },
     {
@@ -569,11 +569,11 @@
      "why": null
     },
     {
-     "eq": "area FCG = 3 x 3 x area BCD = 9 x area BCD",
+     "eq": "area FCG + area AEH = 9 x (BCD + ABD) = 9 x 5 = 45",
      "why": null
     },
     {
-     "eq": "area EFB = 2 x 2 x area ABC = 4 x area ABC",
+     "eq": "area EFB + area GDH = 4 x (ABC + ACD) = 4 x 5 = 20",
      "why": null
     },
     {
@@ -649,11 +649,11 @@
      "why": null
     },
     {
-     "eq": "CMD = 55 + 55 + 55 = 165",
+     "eq": "MDC we know MD = DC (step 1)",
      "why": null
     },
     {
-     "eq": "55 x 3 = 165 -",
+     "eq": "CMD = 55 + 55 + 55 = 165",
      "why": null
     },
     {
@@ -721,7 +721,7 @@
    "mode": "eq",
    "lines": [
     {
-     "eq": "B = row 3 col 9",
+     "eq": "A = row 3 col 5",
      "why": null
     },
     {
@@ -729,11 +729,11 @@
      "why": null
     },
     {
-     "eq": "675 + 675 + 735 = 2085 -",
+     "eq": "rows 3-5 x cols 5-9 = 3 x 3 x 5 x 5 = 225",
      "why": null
     },
     {
-     "eq": "rows 3-5 x cols 5-9 = 3 x 3 x 5 x 5 = 225",
+     "eq": "2085 - 1005 + 225 = 1305",
      "why": null
     },
     {
@@ -985,7 +985,7 @@
      "why": null
     },
     {
-     "eq": "2 + 2 + 1 + 2 + 1 + 0 + 0 + 1 + 0 + 0 = 9 -",
+     "eq": "2 + 2 + 1 + 2 + 1 + 0 + 0 + 1 + 0 + 0 = 9",
      "why": "Total 5 (after 8 numbers) needs an earlier 4 - none: +0"
     }
    ],
@@ -1026,7 +1026,7 @@
      "why": null
     },
     {
-     "eq": "11 + 13 = 24 -",
+     "eq": "11 + 13 = 24",
      "why": null
     }
    ],
@@ -1098,7 +1098,7 @@
    "mode": "eq",
    "lines": [
     {
-     "eq": "63 x 9 / 7 = 81",
+     "eq": "63 x 9 / 7 = 81 = 9^2",
      "why": null
     },
     {
@@ -1106,11 +1106,11 @@
      "why": null
     },
     {
-     "eq": "2 x 3 x 5 x 11 = 330",
+     "eq": "33! = 2^31 x 3^15 x 5^7 x 7^4 x 11^3 x 13^2 x 17 x 19 x 23 x 29 x 31",
      "why": null
     },
     {
-     "eq": "33! / (30 x 11 x 17 x 19 x 23 x 29 x 31) = 3939868230276555472896000000",
+     "eq": "2 x 3 x 5 x 11 = 330",
      "why": null
     },
     {
@@ -1311,7 +1311,7 @@
    "mode": "eq",
    "lines": [
     {
-     "eq": "- m + n - 1) - mn = n - 1 - m",
+     "eq": "(mn - m + n - 1) - mn = n - 1 - m",
      "why": null
     },
     {
@@ -1364,7 +1364,7 @@
      "why": null
     },
     {
-     "eq": "2021 x 2019 = 4 080 400 - 1 = 4 080 399",
+     "eq": "2021 x 2019 = (2020 + 1)(2020 - 1) = 2020^2 - 1^2",
      "why": null
     },
     {
@@ -1407,7 +1407,7 @@
      "why": null
     },
     {
-     "eq": "T = 1 / 2 x (1 - 1 / 2001",
+     "eq": "T = 1 / 2 x (1 - 1 / 2001)",
      "why": null
     },
     {
@@ -1450,7 +1450,7 @@
      "why": null
     },
     {
-     "eq": "90 = 2 x 45 = 2 x 3 x 15 = 2 x",
+     "eq": "90 = 2 x 45 = 2 x 3 x 15 = 2 x 3^2 x 5",
      "why": null
     },
     {
@@ -1462,8 +1462,8 @@
      "why": null
     },
     {
-     "eq": "15 - 9 = 6",
-     "why": null
+     "eq": "6^2 + 9 = 45 = 3 x 15",
+     "why": "So there are 6 positive integers n, and 6 is option C"
     }
    ],
    "rule": "",
@@ -1671,11 +1671,11 @@
      "why": null
     },
     {
-     "eq": "15 - 6 - 1 - 1 - 2 = 5",
+     "eq": "So 15 - 6 - 1 - 1 - 2 = 5",
      "why": null
     },
     {
-     "eq": "10 - 1 - 3 - 1 - 1 - 2 = 2",
+     "eq": "So 10 - 1 - 3 - 1 - 1 - 2 = 2",
      "why": null
     },
     {
@@ -1712,7 +1712,7 @@
      "why": null
     },
     {
-     "eq": "40 x 9 / 4 = 90",
+     "eq": "OAB = ODE x (3 / 2)^2 = 40 x 9 / 4 = 90",
      "why": null
     },
     {
@@ -1802,7 +1802,7 @@
      "why": null
     },
     {
-     "eq": "400 x 6 = 2400 -",
+     "eq": "400 x 6 = 2400",
      "why": null
     }
    ],
@@ -1827,7 +1827,7 @@
    "mode": "eq",
    "lines": [
     {
-     "eq": "B = Seat 2",
+     "eq": "A = Seat 1",
      "why": null
     },
     {
@@ -1966,11 +1966,11 @@
      "why": null
     },
     {
-     "eq": "1 / 20 - 1 / 210 = 21 / 420 - 2 / 420 = 19 / 420",
+     "eq": "A = 1 / 5 - 1 / 15 = 3 / 15 - 1 / 15 = 2 / 15",
      "why": null
     },
     {
-     "eq": "- B = 56 / 420 - 19 / 420 = (56 - 19) / 420 = 37 / 420",
+     "eq": "S = A - B = 56 / 420 - 19 / 420 = (56 - 19) / 420 = 37 / 420",
      "why": null
     },
     {
@@ -2021,7 +2021,7 @@
      "why": null
     },
     {
-     "eq": "896 + 98 = 994",
+     "eq": "4 x 1 / 2 x 14^2 + 14 x 28 + 2 / 7 x 2 x 14^2 + 2 x 1 / 4 x 14^2 = 994",
      "why": "Add the four families: 392 + 392 + 112 + 98"
     }
    ],
@@ -2150,15 +2150,15 @@
      "why": null
     },
     {
-     "eq": "1024 = 93 * 11 + 1",
+     "eq": "2^10 = 1024 = 93 * 11 + 1",
      "why": null
     },
     {
-     "eq": "LCM = 2 * 2 * 5 = 20",
+     "eq": "2^10 = 1024 = 55 * 18 + 34",
      "why": null
     },
     {
-     "eq": "1024 = 55 * 18 + 34",
+     "eq": "2^20 = (2^10)^2",
      "why": null
     }
    ],
@@ -2189,11 +2189,11 @@
    "mode": "eq",
    "lines": [
     {
-     "eq": "part = 900 / 9 = 100",
+     "eq": "1^2 = 9",
      "why": null
     },
     {
-     "eq": "4 x 100 = 400",
+     "eq": "One part = 900 / 9 = 100",
      "why": null
     },
     {
@@ -2205,7 +2205,7 @@
      "why": null
     },
     {
-     "eq": "area = 7 / 9 x 900 = 7 x 100 = 700 -",
+     "eq": "area = 7 / 9 x 900 = 7 x 100 = 700",
      "why": "The question says the big hexagon is 900, so 9 parts = 900"
     }
    ],
@@ -2229,6 +2229,10 @@
    "code": "D6Q17",
    "mode": "eq",
    "lines": [
+    {
+     "eq": "6^2 = 4",
+     "why": null
+    },
     {
      "eq": "36 / 36 = 1",
      "why": null
@@ -2349,7 +2353,7 @@
    "mode": "eq",
    "lines": [
     {
-     "eq": "4 = B",
+     "eq": "5 = A",
      "why": null
     },
     {
@@ -2361,7 +2365,7 @@
      "why": null
     },
     {
-     "eq": "4 + 4 = 8 bad",
+     "eq": "Case B - A = -6",
      "why": null
     },
     {
@@ -2588,7 +2592,7 @@
      "why": null
     },
     {
-     "eq": "total 0.895635 + 0.090909 = 0.986544 -",
+     "eq": "total 0.684524 + 0.111111 = 0.795635",
      "why": null
     }
    ],
@@ -2617,7 +2621,7 @@
      "why": null
     },
     {
-     "eq": "2 x 180 deg = 360",
+     "eq": "2 x 180 deg = 360 deg",
      "why": null
     },
     {
@@ -2812,7 +2816,7 @@
      "why": null
     },
     {
-     "eq": "1 / 4 x 4 / 13 = 1 / 13",
+     "eq": "3 / 5 x 180 = 108 (base AD vs AB",
      "why": null
     },
     {
@@ -2929,11 +2933,11 @@
      "why": null
     },
     {
-     "eq": "18 + 16 + 14 = 48",
+     "eq": "3.14 x 2^2 = 12.56",
      "why": null
     },
     {
-     "eq": "12.56 + 192 = 204.56",
+     "eq": "2^2 - 1 / 4 x 3.14 x 2^2 = 4 - 3.14 = 0.86",
      "why": null
     },
     {
@@ -2941,7 +2945,7 @@
      "why": null
     },
     {
-     "eq": "180 - 120 = 60 degrees",
+     "eq": "3.14 x 4^2 x 60 / 360 = 8.37",
      "why": null
     }
    ],
@@ -3058,6 +3062,10 @@
      "why": null
     },
     {
+     "eq": "3.14 x 17^2 = 907.46",
+     "why": null
+    },
+    {
      "eq": "24 x 24 / 2 = 576 / 2 = 288",
      "why": null
     },
@@ -3066,7 +3074,7 @@
      "why": null
     },
     {
-     "eq": "OA = 12 I slid",
+     "eq": "OA = 12 I slid A",
      "why": "So the maximum shaded area is 597.73 square cm"
     }
    ],
@@ -3331,11 +3339,11 @@
    "mode": "eq",
    "lines": [
     {
-     "eq": "x B x C = 2160",
+     "eq": "A x B x C = 2160",
      "why": null
     },
     {
-     "eq": "2160 = 2 x 2 x 2 x 2 x 3 x 3 x 3 x 5",
+     "eq": "2160 = 2 x 2 x 2 x 2 x 3 x 3 x 3 x 5 = 2^4 x 3^3 x 5",
      "why": null
     },
     {
@@ -3363,6 +3371,436 @@
    "image": "decamp2026d8-q25.png",
    "answer_image": "decamp2026d8-q25-ans.png",
    "prompt": "A rectangular prism has integer side lengths, and its volume is 2160. How many such rectangular prisms are there? (If two rectangular prisms can overlap after rotation, they are considered the same rectangular prism.)",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d9-q03",
+   "code": "D9Q03",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "20 + 30 = 50",
+     "why": null
+    },
+    {
+     "eq": "20 x 30 = 600",
+     "why": null
+    },
+    {
+     "eq": "600 + 1470 = 2070",
+     "why": null
+    },
+    {
+     "eq": "(30 x 29) / 2 = 435",
+     "why": null
+    },
+    {
+     "eq": "1035 x 2 = 2070",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "1035: 20 x 30 + (30 x 29)/2 = 600 + 435 = 1035 counts stranger PAIRS, but an exchange sends a gift in EACH direction, so the gifts actually sent out are 1035 x 2 = 2070 - and since 2070 is not listed, the right choice is E, not B.",
+   "key": "E. None of above is correct",
+   "day": "Day 9",
+   "num": 3,
+   "marks": 4,
+   "module_en": "Product rule, removing double counts",
+   "module_cn": "乘法原理与去重",
+   "pack": "counting",
+   "image": "decamp2026d9-q03.png",
+   "answer_image": "decamp2026d9-q03-ans.png",
+   "prompt": "At a gathering of 50 people, there are 20 people who all know each other and 30 people who know no one. People who know each other hug, and people who do not know each other exchange gifts. How many gifts are sent out within the group?",
+   "options": [
+    "A. 1030",
+    "B. 1035",
+    "C. 1040",
+    "D. 2060",
+    "E. None of above is correct"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d9-q04",
+   "code": "D9Q04",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "- 4 = S - 4",
+     "why": null
+    },
+    {
+     "eq": "(1 / 2 S - 2) / 2 + (1 / 2 S - 2) = 3 / 2 (1 / 2 S - 2)",
+     "why": null
+    },
+    {
+     "eq": "- 3 / 4 S + 3 = 18",
+     "why": null
+    },
+    {
+     "eq": "S = 15 x 4 / 5 = 12",
+     "why": null
+    },
+    {
+     "eq": "6 + 6 + 12 - 2 - 4 = 18",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "The trap is assuming line a cuts the whole covered figure into two equal halves and answering C.",
+   "key": "B. 12",
+   "day": "Day 9",
+   "num": 4,
+   "marks": 4,
+   "module_en": "Circles, cut and paste",
+   "module_cn": "圆与割补",
+   "pack": "geometry-ratios",
+   "image": "decamp2026d9-q04.png",
+   "answer_image": "decamp2026d9-q04-ans.png",
+   "prompt": "There are three circles of area S placed on the table, the area of the table covered by the circles is 2S + 4 and the two overlapping pieces are of equal area, the straight line a passes through the centres of the two circles A and B, if the area of the area covered by the circles below the straight line a is 18, find the value of the area of the circle S.",
+   "options": [
+    "A. 8",
+    "B. 12",
+    "C. 16",
+    "D. 20",
+    "E. None of above is correct"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d9-q06",
+   "code": "D9Q06",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "Write S for the road AB, VA for Amy's speed and VB for Belinda's speed, and open the board the way she does: Assume VA / VB = k."
+    },
+    {
+     "text": "The question asks for Belinda's whole-road time, so name the two full-run times TA = S/VA and TB = S/VB; the same road run by two speeds gives VA/VB = TB/TA, which is her later line TB = k x TA."
+    },
+    {
+     "text": "Start with the E condition, the cleanest one: Belinda leaves 6 hours early and they meet at E, and if the two swap towns and leave together they also meet at E."
+    },
+    {
+     "text": "Started together from opposite towns they meet after t1 = S/(VA + VB), so in the swapped run Belinda, coming from A, has covered AE = VB x t1 = VB/(VA + VB) x S and Amy has covered BE = VA x t1 = VA/(VA + VB) x S - her line (1)."
+    },
+    {
+     "text": "In the 6-hours-early run the meeting point is still E, so Amy still walks AE and Belinda still walks BE, only Belinda starts 6 hours earlier: her running time is Amy's plus 6, which is her line (2), BE/VB - AE/VA = 6."
+    },
+    {
+     "text": "From line (1), AE/VB = t1 and BE/VA = t1, so AE/VB - BE/VA = 0, and she adds that harmless zero into line (2) to get (AE + BE)/VB - (AE + BE)/VA = 6."
+    }
+   ],
+   "rule": "",
+   "trap": "The trap is the AD line in step 11: when both leave A at the same moment their running times are equal, so the distances go in the ratio of the slower to the faster, AD/AB = VB/VA = 1/k, giving AD = S/k; writing AD = k x S instead (ratio …",
+   "key": "B. 18",
+   "day": "Day 9",
+   "num": 6,
+   "marks": 4,
+   "module_en": "Meeting again and again",
+   "module_cn": "多次相遇",
+   "pack": "motion-games",
+   "image": "decamp2026d9-q06.png",
+   "answer_image": "decamp2026d9-q06-ans.png",
+   "prompt": "Amy and Belinda walked from locations A and B, respectively, heading towards each other, and meet at location C. If Amy departs 2 hours earlier, they will meet at location D. If Belinda departs 6 hours earlier, they will meet at location E. If Amy starts from location B and Belinda starts from location A at the same time, they will also meet at location E. If both of them start from location A at the same time, by the time Amy reaches location B, Belinda just reaches location D. How long does it take for Belinda to run the entire distance in hours?",
+   "options": [
+    "A. 16",
+    "B. 18",
+    "C. 20",
+    "D. 22",
+    "E. None of above is. correct"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d9-q07",
+   "code": "D9Q07",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "30 / 60 = 0.5 degrees",
+     "why": null
+    },
+    {
+     "eq": "by 6 - 0.5 = 5.5 degrees",
+     "why": null
+    },
+    {
+     "eq": "4 x 330 = 1320 degrees",
+     "why": null
+    },
+    {
+     "eq": "240 / 60 = 4",
+     "why": null
+    },
+    {
+     "eq": "240 / 5.5 = 43 7 / 11",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "At 12:00 the two hands are already together, so the gap there is 0 degrees and a class started at 12:00 would end this second - it is the break, and 12:00 must not appear in the gap list at all; a student who treats it as an ordinary class …",
+   "key": "A. 4",
+   "day": "Day 9",
+   "num": 7,
+   "marks": 4,
+   "module_en": "Angle chasing",
+   "module_cn": "角度计算",
+   "pack": "geometry-ratios",
+   "image": "decamp2026d9-q07.png",
+   "answer_image": "decamp2026d9-q07-ans.png",
+   "prompt": "In a certain country, primary school classes start at 8:00 a.m. and end when the hour hand and the minute hand first overlap. The next class starts at the next exact hour and ends when the hands overlap again, and so on. School is over at 4:00 p.m. How many hours a day does a primary school student in this country have to attend classes?",
+   "options": [
+    "A. 4",
+    "B. 5",
+    "C. 6",
+    "D. 7",
+    "E. None of above is correct"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d9-q10",
+   "code": "D9Q10",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "We must grab as many numbers as possible from 1 to 50 so that no chosen number is a multiple of another chosen number."
+    },
+    {
+     "text": "Two jobs, and the board does them in this order: first show that some amount really can be taken, then show that one more is impossible."
+    },
+    {
+     "text": "The construction is the very first line, 'Choose 26~50' - take the whole upper block 26, 27, 28, ..., 50."
+    },
+    {
+     "text": "Count that block: 50 - 26 + 1 = 25 numbers, so taking 25 is certainly possible."
+    },
+    {
+     "text": "Why the block is safe: its smallest member is 26 and 26 x 2 = 52 which is already past 50, so no member can have a multiple inside the block."
+    },
+    {
+     "text": "Then comes 'proof:', the upper bound - write every number as odd x 2^k, that is keep dividing by 2 until the result is odd, and put the number into the group named by that odd part."
+    }
+   ],
+   "rule": "",
+   "trap": "The step where she is most likely to lose the mark is stopping at the construction: writing 26~50, counting 25, and never proving that 26 is impossible, which leaves the door open for D.",
+   "key": "B. 25",
+   "day": "Day 9",
+   "num": 10,
+   "marks": 4,
+   "module_en": "Pigeonhole, worst case",
+   "module_cn": "抽屉与最不利",
+   "pack": "counting",
+   "image": "decamp2026d9-q10.png",
+   "answer_image": "decamp2026d9-q10-ans.png",
+   "prompt": "Take some numbers from natural numbers 1 to 50, with each of the chosen numbers is not a multiple of any other chosen numbers. At most how many number can be chosen?",
+   "options": [
+    "A. 15",
+    "B. 25",
+    "C. 27",
+    "D. 28",
+    "E. None of above"
+   ],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d9-q20",
+   "code": "D9Q20",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "Set the speeds the way the board sets them: VA = 1 for Alpha and VB = 1.5 for Beta, because the pink % the teacher writes after the printed 50 makes Beta 50 percent faster."
+    },
+    {
+     "text": "Let S be the distance from X to Y in light-years - that is the unknown the board solves for first."
+    },
+    {
+     "text": "The barrier sits 6 light-years from Y, so the run from X to the barrier is S - 6, and the short piece from the barrier on to Y is 6."
+    },
+    {
+     "text": "Draw the picture as on the board: X at the left, Y at the right, a green dashed vertical line between them for the barrier, and the piece from the barrier to Y bracketed and marked 6."
+    },
+    {
+     "text": "Label the speeds on the drawing: Alpha's approach X to barrier at VA, Beta's whole line at VB, Beta's piece from Y back to the barrier at 0.5 VB, Beta's home run from the barrier to X at 0.25 VB - every crossing halves the speed."
+    },
+    {
+     "text": "The meeting happens right at the barrier: Alpha arrives there for the first time while Beta is already home-bound after touching Y, so both ships spent exactly the same time."
+    }
+   ],
+   "rule": "",
+   "trap": "The step she is most likely to blow is the conversion of the extra distance: writing (S-6)/(S-6+12) = 1/1.5 instead of using the converted 24 gives S - 6 = 24 and S = 30, and that answer cannot even be right, because then Alpha reaches the …",
+   "key": "22",
+   "day": "Day 9",
+   "num": 20,
+   "marks": 4,
+   "module_en": "Meeting again and again",
+   "module_cn": "多次相遇",
+   "pack": "motion-games",
+   "image": "decamp2026d9-q20.png",
+   "answer_image": "decamp2026d9-q20-ans.png",
+   "prompt": "During a space exploration mission, the interstellar spaceships Alpha and Beta depart from planet X at the same time, travel at a constant speed towards planet Y, and then return. Beta's speed is 50% faster than Alpha's. There is a mysterious barrier located 6 light-years away from planet Y. Each time a spaceship passes through the barrier, its speed is halved. When Alpha passes through the barrier, it meets Beta head-on, who has already reached planet Y and immediately turned back. So, when Beta returns to planet X for the first time, how far away is Alpha from planet X in light-years?",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d9-q21",
+   "code": "D9Q21",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "The swap can only be done while the leading digit is not 1, so a number stops exactly when a 1 lands at the front."
+    },
+    {
+     "text": "Follow the swaps as a chain through the five positions, exactly the left column of the board: first: a, a^th: b, b^th: c, c^th: d, d^th: 1."
+    },
+    {
+     "text": "The first digit is a, and swap 1 exchanges the front with position a, so whatever stands in position a - call it b - jumps to the front."
+    },
+    {
+     "text": "That is the right column's first line 1^st: b begin: after swap 1 the leading digit is b."
+    },
+    {
+     "text": "If b is not 1, swap 2 exchanges the front with position b and pulls the digit c sitting in position b to the front: 2^nd: c begin."
+    },
+    {
+     "text": "Swap 3 pulls d out of position c onto the front: 3^rd: d begin."
+    }
+   ],
+   "rule": "",
+   "trap": "Off-by-one between swap count and chain length: each swap advances the chain by one link, so exactly four swaps needs the full five-term chain 1 -> a -> b -> c -> d -> 1 through all five positions, counted by 4!",
+   "key": "24",
+   "day": "Day 9",
+   "num": 21,
+   "marks": 4,
+   "module_en": "Games and operations",
+   "module_cn": "操作与博弈",
+   "pack": "motion-games",
+   "image": "decamp2026d9-q21.png",
+   "answer_image": "decamp2026d9-q21-ans.png",
+   "prompt": "For a five-digit number composed of non-repeating digits from 1 to 5, if its first digit isn't 1, we can perform a one-time permutation operation: if we denote first digit as k, then swap this digit k with the digit in the position k. For example, 24513 can be transformed twice: 24513 -> 42513 -> 12543. How many such five-digit numbers can be transformed four times?",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d9-q23",
+   "code": "D9Q23",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "t = 1",
+     "why": null
+    },
+    {
+     "eq": "2 x 1 = 2 ways",
+     "why": null
+    },
+    {
+     "eq": "3 x 2 x 1 = 6 ways",
+     "why": null
+    },
+    {
+     "eq": "4 x 3 x 2 x 1 = 24",
+     "why": null
+    },
+    {
+     "eq": "12 + 24 = 36",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "First, the last digit must be 5 (there is no 0), so within a chosen set the 5 never moves: the 5-digit case is 4!",
+   "key": "36",
+   "day": "Day 9",
+   "num": 23,
+   "marks": 4,
+   "module_en": "List by remainder class",
+   "module_cn": "余数分类枚举",
+   "pack": "counting",
+   "image": "decamp2026d9-q23.png",
+   "answer_image": "decamp2026d9-q23-ans.png",
+   "prompt": "There are natural numbers 1, 2, 3, 4, 5, each appearing once. How many natural numbers can be formed by selecting some of these numbers that are divisible by 15?",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d9-q24",
+   "code": "D9Q24",
+   "mode": "eq",
+   "lines": [
+    {
+     "eq": "19 + x + 45 = x + 64",
+     "why": null
+    },
+    {
+     "eq": "BE / BC = 19 / (x + 64)",
+     "why": null
+    },
+    {
+     "eq": "19 + 45 + 12 = 64 + 12 = 76",
+     "why": null
+    },
+    {
+     "eq": "ABF + AFD = 76 + 304 = 380",
+     "why": null
+    },
+    {
+     "eq": "line (76 + 304) x 2 = 760",
+     "why": null
+    }
+   ],
+   "rule": "",
+   "trap": "First, on the chain EF/AF = x/48 = BE/AD = BE/BC = 19/(x+64) the denominator must include the unlabelled middle triangle: area(FBC) = 19 + x + 45 = x + 64, and a student who only sees the two shaded pieces writes 19/64, gets x/48 = 19/64 …",
+   "key": "760",
+   "day": "Day 9",
+   "num": 24,
+   "marks": 4,
+   "module_en": "Area ratios",
+   "module_cn": "比例面积",
+   "pack": "geometry-ratios",
+   "image": "decamp2026d9-q24.png",
+   "answer_image": "decamp2026d9-q24-ans.png",
+   "prompt": "Given the figure, E is a point on side BC of parallelogram ABCD. AE intersects BD at point F, and CF intersects DE at point G. The areas of triangles BEF, ECG, and AFG are 19, 45, and 48 respectively (i.e., the shaded areas in the figure). Find the area of parallelogram ABCD.",
+   "options": [],
+   "paper": ""
+  },
+  {
+   "ref": "decamp2026d9-q25",
+   "code": "D9Q25",
+   "mode": "prose",
+   "lines": [
+    {
+     "text": "Number the 888 students around the circle and write ai for the i-th student, then do what the board's Assume line says: boy = 1, girl = 0."
+    },
+    {
+     "text": "The total number of boys is then just the sum S = a1 + a2 + ... + a888, and making S as large as possible is the whole question."
+    },
+    {
+     "text": "Any 32 students in a row contain at most 9 boys, so the window starting at a1 reads a1 + ... + a32 <= 9, the board's first inequality."
+    },
+    {
+     "text": "Slide the window one student along and the next window reads a2 + a3 + ... + a33 <= 9, the board's second line."
+    },
+    {
+     "text": "Keep sliding one place at a time; the vertical dots on the board stand for all the windows in between."
+    },
+    {
+     "text": "Because the students stand in a circle the last window runs past a888 and reappears at the front, which is why the board writes it as a888 + ... + a31 <= 9 - that is 32 terms: a888, then a1 up to a31."
+    }
+   ],
+   "rule": "",
+   "trap": "The trap is the cut-the-circle-into-blocks shortcut: 888 / 32 = 27.75, so she cuts 27 disjoint blocks of 32, allows 9 boys in each, and writes 27 x 9 = 243 - but the leftover 24 students are still inside windows that straddle the block …",
+   "key": "249",
+   "day": "Day 9",
+   "num": 25,
+   "marks": 4,
+   "module_en": "Pigeonhole, worst case",
+   "module_cn": "抽屉与最不利",
+   "pack": "counting",
+   "image": "decamp2026d9-q25.png",
+   "answer_image": "decamp2026d9-q25-ans.png",
+   "prompt": "888 students stand in a circle. If, in any consecutive group of 32 students, there are at most 9 males, what is the maximum number of male students possible?",
    "options": [],
    "paper": ""
   }

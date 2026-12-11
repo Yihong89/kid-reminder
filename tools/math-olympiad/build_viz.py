@@ -135,11 +135,13 @@ class Viz(Book):
             self.y += 24
             if why:
                 availw = W - M - (M + 26)
-                # why 行也整词退，不留 "and the" 这种半截话
-                w = fit_text(clean(why), availw, BODY, 8.6)
-                self.pg.insert_text((M + 26, self.y + 6), w,
-                                    fontname=BODY, fontsize=8.6, color=(0.45, 0.47, 0.50))
-                self.y += 13
+                # why 是整句说明，一行排不下就折行。原先 fit_text 整词退成 " ..."，
+                # 因果的后半句就没了指落——和 prose 那处砍尾巴是同一个毛病。
+                wl = kidlib.wrap(clean(why), BODY, 8.6, availw)
+                for j, seg in enumerate(wl):
+                    self.pg.insert_text((M + 26, self.y + 6 + 10 * j), seg,
+                                        fontname=BODY, fontsize=8.6, color=(0.45, 0.47, 0.50))
+                self.y += 13 + 10 * (len(wl) - 1)
             self.y += 4
 
 
@@ -204,21 +206,17 @@ def build(slug, meta, items, path):
         mode = R["mode"]
         if mode == "prose":
             lines = [l["text"] for l in R["lines"] if l.get("text")]
-            for i2, ln in enumerate(lines):
-                if fitz.get_text_length(ln, fontname=BODY, fontsize=10.6) > (W - 2 * M - 26) * 2.05:
-                    lines[i2] = clip(ln, 170)
             b.need(20)
             for i, ln in enumerate(lines, 1):
-                b.need(24)
-                b.pg.insert_text((M, b.y + 12), str(i), fontname=BOLD, fontsize=9.5,
+                wl = kidlib.wrap(ln, BODY, 10.6, W - 2 * M - 26)   # 真实折行，一句不丢
+                span = 12 * len(wl) + 9
+                b.need(span)                       # 整条排不下就整条另起一页
+                b.pg.insert_text((M, b.y + 11), str(i), fontname=BOLD, fontsize=9.5,
                                  color=(0.72, 0.60, 0.40))
-                n = fitz.insert_textbox if False else b.pg.insert_textbox(
-                    fitz.Rect(M + 24, b.y - 3, W - M, b.y + 40), ln, fontname=BODY,
-                    fontsize=10.6, color=INK, align=0)
-                if n < 0:
-                    b.pg.insert_text((M + 24, b.y + 12), clip(ln, 78), fontname=BODY, fontsize=10.6, color=INK)
-                b.y += 26 + 12 * max(0, (fitz.get_text_length(ln, fontname=BODY, fontsize=10.6)
-                                         // (W - 2 * M - 26)))
+                for j, seg in enumerate(wl):
+                    b.pg.insert_text((M + 24, b.y + 11 + 12 * j), seg,
+                                     fontname=BODY, fontsize=10.6, color=INK)
+                b.y += span
             b.bigans(key)
             ap = os.path.join(IMG, it["answer_image"])
             if os.path.exists(ap):
@@ -247,10 +245,17 @@ def build(slug, meta, items, path):
         # 4. 丢分点压成一行红字，先排上——它只有一行，却是家长最先看的
         # 原先 while 太宽: t = tidy(t[:-2])——tidy 每次补 " ..."，删两个补四个，
         # 串从 249 涨到 8246、宽到 21449pt 停不下来，一整本册子能耗十分钟。
-        t = fit_text("watch out: " + (R["trap"] or ""), W - 2 * M, BODY, 9.2)
-        b.need(24)
-        b.pg.insert_text((M, b.y + 12), t, fontname=BODY, fontsize=9.2, color=CORAL)
-        b.y += 24
+        full = "watch out: " + (R["trap"] or "")
+        tl = kidlib.wrap(full, BODY, 9.2, W - 2 * M)
+        if len(tl) > 3:                       # 三行还装不下才认输留省略号
+            tl = tl[:3]
+            tl[-1] = tidy(tl[-1])
+        span = 12 + 11 * len(tl)
+        b.need(span)
+        for i, seg in enumerate(tl):
+            b.pg.insert_text((M, b.y + 12 + 11 * i), seg,
+                             fontname=BODY, fontsize=9.2, color=CORAL)
+        b.y += span
         # 5. 板书图吃掉本页剩下的地方；缩到看不清了就不画，不留半张
         ap = os.path.join(IMG, it["answer_image"])
         if os.path.exists(ap):
